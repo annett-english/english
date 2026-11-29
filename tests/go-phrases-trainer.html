@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Go! Фразы с go, have, be</title>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Unbounded:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e8efeb;--card:#fff;--ink:#12312f;--mut:#5a6f6c;--line:#cbd8d3;--sig:#ffc933;--red:#d9392b;--ok:#1b8a5a;--board:#12312f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1b1a;--card:#152827;--ink:#e6f1ee;--mut:#93aaa5;--line:#2a4240;--board:#08130f;--red:#ff6b5c;--ok:#4cd08f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+header{background:var(--board);color:var(--sig);padding:18px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+h1{font:600 clamp(24px,5vw,38px)/1 Unbounded,system-ui,sans-serif;margin:0;letter-spacing:.02em}
+h1 small{display:block;font:400 14px Onest,sans-serif;color:#cfe3dd;margin-top:8px;letter-spacing:0}
+.voice{font-size:14px;color:#cfe3dd;display:flex;gap:8px;align-items:center}
+.voice button{background:var(--sig);border:0;border-radius:99px;padding:6px 14px;color:#12312f;font-weight:600}
+nav{display:flex;gap:6px;overflow-x:auto;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+nav button{white-space:nowrap;border:1px solid var(--line);background:none;border-radius:8px;padding:6px 12px;font-size:14px}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+nav button.done{border-color:var(--ok)}
+.wrap{display:grid;grid-template-columns:1fr 250px;gap:20px;max-width:1080px;margin:20px auto;padding:0 16px}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+main{min-width:0}
+.panel[hidden]{display:none}
+h2{font:600 20px/1.2 Unbounded,system-ui,sans-serif;margin:0 0 4px}
+.hint{color:var(--mut);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.w{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--sig);border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+.w b{display:block}.w i{color:var(--mut);font-style:normal;font-size:14px}.w span{font-size:14px}
+.sp{border:0;background:var(--sig);color:#12312f;width:34px;height:34px;border-radius:50%;flex:none}
+.it{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.it.ok{border-color:var(--ok)}.it.no{border-color:var(--red)}
+.q{display:flex;gap:10px;align-items:center;margin-bottom:10px;font-weight:600}
+.n{background:var(--ink);color:var(--bg);border-radius:6px;min-width:26px;text-align:center;font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{border:1.5px solid var(--line);background:none;border-radius:8px;padding:8px 14px}
+.opts button.ok{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opts button.no{background:var(--red);color:#fff;border-color:var(--red)}
+.opts button.hl{outline:3px solid var(--ok)}
+input[type=text]{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg)}
+.row{display:flex;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.b{border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:6px 14px}
+.b.g{background:none;color:var(--ink)}
+.fb{font-size:14px;min-height:1.2em}.fb.ok{color:var(--ok)}.fb.no{color:var(--red)}
+.foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.sc{margin-right:auto;font-weight:600}
+aside{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;align-self:start;position:sticky;top:12px}
+aside h3{margin:0 0 8px;font:600 15px Unbounded,system-ui,sans-serif}
+aside ul{list-style:none;margin:0 0 10px;padding:0}
+aside li{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px 0;border-bottom:1px dashed var(--line);font-size:14px}
+aside .sp{width:26px;height:26px;font-size:12px}
+.empty{color:var(--mut);font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:99px;opacity:0;transition:opacity .2s;pointer-events:none}
+#toast.on{opacity:1}
+</style></head>
+<body>
+<header>
+<h1>GO! <small>go · have · be — фразы для разговора</small></h1>
+<div class="voice"><span id="vs">Голос…</span><button id="vt">▶ Тест звука</button></div>
+</header>
+<nav id="nav" role="tablist"></nav>
+<div class="wrap"><main id="main"></main>
+<aside><h3>Проблемные слова</h3><ul id="pw"></ul><p class="empty" id="pe">Пока ошибок нет. Ошибки появятся здесь.</p>
+<button class="b g" id="pc" hidden>Очистить</button>
+<hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><button class="b" id="ca" style="width:100%">Копировать мои ответы</button>
+<p class="empty">Копируются свободные упражнения: Rephrase и Your sentence.</p></aside></div>
+<div id="toast"></div>
+<script>
+const V=[["go home","идти домой","/ɡəʊ həʊm/"],["go to + a place","идти в (какое-то место)","/ɡəʊ tuː/"],["go to bed","идти спать","/ɡəʊ tə bed/"],["go to work","идти на работу","/ɡəʊ tə wɜːk/"],["go to sleep","засыпать","/ɡəʊ tə sliːp/"],["go on holiday","ехать в отпуск","/ɡəʊ ɒn ˈhɒlədeɪ/"],["go on a trip","отправляться в поездку","/ɡəʊ ɒn ə trɪp/"],["go on a tour","ехать на экскурсию","/ɡəʊ ɒn ə tʊə/"],["go on a cruise","отправляться в круиз","/ɡəʊ ɒn ə kruːz/"],["go on strike","бастовать","/ɡəʊ ɒn straɪk/"],["go for a walk","идти на прогулку","/ɡəʊ fər ə wɔːk/"],["go for a run","идти на пробежку","/ɡəʊ fər ə rʌn/"],["go for a swim","пойти поплавать","/ɡəʊ fər ə swɪm/"],["go for a drink","пойти выпить","/ɡəʊ fər ə drɪŋk/"],["go for a meal","пойти поесть","/ɡəʊ fər ə miːl/"],["go swimming","плавать","/ɡəʊ ˈswɪmɪŋ/"],["go fishing","рыбачить","/ɡəʊ ˈfɪʃɪŋ/"],["go skiing","кататься на лыжах","/ɡəʊ ˈskiːɪŋ/"],["go jogging","бегать трусцой","/ɡəʊ ˈdʒɒɡɪŋ/"],["do you ever …","ты когда-нибудь… (бывает ли, что ты…)","/duː ju ˈevə/"],["did you ever …","ты когда-нибудь… (в прошлом)","/dɪd ju ˈevə/"],["have … for breakfast","есть / пить что-то на завтрак","/hæv fə ˈbrekfəst/"],["be angry with sb","злиться на кого-то","/bi ˈæŋɡri wɪð ˈsʌmbədi/"]];
+const ru=e=>V.find(v=>v[0]==e)[1];
+const E=[
+{t:"Which word fits?",k:"c",h:"Выбери пропущенное слово.",it:[
+{q:"We go ___ holiday in summer.",a:"on",d:["to","for","at"],p:"go on holiday"},
+{q:"Let’s go ___ a walk in the park.",a:"for",d:["on","to","at"],p:"go for a walk"},
+{q:"She is angry ___ me.",a:"with",d:["to","for","in"],p:"be angry with sb"},
+{q:"I have eggs ___ breakfast.",a:"for",d:["on","at","in"],p:"have … for breakfast"},
+{q:"They went ___ a cruise.",a:"on",d:["to","for","in"],p:"go on a cruise"},
+{q:"I go ___ bed early.",a:"to",d:["on","for","in"],p:"go to bed"}]},
+{t:"Listen & pick",k:"c",h:"Нажми 🔊, послушай и выбери значение.",it:["go on strike","go to bed","go fishing","go for a swim","go on a cruise","be angry with sb"].map(e=>({q:"Listen",s:e,a:ru(e),auto:1,p:e}))},
+{t:"Type what you hear",k:"t",h:"Послушай и напиши выражение по-английски.",it:[
+{s:"go for a run",a:["go for a run"]},{s:"go on a tour",a:["go on a tour"]},{s:"go to sleep",a:["go to sleep"]},{s:"go skiing",a:["go skiing"]},{s:"go for a drink",a:["go for a drink"]},{s:"go on holiday",a:["go on holiday","go on vacation"]}].map(x=>({...x,q:"Listen and type",p:x.a[0]}))},
+{t:"Collocations",k:"c",h:"Какое сочетание правильное?",it:[
+{q:"go on ___",a:"a cruise",d:["a run","a drink","skiing"],p:"go on a cruise"},
+{q:"go for ___",a:"a run",d:["a cruise","strike","holiday"],p:"go for a run"},
+{q:"go ___",a:"fishing",d:["for fishing","on fishing","to fishing"],p:"go fishing"},
+{q:"go to ___",a:"bed",d:["strike","a swim","a cruise"],p:"go to bed"},
+{q:"go on ___",a:"strike",d:["bed","a drink","a meal"],p:"go on strike"},
+{q:"go for ___",a:"a meal",d:["a tour","a cruise","holiday"],p:"go for a meal"}]},
+{t:"Verb forms",k:"t",h:"Поставь глагол в нужную форму.",it:[
+{q:"Every day she ___ (go) to work by bus.",a:["goes"],p:"go to work"},
+{q:"Yesterday we ___ (go) on a trip.",a:["went"],p:"go on a trip"},
+{q:"Did you ___ (go) skiing last winter?",a:["go"],p:"go skiing"},
+{q:"Tomorrow they ___ (go) on a cruise. (future)",a:["will go","'ll go","are going to go"],p:"go on a cruise"},
+{q:"He ___ (not / go) fishing on Mondays.",a:["doesn't go","does not go"],p:"go fishing"},
+{q:"I ___ (have) eggs for breakfast yesterday.",a:["had"],p:"have … for breakfast"}]},
+{t:"Fill the text",k:"t",h:"Вставь выражение по контексту.",it:[
+{q:"It’s 10 p.m. and Tom is tired. He goes ___ early.",a:["to bed","to sleep"],p:"go to bed"},
+{q:"Maria loves water. On Sundays she goes ___ in the pool.",a:["swimming"],p:"go swimming"},
+{q:"There is snow in the mountains. We go ___ every January.",a:["skiing"],p:"go skiing"},
+{q:"The workers are angry. They went ___.",a:["on strike"],p:"go on strike"},
+{q:"I’m hungry. Let’s go ___ in that café.",a:["for a meal"],p:"go for a meal"},
+{q:"Peter is at the lake with a rod. He goes ___ every weekend.",a:["fishing"],p:"go fishing"}]},
+{t:"Translate",k:"t",h:"Переведи с русского на английский.",it:[
+{q:"Мы поехали на экскурсию.",a:["we went on a tour","we went on a guided tour"],p:"go on a tour"},
+{q:"Рабочие устроили забастовку.",a:["workers went on strike","the workers went on strike"],p:"go on strike"},
+{q:"Она злится на меня.",a:["she is angry with me","she's angry with me"],p:"be angry with sb"},
+{q:"Давай пойдём выпить.",a:["let's go for a drink","let us go for a drink"],p:"go for a drink"},
+{q:"Он ходит на рыбалку.",a:["he goes fishing"],p:"go fishing"},
+{q:"Мы катаемся на лыжах зимой.",a:["we go skiing in winter","we go skiing in the winter"],p:"go skiing"}]},
+{t:"Dictation",k:"t",h:"Послушай предложение и напиши его целиком.",it:["I go for a run every morning.","We went on a cruise last summer.","She goes to work by bus.","Do you ever go to the gym?","Let’s go for a walk in the park.","I have eggs for breakfast."].map(s=>({q:"Listen and write the sentence",s,a:[s],p:s.includes("run")?"go for a run":s.includes("cruise")?"go on a cruise":s.includes("work")?"go to work":s.includes("gym")?"do you ever …":s.includes("walk")?"go for a walk":"have … for breakfast"}))},
+{t:"Rephrase",k:"o",id:"rp",h:"Перепиши предложение, используя выражение в скобках. Свободный ответ — сравни с образцом.",it:[
+{q:"I run every morning.",u:"go for",m:"I go for a run every morning.",r:"\\bgo\\b.*\\brun\\b",p:"go for a run"},
+{q:"We swim on Sundays.",u:"go swimming",m:"We go swimming on Sundays.",r:"\\bgo\\b.*swimming",p:"go swimming"},
+{q:"They travelled on a big ship last year.",u:"go on a cruise",m:"They went on a cruise last year.",r:"\\bwent\\b.*cruise",p:"go on a cruise"},
+{q:"I walk in the park after dinner.",u:"go for a walk",m:"I go for a walk in the park after dinner.",r:"\\bgo\\b.*\\bwalk",p:"go for a walk"},
+{q:"The workers stopped working.",u:"go on strike",m:"The workers went on strike.",r:"\\bwent\\b.*strike",p:"go on strike"},
+{q:"He catches fish at the lake.",u:"go fishing",m:"He goes fishing at the lake.",r:"\\bgoes\\b.*fishing",p:"go fishing"}]},
+{t:"Your sentence",k:"o",id:"own",h:"Напиши своё предложение с выражением. Нужно хотя бы 4 слова.",it:[
+{q:"go for a drink",m:"Let’s go for a drink after work.",r:"\\b(go|goes|went|going)\\b.*\\bdrink",p:"go for a drink"},
+{q:"go on holiday",m:"We go on holiday in July.",r:"\\b(go|goes|went|going)\\b.*\\bholiday",p:"go on holiday"},
+{q:"go to bed",m:"I go to bed at eleven.",r:"\\b(go|goes|went|going)\\b.*\\bbed",p:"go to bed"},
+{q:"go skiing",m:"My family goes skiing in winter.",r:"\\b(go|goes|went|going)\\b.*skiing",p:"go skiing"},
+{q:"be angry with sb",m:"My sister is angry with me.",r:"\\bangry with\\b",p:"be angry with sb"},
+{q:"have … for breakfast",m:"I have porridge for breakfast.",r:"\\b(have|has|had)\\b.*breakfast",p:"have … for breakfast"}]}];
+const $=s=>document.querySelector(s),norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^a-z0-9' ]/g," ").replace(/\s+/g," ").trim();
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const clean=t=>t.replace(/\bsb\b/,"somebody").replace("+ a place","a place").replace(/…/g,"");
+let voice=null;const vs=$("#vs");
+function pick(){if(!("speechSynthesis"in window)){vs.textContent="Озвучка не поддерживается этим браузером";return}
+const l=speechSynthesis.getVoices();voice=l.find(v=>/google us english natural 1/i.test(v.name))||l.find(v=>/google us english natural/i.test(v.name))||l.find(v=>/samantha/i.test(v.name))||l.find(v=>/google us english/i.test(v.name))||l.find(v=>v.lang=="en-US")||l.find(v=>/^en/.test(v.lang))||null;
+vs.textContent=voice?"Голос: "+voice.name:"Английский голос не найден — открой в Chrome или Safari"}
+function say(t){if(!("speechSynthesis"in window))return toast("Озвучка недоступна в этом браузере");speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(clean(t));u.lang="en-US";u.rate=.9;if(voice)u.voice=voice;speechSynthesis.speak(u)}
+if("speechSynthesis"in window)speechSynthesis.onvoiceschanged=pick;pick();
+$("#vt").onclick=()=>say("Hello! I go home after work.");
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)}
+const spb=t=>{const b=document.createElement("button");b.className="sp";b.textContent="🔊";b.title="Прослушать";b.onclick=()=>say(t);return b};
+const mk=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const probs=new Set(),inputs={};
+function addProb(p){if(probs.has(p))return;probs.add(p);const li=mk("li");li.append(mk("span",0,p),spb(p));$("#pw").append(li);$("#pe").hidden=1;$("#pc").hidden=0}
+$("#pc").onclick=()=>{probs.clear();$("#pw").innerHTML="";$("#pe").hidden=0;$("#pc").hidden=1};
+const nav=$("#nav"),main=$("#main"),tabs=[],panels=[];
+function tab(i,label){const b=mk("button",0,label);b.role="tab";b.onclick=()=>{tabs.forEach((x,j)=>{x.setAttribute("aria-selected",i==j);panels[j].hidden=i!=j})};tabs[i]=b;nav.append(b)}
+// recap
+const rp=mk("section","panel");rp.append(mk("h2",0,"Повтори слова"),mk("p","hint","Задание: прослушай каждую фразу (🔊) и повтори вслух. Голос: Google US English Natural 1 / Samantha."));
+const g=mk("div","grid");V.forEach(v=>{const d=mk("div","w"),x=mk("div");x.innerHTML="<b></b><i></i><span></span>";x.children[0].textContent=v[0];x.children[1].textContent=v[2];x.children[2].textContent=v[1];d.append(x,spb(v[0]));g.append(d)});rp.append(g);
+panels[0]=rp;main.append(rp);tab(0,"Recap");
+E.forEach((ex,ei)=>{const p=mk("section","panel");p.hidden=1;panels[ei+1]=p;main.append(p);tab(ei+1,ex.t);build(ei)});
+tabs[0].setAttribute("aria-selected",true);
+function build(ei){const ex=E[ei],p=panels[ei+1],ok=[];inputs[ei]=[];p.innerHTML="";
+p.append(mk("h2",0,ex.t),mk("p","hint",ex.h));
+const sc=mk("span","sc"),upd=()=>{const n=ok.filter(x=>x).length;sc.textContent=`Верно: ${n} / ${ex.it.length}`;tabs[ei+1].textContent=`${ex.t} ${n}/${ex.it.length}`;tabs[ei+1].classList.toggle("done",n==ex.it.length)};
+ex.it.forEach((it,i)=>{const el=mk("div","it"),q=mk("div","q");q.append(mk("span","n",i+1));
+if(it.s)q.append(spb(it.s));
+q.append(mk("span",0,it.auto?"Что это значит?":it.q));if(it.s&&!it.auto)q.lastChild.textContent=it.q;
+el.append(q);const fb=mk("div","fb");
+const res=(v,txt)=>{ok[i]=v;el.className="it "+(v?"ok":"no");fb.className="fb "+(v?"ok":"no");fb.textContent=txt;if(!v)addProb(it.p);upd()};
+let ans;
+if(ex.k=="c"){const o=mk("div","opts"),d=it.auto?shuf(V.filter(v=>v[1]!=it.a)).slice(0,3).map(v=>v[1]):it.d;
+shuf([it.a,...d]).forEach(t=>{const b=mk("button",0,t);b.onclick=()=>{const r=t==it.a;b.className=r?"ok":"no";res(r,r?"Верно!":"Не совсем. Попробуй ещё или нажми «Показать ответ».")};o.append(b)});
+el.append(o);ans=()=>{[...o.children].forEach(b=>b.classList.toggle("hl",b.textContent==it.a));fb.textContent="Ответ: "+it.a}}
+else{const inp=mk("input");inp.type="text";inp.autocomplete="off";inp.autocapitalize="off";inp.spellcheck=false;inp.placeholder=ex.k=="o"?"Напиши предложение…":"Твой ответ…";inputs[ei][i]=inp;el.append(inp);
+const chk=()=>{const v=inp.value.trim();if(!v)return;
+if(ex.k=="t"){const r=it.a.some(a=>norm(a)==norm(v));res(r,r?"Верно!":"Пока не то. Проверь формы и порядок слов.")}
+else{const r=new RegExp(it.r,"i").test(v)&&v.split(/\s+/).length>=(ei==8?3:4);res(r,r?"Отлично! Образец: "+it.m:"Сравни с образцом: "+it.m)}};
+inp.onkeydown=e=>{if(e.key=="Enter")chk()};
+const r=mk("div","row"),c=mk("button","b","Проверить");c.onclick=chk;r.append(c);el.append(r);
+ans=()=>{fb.textContent="Ответ: "+(it.m||it.a[0])};}
+const sa=mk("button","b g","Показать ответ");sa.onclick=()=>{ans();fb.className="fb";if(!ok[i]){ok[i]=false;addProb(it.p);upd()}};
+(el.querySelector(".row")||(()=>{const r=mk("div","row");el.append(r);return r})()).append(sa);
+if(ex.k=="o"&&it.u){q.lastChild.textContent=it.q+"  ("+it.u+")"}
+el.append(fb);p.append(el)});
+const f=mk("div","foot"),rs=mk("button","b g","Заново (перемешать)");rs.onclick=()=>build(ei);f.append(sc,rs);
+if(ex.k=="o"){const cb=mk("button","b","Копировать мои ответы");cb.onclick=copyOpen;f.append(cb)}
+p.append(f);upd()}
+function copyOpen(){let out="";[8,9].forEach(ei=>{const ex=E[ei];out+=`${ex.t}\n`;ex.it.forEach((it,i)=>{const v=(inputs[ei][i]?.value||"").trim();out+=`${i+1}. ${it.q}${it.u?" ("+it.u+")":""}\n   → ${v||"—"}\n`});out+="\n"});
+const done=()=>toast("Скопировано!");
+if(navigator.clipboard)navigator.clipboard.writeText(out).then(done,fb);else fb();
+function fb(){const t=document.createElement("textarea");t.value=out;document.body.append(t);t.select();try{document.execCommand("copy");done()}catch(e){toast("Не удалось скопировать")}t.remove()}}
+$("#ca").onclick=copyOpen;
+</script></body></html>
