@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>:root{color-scheme:light;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}body{margin:0}[hidden]{display:none!important}</style>
+<title>Тренажёр неправильных глаголов</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Nunito:wght@500;700;800&family=Caveat:wght@600;700&display=swap">
+<style>
+/* Школьная тетрадь в клетку + маркеры и стикеры; в тёмной теме — меловая доска. Слева задания, справа «Проблемные слова». */
+:root{--paper:#f6f9ff;--grid:#d5e2f7;--card:#ffffff;--ink:#1d2152;--soft:#5a6089;--line:#1d2152;
+--blue:#3552e8;--yellow:#ffd93d;--pink:#ff6fae;--mint:#2fc795;--ok:#0d7a55;--okbg:#d9f7e9;--bad:#c0264b;--badbg:#ffe1e8;--on:#1d2152;--shadow:#1d2152;
+--disp:'Unbounded',system-ui,sans-serif;--body:'Nunito',system-ui,sans-serif;--hand:'Caveat','Segoe Print',cursive}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#16302b;--grid:#23433c;--card:#1d3c35;--ink:#f1f6ea;--soft:#a9c4b8;--line:#cfe3d6;--blue:#9db0ff;--ok:#7bf0bd;--okbg:#14503c;--bad:#ff9db4;--badbg:#5a2436;--shadow:#0a1a17;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#16302b;--grid:#23433c;--card:#1d3c35;--ink:#f1f6ea;--soft:#a9c4b8;--line:#cfe3d6;--blue:#9db0ff;--ok:#7bf0bd;--okbg:#14503c;--bad:#ff9db4;--badbg:#5a2436;--shadow:#0a1a17;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--paper) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);color:var(--ink);font:500 16px/1.5 var(--body)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 90px}
+h1{font:800 clamp(26px,5vw,48px)/1.15 var(--disp);margin:8px 0;text-wrap:balance}
+h1 mark{background:linear-gradient(transparent 55%,var(--yellow) 55% 92%,transparent 92%);color:inherit}
+h2{font:800 clamp(18px,3vw,24px)/1.25 var(--disp);margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--soft);margin:0;max-width:65ch}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--paper);display:flex;gap:8px;overflow-x:auto;padding:10px 2px;margin:12px 0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+nav a{white-space:nowrap;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:99px;padding:4px 14px;font-weight:800;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:24px;align-items:start}
+main{display:grid;gap:34px;min-width:0}
+section{background:var(--card);border:2.5px solid var(--line);border-radius:18px;box-shadow:6px 6px 0 var(--shadow);padding:22px;min-width:0}
+.tag{display:inline-block;background:var(--yellow);color:var(--on);border:2px solid var(--on);border-radius:6px;padding:0 10px;font-weight:800;font-size:13px;transform:rotate(-2deg);margin-bottom:10px}
+section:nth-of-type(3n+2) .tag{background:var(--pink)}section:nth-of-type(3n) .tag{background:var(--mint)}
+button{font:800 14px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:7px 14px;cursor:pointer;box-shadow:2px 2px 0 var(--shadow)}
+button:hover:not(:disabled){transform:translateY(-1px)}button:active:not(:disabled){transform:translate(2px,2px);box-shadow:none}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--yellow);color:var(--on);border-color:var(--on)}
+button.spk{padding:4px 10px;background:var(--mint);color:var(--on);border-color:var(--on)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.actions{margin-top:18px}
+.score{font:700 24px var(--hand)}
+input[type=text],textarea,select{font:700 23px/1.25 var(--hand);color:var(--blue);background:transparent;border:0;border-bottom:2.5px solid var(--soft);border-radius:4px 4px 0 0;padding:2px 6px;width:100%;min-width:0}
+select{font:700 14px var(--body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:6px;width:auto;max-width:100%}
+input::placeholder,textarea::placeholder{color:var(--soft);opacity:.6}
+.good{background:var(--okbg)!important;border-color:var(--ok)!important;color:var(--ok)!important}
+.wrong{background:var(--badbg)!important;border-color:var(--bad)!important;color:var(--bad)!important}
+.ans{display:block;font:700 20px var(--hand);color:var(--ok)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{padding:7px 8px;border-bottom:1.5px dashed var(--grid);text-align:left;vertical-align:middle}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soft)}
+.ex td{min-width:112px}.ex td:first-child{min-width:0;width:34px;color:var(--soft)}.ex td:nth-child(2){min-width:130px}
+.given{font:800 17px var(--body)}
+.ipa{display:block;color:var(--soft);font:500 13px system-ui,sans-serif}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}
+.tabs button{font-size:12px;padding:5px 9px;box-shadow:none}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.tabs button.heard::after{content:" ✓"}
+.words td b{font-size:17px}
+.items{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+.items li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;border-bottom:1.5px dashed var(--grid);padding-bottom:12px}
+.num{font:800 14px var(--disp);color:var(--soft);padding-top:8px}
+.lp{display:grid;grid-template-columns:auto 1fr 1fr;gap:10px;align-items:start}
+.lf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start}
+.forms{display:flex;gap:6px;border:2px solid transparent;border-radius:12px;padding:2px}
+.forms button{width:40px;padding:6px 0}
+.forms button[aria-pressed=true]{background:var(--blue);color:var(--card)}
+.story{font-size:18px;line-height:2.9}
+.gap{display:inline-block;vertical-align:top;line-height:1.2;margin:8px 2px 0}
+.gap input{width:130px;text-align:center}
+.gap small{color:var(--soft);font-size:14px}.gap .ans{text-align:center}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.match>div{display:grid;gap:8px;align-content:start}
+.match button{min-height:46px;width:100%}
+.match button.sel{background:var(--blue);color:var(--card)}
+.match button.done{opacity:.55}
+.clock{font:800 28px var(--disp);font-variant-numeric:tabular-nums}
+textarea{resize:vertical;min-height:40px}
+.note{font-size:14px;color:var(--soft);margin:4px 0}
+#copyBox{margin-top:10px;font:500 14px var(--body);color:var(--ink);border:2px solid var(--line);min-height:160px}
+aside{position:sticky;top:68px;max-height:calc(100vh - 90px);overflow:auto;background:var(--yellow);color:var(--on);border:2.5px solid var(--on);border-radius:6px;box-shadow:6px 6px 0 var(--shadow);padding:14px}
+aside h2{font-size:15px}
+aside table{font-size:14px}aside th{color:var(--on)}aside th,aside td{padding:5px 3px;border-color:rgba(29,33,82,.3)}
+aside button{background:#fff;color:#1d2152;border-color:#1d2152;box-shadow:none;font-size:12px;padding:3px 8px}
+#fab,#closeSide{display:none}
+/* Игра */
+#million{background:#111449;color:#fff;--card:#1c2068;--line:#8e97e8;--shadow:#050626;--soft:#c3c8ff;--ink:#fff}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:18px;margin-top:16px}
+.q{border:2px solid var(--line);border-radius:40px;padding:18px 22px;text-align:center;font-weight:800;font-size:19px;background:var(--card);min-height:96px;display:grid;place-items:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.opts button{border-radius:40px;text-align:left;font-size:16px;padding:12px 18px}
+.opts button b{color:#ffd93d;margin-right:8px}
+.opts button.good b,.opts button.wrong b{color:inherit}
+.opts button.good:disabled,.opts button.wrong:disabled{opacity:1}
+.ladder{list-style:none;margin:0;padding:0;display:flex;flex-direction:column-reverse;font:700 13px var(--body);font-variant-numeric:tabular-nums}
+.ladder li{display:flex;justify-content:space-between;padding:2px 10px;border-radius:99px;color:#c3c8ff}
+.ladder li.safe{color:#fff;font-weight:800}.ladder li.safe::after{content:"★";color:#ffd93d}
+.ladder li.now{background:#ffd93d;color:#1d2152}.ladder li.now::after{color:#1d2152}
+.help{min-height:24px;margin-top:10px;white-space:pre-line;color:#ffe992}
+@media(max-width:980px){.layout{grid-template-columns:minmax(0,1fr)}
+aside{display:none;position:fixed;top:auto;right:12px;left:12px;bottom:calc(70px + env(safe-area-inset-bottom,0px));max-height:55vh;z-index:20}
+aside.open{display:block}#closeSide{display:inline-block}
+#fab{display:block;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:21;background:var(--yellow);color:var(--on);border-color:var(--on)}}
+@media(max-width:640px){section{padding:15px}.game{grid-template-columns:1fr}.opts{grid-template-columns:1fr}.lp{grid-template-columns:1fr 1fr}.lp .spk{grid-column:1/-1;justify-self:start}.lf{grid-template-columns:auto minmax(0,1fr)}.lf .forms{grid-column:1/-1}
+.ex thead{display:none}.ex,.ex tbody{display:block}.ex tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:10px 0;border-bottom:1.5px dashed var(--grid)}.ex td,.ex td:nth-child(2){min-width:0!important;border:0;padding:2px}.ex td:first-child{display:none}.ex td:nth-child(2){grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}button{transform:none!important}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header>
+<span class="tag">77 глаголов · 8 заданий</span>
+<h1>Irregular verbs: <mark>пиши, слушай, запоминай</mark></h1>
+<p class="lead">Сначала повтори и послушай слова, потом выполняй задания. Печатай каждое слово сам. Ошибки попадают в список «Проблемные слова».</p>
+</header>
+<nav aria-label="Разделы">
+<a href="#words">0 · Слова</a><a href="#table">1 · Таблица</a><a href="#pick">2 · Listen &amp; pick</a><a href="#which">3 · Какая форма?</a><a href="#speed">4 · Speed match</a><a href="#story">5 · Текст</a><a href="#rephrase">6 · Rephrase</a><a href="#own">7 · Свои предложения</a><a href="#million">8 · Миллионер</a>
+</nav>
+<div class="layout">
+<main>
+
+<section id="words">
+<span class="tag">Разминка</span>
+<h2>Вспомни и прослушай</h2>
+<p class="lead">Задание: выбери группу, нажми «Слушать всю группу» и повторяй вслух три формы после диктора. Транскрипция дана в американском варианте.</p>
+<div class="row" style="margin-top:12px"><label for="voice">Голос:</label><select id="voice"></select>
+<label for="rate">Скорость:</label><select id="rate"><option value="0.9">обычная</option><option value="0.65">медленная</option></select>
+<button class="spk" id="test">🔊 Проверить звук</button></div>
+<p class="note" id="voiceNote" role="status"></p>
+<div class="tabs" id="tabs"></div>
+<div class="row"><button class="main" id="playAll">▶ Слушать всю группу</button><button id="stopAll">■ Стоп</button><span class="note" id="groupHint"></span></div>
+<div class="scroll"><table class="words"><thead><tr><th></th><th>V1</th><th>V2</th><th>V3</th><th>Перевод</th></tr></thead><tbody id="wordsBody"></tbody></table></div>
+</section>
+
+<section id="table"><span class="tag">Задание 1</span><h2>Заполни таблицу: 3 формы</h2>
+<p class="lead">В каждой строке есть перевод и одна форма. Впиши две остальные.</p>
+<div class="scroll"><table class="ex"><thead><tr><th>№</th><th>Перевод</th><th>V1 Infinitive</th><th>V2 Past</th><th>V3 Participle</th></tr></thead><tbody id="tableBody"></tbody></table></div>
+<div class="row actions" data-ex="table"></div></section>
+
+<section id="pick"><span class="tag">Задание 2</span><h2>Listen &amp; pick</h2>
+<p class="lead">Нажми 🔊, услышишь первую форму глагола. Напиши его 2-ю и 3-ю формы.</p>
+<ol class="items" id="pickList"></ol><div class="row actions" data-ex="pick"></div></section>
+
+<section id="which"><span class="tag">Задание 3</span><h2>Listen: какая это форма?</h2>
+<p class="lead">Послушай слово, напиши его и отметь номера форм: 1, 2 или 3. Если слово подходит к нескольким формам, отметь все.</p>
+<ol class="items" id="whichList"></ol><div class="row actions" data-ex="which"></div></section>
+
+<section id="speed"><span class="tag">Задание 4</span><h2>Speed match: слово ↔ значение</h2>
+<p class="lead">12 пар на время. Нажми слово, потом его значение. За каждую ошибку +3 секунды.</p>
+<div class="row" style="margin-top:12px"><button class="main" id="mStart">▶ Старт</button><button id="mShow">Показать ответы</button><span class="clock" id="clock">0.0 c</span><span class="score" id="mInfo" role="status"></span></div>
+<div class="match"><div id="mLeft"></div><div id="mRight"></div></div><div id="mKey"></div></section>
+
+<section id="story"><span class="tag">Задание 5</span><h2>Past Simple или Present Simple?</h2>
+<p class="lead">Вставь глагол из скобок в нужной форме. Ищи слова-подсказки и не забывай про -s у he / she.</p>
+<p class="story" id="storyText"></p><div class="row actions" data-ex="story"></div></section>
+
+<section id="rephrase"><span class="tag">Задание 6</span><h2>Rephrase: перепиши в прошлом</h2>
+<p class="lead">Напиши всё предложение в Past Simple с новыми словами времени, которые даны после стрелки. Точки и заглавные буквы не проверяются.</p>
+<ol class="items" id="reList"></ol><div class="row actions" data-ex="re"></div></section>
+
+<section id="own"><span class="tag">Задание 7 · продакшн</span><h2>Напиши своё предложение в Past Simple</h2>
+<p class="lead">Здесь нет единственного правильного ответа. «Проверить» подскажет, есть ли в предложении нужная форма V2. Остальное проверит учитель: скопируй ответы и отправь.</p>
+<p><label for="student">Имя ученика</label><input type="text" id="student" autocomplete="off" placeholder="Your name"></p>
+<ol class="items" id="ownList"></ol>
+<div class="row actions"><button class="main" id="ownCheck">Проверить</button><button id="ownShow">Показать примеры</button><button class="main" id="ownCopy">📋 Скопировать мои ответы</button><button id="ownClear">Очистить</button><span class="score" id="ownInfo" role="status"></span></div>
+<textarea id="copyBox" aria-label="Текст для копирования" readonly hidden></textarea></section>
+
+<section id="million"><span class="tag">Финал</span><h2>Кто хочет стать миллионером?</h2>
+<p class="lead">15 вопросов и 4 подсказки, каждая на один раз. Несгораемые суммы: 1&nbsp;000 и 32&nbsp;000.</p>
+<div class="game"><div>
+<div class="row" id="lifelines"><button data-life="half">50:50</button><button data-life="hall">👥 Зал</button><button data-life="friend">📞 Друг</button><button data-life="hint">💡 Правило</button></div>
+<div class="help" id="help" role="status"></div>
+<div class="q" id="qText">Готов сыграть? Нажми «Начать игру».</div><div class="opts" id="opts"></div>
+<div class="row"><button class="main" id="gStart">▶ Начать игру</button><button class="main" id="gNext" hidden>Дальше →</button><button id="gTake" hidden>Забрать деньги</button></div>
+<div id="review"></div></div>
+<ol class="ladder" id="ladder"></ol></div></section>
+</main>
+
+<aside id="side" aria-label="Проблемные слова">
+<div class="row" style="justify-content:space-between"><h2>📌 Проблемные слова</h2><button id="closeSide">✕</button></div>
+<p class="note" style="color:inherit" id="probEmpty">Пока пусто. Здесь появятся слова, в которых будет ошибка.</p>
+<table id="probTable" hidden><thead><tr><th>Глагол</th><th>Ошибки</th><th></th></tr></thead><tbody id="probBody"></tbody></table>
+<p><button id="probClear">Очистить список</button></p>
+</aside>
+</div>
+<button id="fab">📌 Проблемные слова: <span id="fabN">0</span></button>
+</div>
+<script>
+// [V1, V2, V3, IPA1, IPA2, IPA3, перевод]
+const GROUPS = [
+['same1','V2 = V3 · группа 1','все три одинаковые',`cost|cost|cost|kɔːst|kɔːst|kɔːst|стоить
+cut|cut|cut|kʌt|kʌt|kʌt|резать
+hit|hit|hit|hɪt|hɪt|hɪt|ударять, попадать в цель
+hurt|hurt|hurt|hɜːrt|hɜːrt|hɜːrt|ранить, ушибить
+let|let|let|let|let|let|позволять
+put|put|put|pʊt|pʊt|pʊt|класть, ставить
+shut|shut|shut|ʃʌt|ʃʌt|ʃʌt|закрывать`],
+['same2','V2 = V3 · группа 2','звук t на конце и другие пары',`lend|lent|lent|lend|lent|lent|давать взаймы
+send|sent|sent|send|sent|sent|посылать
+spend|spent|spent|spend|spent|spent|тратить
+build|built|built|bɪld|bɪlt|bɪlt|строить
+burn|burnt|burnt|bɜːrn|bɜːrnt|bɜːrnt|гореть, жечь
+learn|learnt|learnt|lɜːrn|lɜːrnt|lɜːrnt|учить (самому), узнавать
+smell|smelt|smelt|smel|smelt|smelt|нюхать, пахнуть
+feel|felt|felt|fiːl|felt|felt|чувствовать
+leave|left|left|liːv|left|left|оставлять, покидать
+meet|met|met|miːt|met|met|встречать
+dream|dreamt|dreamt|driːm|dremt|dremt|мечтать, видеть сны
+mean|meant|meant|miːn|ment|ment|значить
+lose|lost|lost|luːz|lɔːst|lɔːst|терять
+shoot|shot|shot|ʃuːt|ʃɑːt|ʃɑːt|стрелять
+get|got|got|ɡet|ɡɑːt|ɡɑːt|получать
+light|lit|lit|laɪt|lɪt|lɪt|освещать, зажигать
+sit|sat|sat|sɪt|sæt|sæt|сидеть
+keep|kept|kept|kiːp|kept|kept|держать, сохранять
+sleep|slept|slept|sliːp|slept|slept|спать`],
+['same3','V2 = V3 · группа 3','-ought / -aught',`bring|brought|brought|brɪŋ|brɔːt|brɔːt|приносить
+buy|bought|bought|baɪ|bɔːt|bɔːt|покупать
+fight|fought|fought|faɪt|fɔːt|fɔːt|бороться, драться
+think|thought|thought|θɪŋk|θɔːt|θɔːt|думать
+catch|caught|caught|kætʃ|kɔːt|kɔːt|ловить
+teach|taught|taught|tiːtʃ|tɔːt|tɔːt|преподавать, учить кого-то`],
+['same4','V2 = V3 · группа 4','-old, -ound, -aid, -ood',`sell|sold|sold|sel|soʊld|soʊld|продавать
+tell|told|told|tel|toʊld|toʊld|рассказывать
+find|found|found|faɪnd|faʊnd|faʊnd|находить
+have|had|had|hæv|hæd|hæd|иметь
+hear|heard|heard|hɪr|hɜːrd|hɜːrd|слышать
+hold|held|held|hoʊld|held|held|держать в руках
+read|read|read|riːd|red|red|читать
+say|said|said|seɪ|sed|sed|сказать
+pay|paid|paid|peɪ|peɪd|peɪd|платить
+make|made|made|meɪk|meɪd|meɪd|делать, изготавливать
+stand|stood|stood|stænd|stʊd|stʊd|стоять
+understand|understood|understood|ˌʌndərˈstænd|ˌʌndərˈstʊd|ˌʌndərˈstʊd|понимать`],
+['diff1','V2 ≠ V3 · группа 1','o → o-en',`break|broke|broken|breɪk|broʊk|ˈbroʊkən|ломать
+choose|chose|chosen|tʃuːz|tʃoʊz|ˈtʃoʊzən|выбирать
+speak|spoke|spoken|spiːk|spoʊk|ˈspoʊkən|разговаривать
+steal|stole|stolen|stiːl|stoʊl|ˈstoʊlən|воровать
+wake|woke|woken|weɪk|woʊk|ˈwoʊkən|просыпаться`],
+['diff2','V2 ≠ V3 · группа 2','V3 на -(e)n',`drive|drove|driven|draɪv|droʊv|ˈdrɪvən|водить машину
+ride|rode|ridden|raɪd|roʊd|ˈrɪdən|ехать верхом
+rise|rose|risen|raɪz|roʊz|ˈrɪzən|подниматься
+write|wrote|written|raɪt|roʊt|ˈrɪtən|писать
+beat|beat|beaten|biːt|biːt|ˈbiːtən|бить, побеждать
+bite|bit|bitten|baɪt|bɪt|ˈbɪtən|кусать(ся)
+hide|hid|hidden|haɪd|hɪd|ˈhɪdən|прятать`],
+['diff3','V2 ≠ V3 · группа 3','V3 на -en / -n',`eat|ate|eaten|iːt|eɪt|ˈiːtən|есть, кушать
+fall|fell|fallen|fɔːl|fel|ˈfɔːlən|падать
+forget|forgot|forgotten|fərˈɡet|fərˈɡɑːt|fərˈɡɑːtən|забывать
+give|gave|given|ɡɪv|ɡeɪv|ˈɡɪvən|давать
+see|saw|seen|siː|sɔː|siːn|видеть
+take|took|taken|teɪk|tʊk|ˈteɪkən|брать, взять`],
+['diff4','V2 ≠ V3 · группа 4','-ew → -own / -awn',`blow|blew|blown|bloʊ|bluː|bloʊn|дуть
+grow|grew|grown|ɡroʊ|ɡruː|ɡroʊn|расти
+know|knew|known|noʊ|nuː|noʊn|знать
+throw|threw|thrown|θroʊ|θruː|θroʊn|бросать
+fly|flew|flown|flaɪ|fluː|floʊn|летать
+draw|drew|drawn|drɔː|druː|drɔːn|рисовать, тащить
+show|showed|shown|ʃoʊ|ʃoʊd|ʃoʊn|показывать`],
+['diff5','V2 ≠ V3 · группа 5','i → a → u',`begin|began|begun|bɪˈɡɪn|bɪˈɡæn|bɪˈɡʌn|начинать
+drink|drank|drunk|drɪŋk|dræŋk|drʌŋk|пить
+swim|swam|swum|swɪm|swæm|swʌm|плавать
+ring|rang|rung|rɪŋ|ræŋ|rʌŋ|звонить, звенеть
+sing|sang|sung|sɪŋ|sæŋ|sʌŋ|петь
+run|ran|run|rʌn|ræn|rʌn|бежать`],
+['diff6','V2 ≠ V3 · группа 6','V3 = V1',`come|came|come|kʌm|keɪm|kʌm|приходить
+become|became|become|bɪˈkʌm|bɪˈkeɪm|bɪˈkʌm|становиться`]
+];
+// Также засчитываются (в основном американские варианты): [форма 2, форма 3]
+const ALT = {burn:['burned','burned'],learn:['learned','learned'],smell:['smelled','smelled'],dream:['dreamed','dreamed'],
+light:['lighted','lighted'],get:[null,'gotten'],show:[null,'showed']};
+const $=s=>document.querySelector(s);
+const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k in n&&k!=='list')n[k]=v;else n.setAttribute(k,v)}n.append(...kids);return n};
+const VERBS=[];GROUPS.forEach(g=>{g[3]=g[3].split('\n').map(l=>{const a=l.split('|');const v={f:a.slice(0,3),ipa:a.slice(3,6),ru:a[6],g:g[0]};VERBS.push(v);return v})});
+const V=Object.fromEntries(VERBS.map(v=>[v.f[0],v]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('verbs.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('verbs.'+k,JSON.stringify(v))}catch{}}};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+// перемешать так, чтобы одинаковые ответы не шли подряд
+function mix(arr,key){let a;for(let t=0;t<500;t++){a=shuffle(arr);if(a.every((x,i)=>!i||key(x)!==key(a[i-1])))return a}return a}
+// общая колода: глаголы не повторяются между заданиями, пока не кончатся
+let deck=[],recent=[];
+function deal(n,filter=()=>true){const out=[];let guard=0;while(out.length<n){let i=deck.findIndex(v=>filter(v)&&!out.includes(v));if(i<0){deck=deck.concat(shuffle(VERBS.filter(v=>!deck.includes(v)&&!recent.includes(v))));if(++guard>1){deck=deck.concat(shuffle(VERBS.filter(v=>!deck.includes(v))));recent=[]}continue}const v=deck.splice(i,1)[0];out.push(v);recent.push(v);if(recent.length>36)recent.shift()}return out}
+const norm=s=>s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/\bdidn't\b/g,'did not').replace(/\bdon't\b/g,'do not').replace(/\bcouldn't\b/g,'could not').replace(/[.,!?;:"«»]/g,' ').replace(/\s+/g,' ').trim();
+const accepted=(v,i)=>[v.f[i],i&&ALT[v.f[0]]?ALT[v.f[0]][i-1]:null].filter(Boolean);
+const label=(v,i)=>accepted(v,i).join(' / ');
+
+/* ---------- Проблемные слова ---------- */
+let problems=store.get('problems',{});
+function miss(k){if(!V[k])return;problems[k]=(problems[k]||0)+1;store.set('problems',problems);drawProblems()}
+function drawProblems(){const list=Object.entries(problems).filter(([k])=>V[k]).sort((a,b)=>b[1]-a[1]);
+$('#probBody').replaceChildren(...list.map(([k,n])=>el('tr',{},el('td',{},el('b',{},V[k].f.join(' – ')),el('br'),V[k].ru),el('td',{},'×'+n),el('td',{},el('button',{type:'button',onclick:()=>sayVerb(V[k]),'aria-label':'Прослушать '+k},'🔊')))));
+$('#probTable').hidden=!list.length;$('#probEmpty').hidden=!!list.length;$('#fabN').textContent=list.length}
+$('#probClear').onclick=()=>{problems={};store.set('problems',problems);drawProblems()};
+$('#fab').onclick=()=>$('#side').classList.toggle('open');$('#closeSide').onclick=()=>$('#side').classList.remove('open');
+
+/* ---------- Озвучка ---------- */
+const synth=window.speechSynthesis;let voices=[],chosen=null,playing=0,keep=[];
+const PREF=[/google us english.*natural.*1/i,/google us english/i,/samantha|саманта/i];
+const rank=v=>{const i=PREF.findIndex(r=>r.test(v.name));if(i>=0)return i;if(/en[-_]US/i.test(v.lang))return /natural/i.test(v.name)?3:4;return 5};
+function loadVoices(){if(!synth)return;voices=synth.getVoices().filter(v=>/^en/i.test(v.lang)).sort((a,b)=>rank(a)-rank(b));
+const saved=store.get('voice',null);chosen=voices.find(v=>v.name===saved)||voices[0]||null;
+$('#voice').replaceChildren(...(voices.length?voices.map(v=>el('option',{value:v.name},v.name+' ('+v.lang+')')):[el('option',{value:''},'английский по умолчанию')]));
+if(chosen)$('#voice').value=chosen.name;voiceNote()}
+function voiceNote(){$('#voiceNote').textContent=!synth?'В этом браузере нет озвучки. Открой страницу в Chrome или Safari.':!chosen?'Список голосов пока пуст. Нажми «Проверить звук». Если тихо, открой страницу в Chrome или Safari.':rank(chosen)<3?'Выбран рекомендуемый голос: '+chosen.name:'Google US English и Samantha здесь не выбраны. Сейчас звучит: '+chosen.name+'. Google US English есть в Chrome на компьютере, Samantha на iPhone и Mac.'}
+function speak(texts,done){if(!synth){voiceNote();return}const id=++playing;synth.cancel();keep=[];let i=0;
+const next=()=>{if(id!==playing)return;if(i>=texts.length){done&&done();return}const u=new SpeechSynthesisUtterance(texts[i++]);u.lang='en-US';if(chosen){u.voice=chosen;u.lang=chosen.lang}u.rate=+$('#rate').value;
+u.onend=()=>setTimeout(next,350);u.onerror=e=>{if(id===playing&&!/cancel|interrupt/.test(e.error||''))$('#voiceNote').textContent='Не получилось воспроизвести звук. Выбери другой голос или открой страницу в Chrome или Safari.'};keep.push(u);synth.resume();synth.speak(u)};next()}
+// read: прошедшие формы звучат как red
+const spoken=(v,i)=>v.f[0]==='read'&&i>0?'red':v.f[i];
+const sayVerb=v=>speak([0,1,2].map(i=>spoken(v,i)));
+const spkBtn=(fn,name)=>el('button',{type:'button',className:'spk',onclick:fn,'aria-label':name},'🔊');
+if(synth){loadVoices();synth.addEventListener?.('voiceschanged',loadVoices);setTimeout(loadVoices,800)}else voiceNote();
+$('#voice').onchange=e=>{chosen=voices.find(v=>v.name===e.target.value)||null;store.set('voice',e.target.value);voiceNote()};
+$('#test').onclick=()=>speak(['Hello! If you can hear me, the sound works. Go, went, gone.']);
+
+/* ---------- Напоминание ---------- */
+let cur=0;const heard=new Set();
+function drawGroup(){playing++;synth&&synth.cancel();const g=GROUPS[cur];
+$('#tabs').replaceChildren(...GROUPS.map((x,i)=>el('button',{type:'button',className:heard.has(i)?'heard':'','aria-pressed':String(i===cur),onclick:()=>{cur=i;drawGroup()}},x[1])));
+$('#groupHint').textContent='Подсказка: '+g[2];
+$('#wordsBody').replaceChildren(...g[3].map(v=>el('tr',{},el('td',{},spkBtn(()=>sayVerb(v),'Прослушать '+v.f[0])),...[0,1,2].map(i=>el('td',{},el('b',{},v.f[i]),el('span',{className:'ipa'},'['+v.ipa[i]+']'))),el('td',{},v.ru))))}
+$('#playAll').onclick=()=>{const g=cur;speak(GROUPS[g][3].map(v=>[0,1,2].map(i=>spoken(v,i)).join(', ')),()=>{heard.add(g);drawGroup()})};
+$('#stopAll').onclick=()=>{playing++;synth&&synth.cancel()};
+
+/* ---------- Общая проверка ---------- */
+const EX={};
+const field=(name)=>el('input',{type:'text',autocomplete:'off',spellcheck:false,autocapitalize:'off','aria-label':name,placeholder:'…'});
+// cell: {node, value(), ok(), answer, verb, host, filled()}
+function textCell(inp,answers,verb,shown){return{node:inp,value:()=>norm(inp.value),ok:()=>answers.map(norm).includes(norm(inp.value)),answer:shown||answers.join(' / '),verb,input:inp}}
+function register(id,build){const box=document.querySelector(`[data-ex="${id}"]`),info=el('span',{className:'score',role:'status'}),show=el('button',{type:'button'},'Показать ответы');let cells=[];
+const reset=fresh=>{if(fresh)cells=build();cells.forEach(c=>{c.clear();c.node.classList.remove('good','wrong');c.ansEl?.remove();c.ansEl=null;c.last=null;c.seen=false});info.textContent='';show.textContent='Показать ответы'};
+cells=build();EX[id]={get cells(){return cells}};
+box.append(el('button',{type:'button',className:'main',onclick:()=>{let ok=0,empty=0;const bad=new Set();cells.forEach(c=>{c.node.classList.remove('good','wrong');const val=c.value();if(!val){empty++;return}const good=c.ok();c.node.classList.add(good?'good':'wrong');if(good)ok++;else if(!c.seen&&c.last!==val)bad.add(c.verb);c.last=val});bad.forEach(miss);
+info.textContent=`Верно ${ok} из ${cells.length}`+(empty?`, пустых: ${empty}`:'')+(ok===cells.length?' 🎉':'')}},'Проверить'),show,
+el('button',{type:'button',onclick:()=>reset(false)},'Очистить'),el('button',{type:'button',onclick:()=>reset(true)},'🔀 Новый набор'),info);
+if(id==='story')box.children[3].remove();
+if(id==='re')box.children[3].textContent='🔀 Перемешать';
+show.onclick=()=>{const open=cells.some(c=>c.ansEl);cells.forEach(c=>{if(open){c.ansEl?.remove();c.ansEl=null}else{c.seen=true;c.ansEl=el('span',{className:'ans'},'✓ '+c.answer);c.node.after(c.ansEl)}});show.textContent=open?'Показать ответы':'Скрыть ответы'}}
+const inputCell=(...a)=>{const c=textCell(...a);c.clear=()=>c.input.value='';return c};
+const wrapTd=n=>el('td',{},el('div',{},n));
+const li=(i,body)=>el('li',{},el('span',{className:'num'},String(i+1)),body);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input[type=text]')){e.preventDefault();const all=[...e.target.closest('section').querySelectorAll('input[type=text]')];all[all.indexOf(e.target)+1]?.focus()}});
+
+/* 1. Таблица */
+register('table',()=>{const cells=[],verbs=deal(12);const order=mix([0,0,0,0,1,1,1,1,2,2,2,2],x=>x);
+$('#tableBody').replaceChildren(...verbs.map((v,r)=>el('tr',{},el('td',{},String(r+1)),el('td',{},v.ru),...[0,1,2].map(i=>{if(i===order[r])return el('td',{},el('span',{className:'given'},v.f[i]));const inp=field(`Строка ${r+1}, форма ${i+1}`);inp.placeholder='V'+(i+1);const td=wrapTd(inp);cells.push(inputCell(inp,accepted(v,i),v.f[0]));return td}))));return cells});
+
+/* 2. Listen & pick */
+register('pick',()=>{const cells=[];$('#pickList').replaceChildren(...deal(12).map((v,r)=>{const row=el('div',{className:'lp'},spkBtn(()=>speak([v.f[0]]),'Прослушать слово '+(r+1)));
+[1,2].forEach(i=>{const inp=field(`Слово ${r+1}, форма ${i+1}`);inp.placeholder='V'+(i+1);row.append(el('div',{},inp));cells.push(inputCell(inp,accepted(v,i),v.f[0]))});return li(r,row)}));return cells});
+
+/* 3. Какая форма */
+const formsOf=(v,w)=>[1,2,3].filter(n=>v.f[n-1]===w).join('');
+register('which',()=>{const cells=[];
+const plan=shuffle([['diff',0],['diff',1],['diff',2],['diff',1],['diff',2],['same',1],['same',2],['same',1],['all',0],['d6',0],['d6',1],['beat',0]]);
+const used=[];const items=plan.map(([kind,i])=>{const f={diff:v=>new Set(v.f).size===3&&v.f[0]!=='show',same:v=>v.f[1]===v.f[2]&&v.f[0]!==v.f[1],all:v=>new Set(v.f).size===1&&v.f[0]!=='read',d6:v=>['run','come','become'].includes(v.f[0]),beat:v=>v.f[0]==='beat'||v.f[0]==='read'}[kind];
+const v=deal(1,x=>f(x)&&!used.includes(x))[0];used.push(v);let idx=i;if(v.f[0]==='read')idx=1;return{v,idx,key:v.f[0]==='read'?'23':formsOf(v,v.f[idx])}});
+$('#whichList').replaceChildren(...mix(items,x=>x.key).map((it,r)=>{const{v,idx,key}=it;const inp=field(`Слово ${r+1}: напиши, что услышал`);inp.placeholder='напиши слово';
+const pressed=new Set();const btns=[1,2,3].map(n=>el('button',{type:'button','aria-pressed':'false','aria-label':'Форма '+n,onclick:e=>{pressed.has(n)?pressed.delete(n):pressed.add(n);e.currentTarget.setAttribute('aria-pressed',String(pressed.has(n)));group.classList.remove('good','wrong')}},String(n)));
+const group=el('div',{className:'forms'},...btns);
+cells.push(inputCell(inp,[v.f[idx]],v.f[0]));
+cells.push({node:group,value:()=>[...pressed].sort().join(''),ok:()=>[...pressed].sort().join('')===key,answer:key.split('').join(', ')+' ('+v.f.join(' – ')+')',verb:v.f[0],clear:()=>{pressed.clear();btns.forEach(b=>b.setAttribute('aria-pressed','false'))},say:spoken(v,idx),word:v.f[idx]});
+return li(r,el('div',{className:'lf'},spkBtn(()=>speak([spoken(v,idx)]),'Прослушать слово '+(r+1)),el('div',{},inp),el('div',{},group)))}));return cells});
+
+/* 4. Speed match */
+let M=null;
+function stopClock(){if(M){clearInterval(M.timer);M.running=false}}
+const elapsed=()=>(Date.now()-M.t0)/1000+M.pen;
+function newMatch(start){stopClock();const verbs=deal(12);const left=shuffle(verbs);let right;do{right=shuffle(verbs)}while(right.some((v,i)=>v===left[i]));
+M={verbs,found:0,pen:0,sel:null,running:start,peek:false,t0:Date.now()};
+const mk=(v,side)=>{const b=el('button',{type:'button',disabled:!start},side?v.ru:v.f[0]);b.dataset.k=v.f[0];b.onclick=()=>pickPair(b,side);return b};
+$('#mLeft').replaceChildren(...left.map(v=>mk(v,0)));$('#mRight').replaceChildren(...right.map(v=>mk(v,1)));$('#mKey').replaceChildren();$('#mShow').textContent='Показать ответы';
+$('#clock').textContent='0.0 c';const best=store.get('best',null);$('#mInfo').textContent=start?'Пары: 0 из 12':best?'Рекорд: '+best.toFixed(1)+' c':'';
+if(start)M.timer=setInterval(()=>$('#clock').textContent=elapsed().toFixed(1)+' c',100)}
+function pickPair(b,side){if(!M.running||b.disabled)return;b.parentNode.parentNode.querySelectorAll('.wrong').forEach(x=>x.classList.remove('wrong'));
+if(!M.sel||M.sel.side===side){M.sel?.b.classList.remove('sel');M.sel={b,side};b.classList.add('sel');return}
+const a=M.sel.b;M.sel=null;a.classList.remove('sel');
+if(a.dataset.k===b.dataset.k){[a,b].forEach(x=>{x.disabled=true;x.classList.add('good','done')});M.found++;$('#mInfo').textContent=`Пары: ${M.found} из 12`;
+if(M.found===12){const t=elapsed();stopClock();$('#clock').textContent=t.toFixed(1)+' c';const best=store.get('best',null),rec=!M.peek&&(!best||t<best);if(rec)store.set('best',t);$('#mInfo').textContent=rec?'Новый рекорд! 🏆':'Все пары собраны 🎉'}}
+else{M.pen+=3;[a,b].forEach(x=>x.classList.add('wrong'));miss((side?a:b).dataset.k)}}
+$('#mStart').onclick=()=>{newMatch(true);$('#mStart').textContent='🔀 Заново'};
+$('#mShow').onclick=()=>{if($('#mKey').children.length){$('#mKey').replaceChildren();$('#mShow').textContent='Показать ответы';return}M.peek=true;$('#mKey').append(el('ul',{},...M.verbs.map(v=>el('li',{},v.f[0]+' — '+v.ru))));$('#mShow').textContent='Скрыть ответы'};
+newMatch(false);
+
+/* 5. Текст */
+const STORY=['Max usually ',['wake','wakes'],' up at seven. He ',['drink','drinks'],' tea every morning. But last Saturday everything was different: he ',['sleep','slept'],' until eleven! Then he ',['find','found'],' a strange note under the door. Max always ',['keep','keeps'],' his door locked, so he was surprised. He ',['put','put'],' on his jacket and ',['run','ran'],' outside. In the park he ',['meet','met'],' his old friend Kate. Kate ',['teach','teaches'],' music at a school now, and she ',['sing','sings'],' in a band every Friday. That day she ',['tell','told'],' Max that the note was from her. Then they ',['buy','bought'],' two ice creams and ',['sit','sat'],' on a bench for an hour. These days they ',['speak','speak'],' on the phone every evening, and Max often ',['write','writes'],' to her too.'];
+register('story',()=>{const cells=[];let n=0;$('#storyText').replaceChildren(...STORY.map(p=>{if(typeof p==='string')return p;const[k,a]=p;const inp=field(`Пропуск ${++n}, глагол ${k}`);const w=el('span',{className:'gap'},inp);cells.push(inputCell(inp,[a],k));return el('span',{},w,el('small',{},` (${k}) `))}));return cells});
+
+/* 6. Rephrase: [было, новое время, суть, время, глагол, вопрос?] */
+const RE=[
+['I write to my grandma every week.','last week','I wrote to my grandma','last week','write'],
+['She buys fresh bread every morning.','yesterday morning','She bought fresh bread','yesterday morning','buy'],
+['Do you see Tom every day?','yesterday','Did you see Tom','yesterday','see',1],
+['We swim in the sea every summer.','last summer','We swam in the sea','last summer','swim'],
+['He doesn’t eat breakfast on Mondays.','last Monday','He did not eat breakfast','last Monday','eat'],
+['My dad drives to work every day.','yesterday','My dad drove to work','yesterday','drive'],
+['The lessons begin at nine every day.','yesterday','The lessons began at nine','yesterday','begin'],
+['I don’t understand the homework today.','yesterday','I did not understand the homework','yesterday','understand'],
+['They come home late every Friday.','last Friday','They came home late','last Friday','come'],
+['What time do you leave school every day?','yesterday','What time did you leave school','yesterday','leave',1],
+['Kate reads a book every month.','last month','Kate read a book','last month','read'],
+['I always forget my keys on Sundays.','last Sunday','I forgot my keys','last Sunday','forget'],
+['Our dog hides its toys every night.','last night','Our dog hid its toys','last night','hide'],
+['He gives me a present every year.','last year','He gave me a present','last year','give']];
+register('re',()=>{const cells=[];const pool=shuffle(RE).slice(0,12);
+$('#reList').replaceChildren(...pool.map(([src,mark,core,time,k,q],r)=>{const inp=field('Предложение '+(r+1));inp.placeholder=q?'…? (в конце: '+time+')':'напиши всё предложение';
+const Time=time[0].toUpperCase()+time.slice(1);const lower=/^(I |Kate|My dad)/.test(core)?core:core[0].toLowerCase()+core.slice(1);
+const answers=q?[`${core} ${time}`]:[`${core} ${time}`,`${time} ${core}`];
+if(src.startsWith('I always'))answers.push('I always forgot my keys last Sunday');
+cells.push(inputCell(inp,answers,k,q?`${core} ${time}?`:`${Time}, ${lower}. / ${core} ${time}.`));
+return li(r,el('div',{},el('div',{},el('b',{},src),' → '+mark),el('div',{},inp)))}));return cells});
+/* 7. Свои предложения: [глагол, вопрос-подсказка, пример] */
+const OWN=[['buy','What did you buy last week?','Last week I bought a new notebook.'],['see','Who did you see yesterday?','Yesterday I saw my best friend.'],['eat','What did you eat for breakfast?','I ate porridge for breakfast.'],['lose','Did you ever lose something? What?','I lost my umbrella on the bus.'],['make','What did you make last weekend?','Last weekend I made a pizza.'],['find','What interesting thing did you find?','I found an old photo in my desk.'],['take','What did you take to school?','I took my headphones to school.'],['write','Who did you write to?','I wrote to my cousin last night.'],['feel','How did you feel yesterday?','I felt tired but happy.'],['get','What present did you get?','I got a book for my birthday.'],['meet','Where did you meet your friend?','I met my friend at a summer camp.'],['think','What did you think about your last film?','I thought the film was boring.']];
+let ownText=store.get('own',{});
+$('#ownList').replaceChildren(...OWN.map(([k,q,s],r)=>{const t=el('textarea',{rows:1,spellcheck:false,'aria-label':'Предложение с глаголом '+k,placeholder:'Your sentence…',value:ownText[k]||''});t.id='own-'+k;t.oninput=()=>{ownText[k]=t.value;store.set('own',ownText);t.classList.remove('good','wrong');t.nextSibling.textContent=''};
+return li(r,el('div',{},el('div',{},el('b',{},k),' · '+q),t,el('p',{className:'note'}),el('span',{className:'ans',hidden:true},'Пример: '+s)))}));
+$('#student').value=store.get('student','');$('#student').oninput=e=>store.set('student',e.target.value);
+$('#ownCheck').onclick=()=>{let ok=0,n=0;OWN.forEach(([k])=>{const t=$('#own-'+k),note=t.nextSibling,s=norm(t.value);t.classList.remove('good','wrong');note.textContent='';if(!s)return;n++;const v=V[k],words=s.split(' ');
+const neg=new RegExp(`\\bdid (not )?(\\w+ ){0,3}${k}\\b`).test(s),has=accepted(v,1).some(f=>words.includes(f));
+if(words.length<3){t.classList.add('wrong');note.textContent='Напиши полное предложение: минимум 3 слова.'}
+else if(has||neg){t.classList.add('good');ok++;note.textContent='Нужная форма есть. Всё предложение проверит учитель.'}
+else{t.classList.add('wrong');note.textContent=`Не вижу прошедшей формы глагола ${k}. Вспомни V2 (или did / didn't + V1).`;if(t.dataset.last!==s){miss(k);t.dataset.last=s}}});
+$('#ownInfo').textContent=n?`С нужной формой: ${ok} из ${n}`:'Сначала напиши хотя бы одно предложение.'};
+$('#ownShow').onclick=e=>{const a=[...$('#ownList').querySelectorAll('.ans')],h=a[0].hidden;a.forEach(x=>x.hidden=!h);e.target.textContent=h?'Скрыть примеры':'Показать примеры'};
+function ownReport(){const rows=OWN.map(([k])=>[k,$('#own-'+k).value.trim()]).filter(x=>x[1]);return rows.length?['Irregular verbs: мои предложения в Past Simple','Ученик: '+($('#student').value.trim()||'—'),'',...rows.map(([k,s],i)=>`${i+1}. (${k}) ${s}`)].join('\n'):''}
+$('#ownCopy').onclick=()=>{const text=ownReport(),info=$('#ownInfo'),box=$('#copyBox');if(!text){info.textContent='Пока нечего копировать: напиши предложения.';return}
+const fallback=()=>{box.hidden=false;box.value=text;box.focus();box.select();let ok=false;try{ok=document.execCommand('copy')}catch{}info.textContent=ok?'Скопировано ✓ Вставь в чат учителю.':'Текст выделен ниже. Скопируй его: Ctrl+C или долгое нажатие.'};
+if(navigator.clipboard?.writeText)navigator.clipboard.writeText(text).then(()=>{box.hidden=true;info.textContent='Скопировано ✓ Вставь в чат учителю.'},fallback);else fallback()};
+let armed=0;$('#ownClear').onclick=e=>{const b=e.target;if(!armed){b.textContent='Точно стереть?';armed=setTimeout(()=>{b.textContent='Очистить';armed=0},3000);return}clearTimeout(armed);armed=0;b.textContent='Очистить';ownText={};store.set('own',{});$('#ownList').querySelectorAll('textarea').forEach(t=>{t.value='';t.className='';delete t.dataset.last;t.nextSibling.textContent=''});$('#copyBox').hidden=true;$('#ownInfo').textContent=''};
+
+/* 8. Миллионер: по 2 вопроса на уровень. [вопрос, верный, 3 неверных, правило, глагол] */
+const Q=[
+[['Past Simple от «cut»?','cut',['cutted','cat','cuts'],'Все три формы одинаковые.','cut'],['Past Simple от «put»?','put',['putted','pat','puts'],'Все три формы одинаковые.','put']],
+[['Past Simple от «see»?','saw',['seed','seen','sawed'],'seen — это уже V3.','see'],['Past Simple от «come»?','came',['comed','come','camed'],'o меняется на a.','come']],
+[['Yesterday I ___ a new bag.','bought',['buyed','boughted','buy'],'Yesterday → нужна V2.','buy'],['Last night we ___ pizza.','ate',['eated','eaten','eat'],'Нужна V2, а не V3.','eat']],
+[['V3 от «write»?','written',['wrote','writed','writen'],'Короткий звук [ɪ] и двойная t.','write'],['V3 от «take»?','taken',['took','taked','tooken'],'V3 = V1 + n.','take']],
+[['She usually ___ to work. (drive)','drives',['drove','driven','drive'],'usually → Present Simple, she → -s.','drive'],['He ___ tennis balls and ___ them every day. (throw, catch)','throws, catches',['threw, caught','throw, catch','thrown, caught'],'every day → Present Simple, he → -s / -es.','catch']],
+[['Какой ряд правильный?','begin – began – begun',['begin – begun – began','begin – beginned – begun','begin – began – began'],'Цепочка i → a → u.','begin'],['Какой ряд правильный?','swim – swam – swum',['swim – swum – swam','swim – swimmed – swum','swim – swam – swam'],'Цепочка i → a → u.','swim']],
+[['Did you ___ the film?','see',['saw','seen','seeing'],'После did глагол в V1.','see'],['I didn’t ___ his name.','know',['knew','known','knows'],'После didn’t глагол в V1.','know']],
+[['Что значит «lend»?','давать взаймы',['терять','покидать','брать без спроса'],'Банк lends деньги клиенту.','lend'],['Что значит «rise»?','подниматься',['ездить верхом','звонить','бежать'],'The sun rises.','rise']],
+[['Past Simple от «teach»?','taught',['thought','teached','tought'],'Рифмуется с caught.','teach'],['Past Simple от «fight»?','fought',['faught','fighted','found'],'Рифмуется с bought.','fight']],
+[['Какое слово звучит как [red]?','read (V2)',['read (V1)','rode','ride'],'V1 звучит [riːd].','read'],['Какое слово звучит как [ʃɑːt]?','shot',['shoot','shut','showed'],'Это V2 глагола «стрелять».','shoot']],
+[['The phone has just ___.','rung',['rang','ringed','ring'],'После has нужна V3.','ring'],['The baby has ___ all the milk.','drunk',['drank','drinked','drink'],'После has нужна V3.','drink']],
+[['У какого глагола V3 совпадает с V1, а V2 отличается?','become',['beat','cost','bring'],'V1 – V3 одинаковые, V2 с буквой a.','become'],['У какого глагола V1 и V2 совпадают, а V3 отличается?','beat',['run','hurt','come'],'V3 заканчивается на -en.','beat']],
+[['Someone has ___ my bike!','stolen',['stole','stealed','stoled'],'has + V3.','steal'],['I have never ___ a horse.','ridden',['rode','rided','riden'],'have + V3, двойная d.','ride']],
+[['Где все три формы написаны верно?','choose – chose – chosen',['choose – choosed – chosen','chose – choose – chosen','choose – chose – choosen'],'В V2 и V3 только одна o.','choose'],['Где все три формы написаны верно?','forget – forgot – forgotten',['forget – forgot – forgoten','forget – forgat – forgotten','forget – forgetted – forgot'],'В V3 двойная t.','forget']],
+[['By Monday the wind had ___ the leaves away and new grass had ___.','blown, grown',['blew, grew','blowed, growed','blown, grew'],'had + V3 в обеих частях.','blow'],['He ___ the ball, but nobody had ___ him how. (throw, show)','threw, shown',['thrown, showed','threw, shew','throwed, shown'],'Первое действие V2, после had нужна V3.','throw']]];
+const SUM=['100','200','300','500','1 000','2 000','4 000','8 000','16 000','32 000','64 000','125 000','250 000','500 000','1 000 000'];
+let G=null;
+function drawLadder(){$('#ladder').replaceChildren(...SUM.map((s,i)=>el('li',{className:(i===4||i===9?'safe ':'')+(G&&G.i===i&&!G.over?'now':'')},el('span',{},(i+1)+'. '+s))))}
+// позиция верного ответа: A–D поровну и не повторяется два раза подряд
+function startGame(){const pos=mix([0,1,2,3,0,1,2,3,0,1,2,3,...shuffle([0,1,2,3]).slice(0,3)],x=>x);
+G={i:0,over:false,log:[],used:{},qs:Q.map((p,i)=>{const[q,a,w,hint,k]=p[Math.random()*2|0];const opts=shuffle(w);opts.splice(pos[i],0,a);return{q,a,opts,correct:pos[i],hint,k}})};
+$('#review').replaceChildren();$('#gStart').textContent='🔀 Новая игра';showQ()}
+function showQ(){const q=G.qs[G.i];G.done=false;G.hidden=[];$('#help').textContent='';$('#qText').textContent=`Вопрос ${G.i+1} за ${SUM[G.i]}: ${q.q}`;
+$('#opts').replaceChildren(...q.opts.map((o,i)=>el('button',{type:'button',onclick:()=>answer(i)},el('b',{},'ABCD'[i]),o)));
+$('#gNext').hidden=true;$('#gTake').hidden=G.i===0;document.querySelectorAll('[data-life]').forEach(b=>b.disabled=!!G.used[b.dataset.life]);drawLadder()}
+function answer(i){if(G.done||G.over)return;const q=G.qs[G.i],btns=[...$('#opts').children];G.done=true;btns.forEach(b=>b.disabled=true);btns[q.correct].classList.add('good');G.log.push(q);$('#gTake').hidden=true;
+document.querySelectorAll('[data-life]').forEach(b=>b.disabled=true);
+if(i===q.correct){if(G.i===14)return finish('🏆 Ты миллионер! Выигрыш: 1 000 000');$('#help').textContent='Верно! У тебя '+SUM[G.i]+'.';$('#gNext').hidden=false}
+else{btns[i].classList.add('wrong');miss(q.k);finish(`Неверно. Правильный ответ: ${q.a}. Твой выигрыш: ${G.i>=10?SUM[9]:G.i>=5?SUM[4]:'0'}`)}}
+function finish(msg){G.over=true;$('#help').textContent=msg;$('#gNext').hidden=true;$('#gTake').hidden=true;document.querySelectorAll('[data-life]').forEach(b=>b.disabled=true);drawLadder();
+$('#review').replaceChildren(el('details',{},el('summary',{},'Посмотреть ответы на пройденные вопросы'),el('ol',{},...G.log.map(q=>el('li',{},q.q+' → '+q.a)))))}
+$('#gStart').onclick=startGame;
+$('#gNext').onclick=()=>{G.i++;showQ()};
+$('#gTake').onclick=()=>{const q=G.qs[G.i];[...$('#opts').children].forEach((b,i)=>{b.disabled=true;if(i===q.correct)b.classList.add('good')});G.log.push(q);finish('Ты забираешь '+SUM[G.i-1]+' 💰')};
+document.querySelectorAll('[data-life]').forEach(b=>{b.disabled=true;b.onclick=()=>{if(!G||G.done||G.over)return;const t=b.dataset.life,q=G.qs[G.i];G.used[t]=true;b.disabled=true;
+const alive=[0,1,2,3].filter(i=>!G.hidden.includes(i));let msg='';
+if(t==='half'){G.hidden=shuffle([0,1,2,3].filter(i=>i!==q.correct)).slice(0,2);G.hidden.forEach(i=>{const o=$('#opts').children[i];o.disabled=true;o.style.visibility='hidden'});msg='Убраны два неверных ответа.'}
+if(t==='hall'){const main=45+(Math.random()*30|0);let rest=100-main;const others=alive.filter(i=>i!==q.correct),p={[q.correct]:main};others.forEach((i,n)=>{const x=n===others.length-1?rest:Math.round(rest/(others.length-n));p[i]=x;rest-=x});msg='Зал голосует:\n'+alive.map(i=>`${'ABCD'[i]}  ${'▮'.repeat(Math.round(p[i]/5))} ${p[i]}%`).join('\n')}
+if(t==='friend'){const wrong=alive.filter(i=>i!==q.correct),guess=Math.random()<0.85?q.correct:wrong[Math.random()*wrong.length|0];msg=`Друг: «Думаю, это ${'ABCD'[guess]}, но на все сто не уверен».`}
+if(t==='hint')msg='Правило: '+q.hint;
+$('#help').textContent+=($('#help').textContent?'\n':'')+msg}});
+drawLadder();drawGroup();drawProblems();
+</script>
+</body>
+</html>
