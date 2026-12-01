@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeopardy B1 – Jobs & Work</title>
+<style>
+  :root{
+    --bg:#0b1b4d; --tile:#1737a8; --tile-hover:#2a52e0; --gold:#ffd23f; --text:#fff;
+    --panel:#13286e; --ok:#2ecc71; --bad:#e74c3c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:16px}
+  h1{text-align:center;margin:4px 0 14px;font-size:clamp(22px,4vw,38px);letter-spacing:2px;color:var(--gold);text-shadow:2px 2px 0 #000}
+  .board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:1100px;margin:0 auto}
+  .cat{background:#0a2a9c;border:2px solid #000;border-radius:8px;padding:10px 6px;text-align:center;font-weight:700;
+       font-size:clamp(11px,1.7vw,18px);display:flex;align-items:center;justify-content:center;min-height:70px;text-transform:uppercase;line-height:1.2}
+  .tile{background:var(--tile);border:2px solid #000;border-radius:8px;color:var(--gold);font-weight:800;
+        font-size:clamp(20px,4vw,40px);padding:0;min-height:80px;cursor:pointer;transition:.15s;text-shadow:2px 2px 0 #000}
+  .tile:hover{background:var(--tile-hover);transform:scale(1.03)}
+  .tile.used{background:#0a1438;color:transparent;cursor:default;text-shadow:none;transform:none}
+  .teams{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1100px;margin:18px auto 6px}
+  .team{background:var(--panel);border:2px solid #2c4bb8;border-radius:10px;padding:8px 12px;min-width:170px;text-align:center}
+  .team input{background:transparent;border:none;border-bottom:1px dashed #6b82d6;color:#fff;font-size:16px;text-align:center;width:100%;font-weight:600}
+  .team .score{font-size:30px;font-weight:800;color:var(--gold);margin:4px 0}
+  .team .adj button{background:#223a96;color:#fff;border:none;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:14px;margin:0 2px}
+  .toolbar{text-align:center;margin:10px 0}
+  .toolbar button{background:#223a96;color:#fff;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px;margin:0 4px}
+  .toolbar button:hover{background:var(--tile-hover)}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,10,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .overlay.show{display:flex}
+  .modal{background:var(--tile);border:4px solid var(--gold);border-radius:16px;max-width:820px;width:100%;padding:26px;text-align:center;max-height:94vh;overflow:auto}
+  .badge{display:inline-block;background:var(--gold);color:#000;font-weight:800;border-radius:20px;padding:3px 14px;font-size:14px;margin:0 3px 10px}
+  .badge.type{background:#fff}
+  .q{font-size:clamp(18px,2.6vw,28px);line-height:1.4;margin:10px 0;white-space:pre-line}
+  .ru{font-size:15px;color:#cdd8ff;font-style:italic;margin-bottom:8px}
+  .answer{display:none;background:#0a1438;border-radius:10px;padding:14px;margin:14px 0;font-size:clamp(16px,2.2vw,22px);color:#9dffb8;white-space:pre-line;text-align:left}
+  .answer.show{display:block}
+  .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+  .btn{border:none;border-radius:8px;padding:10px 16px;font-size:16px;font-weight:700;cursor:pointer;color:#fff;background:#223a96}
+  .btn.gold{background:var(--gold);color:#000}
+  .btn.ok{background:var(--ok)} .btn.bad{background:var(--bad)}
+  .timer{font-size:28px;font-weight:800;color:var(--gold);margin-top:8px}
+  .award{display:none;margin-top:14px}
+  .award.show{display:block}
+  @media(max-width:600px){.cat{font-size:10px;padding:4px}.tile{min-height:56px}}
+</style>
+</head>
+<body>
+<h1>JEOPARDY · B1 · JOBS &amp; WORK</h1>
+<div class="board" id="board"></div>
+
+<div class="teams" id="teams"></div>
+<div class="toolbar">
+  <button onclick="changeTeams(-1)">− Команда</button>
+  <button onclick="changeTeams(1)">+ Команда</button>
+  <button onclick="resetGame()">↺ Новая игра</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div><span class="badge" id="mCat"></span><span class="badge type" id="mType"></span><span class="badge" id="mPts"></span></div>
+    <div class="q" id="mQ"></div>
+    <div class="ru" id="mRu"></div>
+    <div class="timer" id="mTimer"></div>
+    <div class="answer" id="mA"></div>
+    <div class="row">
+      <button class="btn" onclick="startTimer()">⏱ Таймер</button>
+      <button class="btn gold" onclick="showAnswer()">Показать ответ</button>
+    </div>
+    <div class="award" id="award">
+      <div style="margin:8px 0">Кто получает очки?</div>
+      <div class="row" id="awardBtns"></div>
+      <div class="row"><button class="btn bad" onclick="closeModal()">Никто</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+ { name:"Work Life 💼", q:[
+  {t:"Quick", q:"Two different ways to lose a job:\n• The company doesn’t need your job any more (it’s not your fault).\n• You did something wrong and the boss ends your contract.\nWhat are the phrases?", ru:"Как называются эти две ситуации?", a:"be made redundant (сокращение)\nbe sacked (уволили за проступок)"},
+  {t:"Gap-fill", q:"Complete with the correct verb:\n1) My boss asked me to ___ overtime this week.\n2) After 40 years of work, he’s going to ___ next year.\n3) She ___ for a job at a bank last week.\n4) She worked so hard that she ___ promoted to manager.", ru:"Вставьте нужный глагол.", a:"1) do\n2) retire\n3) applied\n4) got"},
+  {t:"Speaking", q:"Talk about a job you have had, or a job you would like to have.\nSay at least 4 sentences.\nUse: work shifts, do overtime, colleagues, be in charge of, be responsible for.", ru:"Расскажите о работе, которая у вас была или о которой вы мечтаете.", a:"Sample: I’d like to work in a hospital. I’d work shifts, so I’d sometimes work at night. I’d be responsible for patients, and I’d have nice colleagues. I wouldn’t mind doing overtime if I could help people."},
+  {t:"Role-play", q:"Job interview!\nA is the interviewer, B is the candidate.\nA asks 4 questions, for example:\n• Why do you want to work for us?\n• What are you responsible for in your current job?\n• Have you ever worked shifts or done overtime?\n• Where do you see yourself in five years?\nSwap roles.", ru:"Ролевая игра: собеседование при приёме на работу.", a:"Sample answers:\n• I want to work for you because your company is growing fast.\n• I’m in charge of customer service and I’m responsible for training new staff.\n• Yes, I’ve worked shifts and sometimes I do overtime.\n• I hope to get promoted and maybe set up my own team."},
+  {t:"Discussion", q:"Is it better to stay in one company all your life or to change jobs often?\nGive 2 arguments for each side.\nUse at least 3 phrases: get promoted, resign, be made redundant, set up a business, retire.", ru:"Лучше всю жизнь работать в одной компании или часто менять работу?", a:"Sample FOR staying: you can get promoted; it’s safer, and you won’t have to apply for jobs again and again.\nSample FOR changing: you learn new skills; you can earn more; if you are made redundant, you already have experience in different places."}
+ ]},
+ { name:"Types of Work 👤", q:[
+  {t:"Quick", q:"What do we call a person who works for themselves and doesn’t have a boss or a company?\n(two possible answers)", ru:"Как называется человек, который работает на себя?", a:"self-employed\nfreelance (a freelancer)\n(also: an entrepreneur if they set up a business)"},
+  {t:"Match", q:"Match the words with the meaning:\npart-time / temporary / unemployed / freelance\n\n1) has no job but wants one\n2) works only some hours a day or week\n3) a job that lasts only a short time\n4) works for different clients, no permanent employer", ru:"Сопоставьте слова и значения.", a:"1) unemployed\n2) part-time\n3) temporary\n4) freelance"},
+  {t:"Gap-fill", q:"Complete with the correct preposition or phrase:\n1) She is ___ ___ the marketing team. (she is the boss)\n2) He is ___ ___ training new staff. (it’s his duty)\n3) I work ___ a small IT company.", ru:"in charge of / responsible for / for", a:"1) in charge of\n2) responsible for\n3) for"},
+  {t:"Speaking", q:"Compare working freelance with having a full-time job in a company.\nSay 2 advantages and 2 disadvantages of each (at least 4 sentences).", ru:"Сравните фриланс и работу в компании: плюсы и минусы.", a:"Sample: Freelancers can choose when they work, but they don’t have a regular salary. A full-time employee has holidays and a stable income, but can’t decide their own hours."},
+  {t:"Pair work", q:"“Who am I?”\nA secretly chooses a type of worker (a freelancer, a part-time student, an entrepreneur, a retired person, an unemployed person, a temporary worker).\nB asks up to 5 yes/no questions to guess.\n(e.g. Do you work every day? Are you in charge of other people?)\nSwap roles.", ru:"Игра «Кто я?»: угадайте тип работника с помощью вопросов да/нет.", a:"Sample questions: Do you work for a company? Do you work only a few hours a week? Did you set up your own business? Are you looking for a job? Have you stopped working because of your age?"}
+ ]},
+ { name:"Word Builder 🔧", q:[
+  {t:"Quick", q:"Make nouns from these verbs:\ndevelop → ?   improve → ?   discuss → ?", ru:"Образуйте существительные.", a:"development\nimprovement\ndiscussion"},
+  {t:"Quick", q:"Make nouns from these verbs:\nadvertise → ?   employ → ?   organise → ?   educate → ?", ru:"Образуйте существительные.", a:"advertisement\nemployment\norganisation\neducation"},
+  {t:"Gap-fill", q:"Use the correct noun:\n1) She sent her job ___ last week. (apply)\n2) His ___ party is on Friday. (retire)\n3) You need a ___ to become a teacher. (qualify)\n4) She handed in her ___ yesterday. (resign)\n5) He got a ___ and now he’s a manager. (promote)", ru:"Вставьте существительное от слова в скобках.", a:"1) application\n2) retirement\n3) qualification\n4) resignation\n5) promotion"},
+  {t:"Word family", q:"Complete the word families:\nemploy → employment → ? / ?\neducate → education → ?\nadvertise → advertisement → ?\ntranslate → translation → ?\ndesign → design → ?\nact → acting → ? / ?", ru:"Продолжите словообразовательные цепочки.", a:"employer / employee\neducator\nadvertiser\ntranslator\ndesigner\nactor / actress"},
+  {t:"Speaking", q:"Tell your partner about your career plans.\nUse at least 5 of these words: application, qualification, promotion, employment, education, development, organisation, retirement.", ru:"Расскажите о своих карьерных планах, используя 5 слов из списка.", a:"Sample: I’m studying at a university and I hope to get a good qualification. After my education I’ll send applications to several organisations. I’m looking for employment where I can have a promotion. I don’t think about retirement yet!"}
+ ]},
+ { name:"Who Does What? 🎓", q:[
+  {t:"Quick", q:"Name the person:\nteach → ?   art → ?   science → ?   music → ?", ru:"Назовите профессии.", a:"teacher\nartist\nscientist\nmusician"},
+  {t:"Quick", q:"Name the person:\nphotograph → ?   journal → ?   law → ?   politics → ?   psychology → ?   pharmacy → ?", ru:"Назовите профессии.", a:"photographer\njournalist\nlawyer\npolitician\npsychologist\npharmacist"},
+  {t:"Guess the job", q:"Which job is it? (read aloud)\n1) I look after passengers on a plane.\n2) I save people at the swimming pool or on the beach.\n3) I fix things in your house – for example, a washing machine.\n4) I take people to hospital in an ambulance.\n5) I make things from wood.", ru:"Угадайте профессии по описанию.", a:"1) flight attendant\n2) lifeguard\n3) repairman\n4) paramedic\n5) carpenter"},
+  {t:"Speaking", q:"Describe a job without saying its name. Your partner guesses.\nUse: He/She works in… / They are responsible for… / They need to be good at…\nTry 2 jobs each (e.g. construction worker, foreman, housekeeper, electrician, pianist, director).", ru:"Опишите профессию, не называя её. Партнёр угадывает.", a:"Sample: This person works in a hotel. They are responsible for cleaning the rooms. They need to be tidy and hard-working. → housekeeper"},
+  {t:"Pair work", q:"Career advice!\nA says three things they are good at and like doing.\nB suggests three suitable jobs and explains why:\n“You’d make a good … because …”\n(use: carpenter, electrician, lawyer, pharmacist, paramedic, photographer, translator…)\nSwap roles.", ru:"Дайте партнёру совет по профессии.", a:"Sample:\nA: I’m good at languages, I like reading and I’m patient.\nB: You’d make a good translator because you love languages. You’d also make a good teacher because you’re patient. Maybe a journalist, because you like writing."}
+ ]},
+ { name:"Write It! ✉️", q:[
+  {t:"Gap-fill", q:"Choose the correct ending:\n1) Dear Mr Smith, … Yours ___\n2) Dear Sir or Madam, … Yours ___\n(sincerely / faithfully)", ru:"sincerely или faithfully?", a:"1) Yours sincerely (we know the name)\n2) Yours faithfully (we don’t know the name)"},
+  {t:"Explain", q:"What is a CV and what is a cover letter?\nExplain the difference in your own words.", ru:"Что такое CV и что такое сопроводительное письмо? В чём разница?", a:"CV: a document with your education, work experience and skills.\nCover letter: a letter that goes with your CV and explains why you are applying for the job and why you are suitable."},
+  {t:"Make it formal", q:"Rewrite this message in formal style:\n“Hi! I wanna work in your shop. Here’s my CV. Write back soon. Bye!”\nUse: I’m writing to…, I would like…, I attach…, I look forward to hearing from you, Yours faithfully.", ru:"Перепишите сообщение в формальном стиле.", a:"Dear Sir or Madam,\nI’m writing to apply for a job in your shop. I would like to work for your company. I attach my CV.\nI look forward to hearing from you.\nYours faithfully,\n[Name]"},
+  {t:"Gap-fill", q:"Complete the sentences with: attach / regarding / have been / look\n1) ___ the job advertised on your website, I would like to apply.\n2) I ___ my CV to this email.\n3) I ___ working as a waiter for three years.\n4) I ___ forward to hearing from you.", ru:"Вставьте слова из рамки.", a:"1) Regarding (or About)\n2) attach\n3) have been\n4) look"},
+  {t:"Write + Role-play", q:"Write a short email (5–6 sentences) applying for a summer job in a café.\nInclude: I’m writing to…, I’ve been working…, I would like…, I attach my CV, I look forward to hearing from you, Yours faithfully.\nThen read it to your partner. The partner is the café owner and replies.", ru:"Напишите письмо с заявкой на летнюю работу в кафе, затем разыграйте ответ владельца.", a:"Sample:\nDear Sir or Madam,\nI’m writing to apply for the summer job at your café. I’ve been working as a part-time waiter for a year and I would like to work for you. I attach my CV. I look forward to hearing from you.\nYours faithfully,\nAnna Kowalska\n\nOwner: Thank you for your email. Can you come for an interview on Monday at 10?"}
+ ]}
+];
+const POINTS=[100,200,300,400,500];
+let used, teams, current=null, timerId=null;
+
+function init(){
+  used = DATA.map(()=>[false,false,false,false,false]);
+  if(!teams) teams=[{n:"Team 1",s:0},{n:"Team 2",s:0},{n:"Team 3",s:0}];
+  renderBoard(); renderTeams();
+}
+function renderBoard(){
+  const b=document.getElementById('board'); b.innerHTML='';
+  DATA.forEach(c=>{const d=document.createElement('div');d.className='cat';d.textContent=c.name;b.appendChild(d);});
+  for(let r=0;r<5;r++) for(let c=0;c<5;c++){
+    const t=document.createElement('button');
+    t.className='tile'+(used[c][r]?' used':'');
+    t.textContent=used[c][r]?'':POINTS[r];
+    t.onclick=()=>{ if(!used[c][r]) openQ(c,r); };
+    b.appendChild(t);
+  }
+}
+function renderTeams(){
+  const w=document.getElementById('teams'); w.innerHTML='';
+  teams.forEach((t,i)=>{
+    const d=document.createElement('div'); d.className='team';
+    d.innerHTML=`<input value="${t.n}" onchange="teams[${i}].n=this.value">
+      <div class="score">${t.s}</div>
+      <div class="adj"><button onclick="adj(${i},-100)">−100</button><button onclick="adj(${i},100)">+100</button></div>`;
+    w.appendChild(d);
+  });
+}
+function adj(i,v){teams[i].s+=v;renderTeams();}
+function changeTeams(d){
+  if(d>0 && teams.length<6) teams.push({n:"Team "+(teams.length+1),s:0});
+  if(d<0 && teams.length>1) teams.pop();
+  renderTeams();
+}
+function openQ(c,r){
+  current={c,r}; const q=DATA[c].q[r];
+  document.getElementById('mCat').textContent=DATA[c].name;
+  document.getElementById('mType').textContent=q.t;
+  document.getElementById('mPts').textContent=POINTS[r];
+  document.getElementById('mQ').textContent=q.q;
+  document.getElementById('mRu').textContent=q.ru||'';
+  document.getElementById('mA').textContent=q.a;
+  document.getElementById('mA').classList.remove('show');
+  document.getElementById('award').classList.remove('show');
+  document.getElementById('mTimer').textContent='';
+  clearInterval(timerId);
+  document.getElementById('overlay').classList.add('show');
+}
+function showAnswer(){
+  document.getElementById('mA').classList.add('show');
+  const box=document.getElementById('awardBtns'); box.innerHTML='';
+  teams.forEach((t,i)=>{
+    const b=document.createElement('button'); b.className='btn ok'; b.textContent=t.n+' +'+POINTS[current.r];
+    b.onclick=()=>{teams[i].s+=POINTS[current.r];closeModal();};
+    box.appendChild(b);
+  });
+  document.getElementById('award').classList.add('show');
+}
+function startTimer(){
+  clearInterval(timerId);
+  let s=60; const el=document.getElementById('mTimer'); el.textContent='⏱ '+s;
+  timerId=setInterval(()=>{s--;el.textContent=s>0?'⏱ '+s:'⏰ Time’s up!';if(s<=0)clearInterval(timerId);},1000);
+}
+function closeModal(){
+  clearInterval(timerId);
+  used[current.c][current.r]=true; current=null;
+  document.getElementById('overlay').classList.remove('show');
+  renderBoard(); renderTeams();
+}
+function resetGame(){ if(confirm('Начать новую игру?')){teams.forEach(t=>t.s=0);init();} }
+init();
+</script>
+</body>
+</html>
