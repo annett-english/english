@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeopardy B1 – Speaking Game</title>
+<style>
+:root{--bg:#0b1d4d;--tile:#1530a8;--tile2:#1c3fd0;--gold:#ffd23f;--ink:#fff;--used:#13204f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Arial,sans-serif;min-height:100vh}
+header{text-align:center;padding:14px 10px 4px}
+h1{margin:0;font-size:clamp(22px,4vw,38px);letter-spacing:3px;color:var(--gold);text-shadow:2px 2px 0 #000}
+.board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:10px 14px;max-width:1200px;margin:auto}
+.cat{background:var(--tile);border:2px solid #000;border-radius:8px;padding:10px 6px;text-align:center;font-weight:700;text-transform:uppercase;font-size:clamp(11px,1.6vw,18px);display:flex;align-items:center;justify-content:center;min-height:64px}
+.tile{background:linear-gradient(var(--tile2),var(--tile));border:2px solid #000;border-radius:8px;color:var(--gold);font-weight:800;font-size:clamp(20px,3.6vw,40px);padding:0;min-height:78px;cursor:pointer;text-shadow:2px 2px 0 #000;transition:transform .12s}
+.tile:hover{transform:scale(1.04)}
+.tile.used{background:var(--used);color:transparent;text-shadow:none;cursor:default;border-color:#223;transform:none}
+.teams{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;padding:12px 14px;max-width:1200px;margin:auto}
+.team{background:#102a7a;border:2px solid var(--gold);border-radius:10px;padding:8px 12px;min-width:200px;text-align:center}
+.team input{background:transparent;border:0;border-bottom:1px dashed #9ab;color:#fff;font-size:16px;text-align:center;width:100%;font-weight:700}
+.score{font-size:34px;font-weight:800;color:var(--gold)}
+.team button,.tools button{background:#223a9a;color:#fff;border:1px solid #6a82e8;border-radius:6px;padding:3px 10px;cursor:pointer;font-size:14px}
+.tools{text-align:center;padding:4px 0 20px}
+.tools button{padding:7px 14px;margin:0 4px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+#ov.on{display:flex}
+.card{background:var(--tile);border:4px solid var(--gold);border-radius:14px;max-width:820px;width:100%;max-height:94vh;overflow:auto;padding:22px 26px;text-align:center}
+.meta{color:var(--gold);font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:14px}
+.q{font-size:clamp(18px,2.8vw,28px);line-height:1.4;margin:14px 0}
+.kw{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.kw span{background:#fff;color:#0b1d4d;border-radius:14px;padding:3px 12px;font-size:15px;font-weight:600}
+.ans{display:none;background:#0d2380;border-radius:8px;padding:10px 14px;margin:10px 0;text-align:left;font-size:16px;line-height:1.5}
+.ans.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+.row button{border:0;border-radius:8px;padding:9px 16px;font-size:15px;font-weight:700;cursor:pointer}
+.ok{background:#2fbf71;color:#04210f}.no{background:#e5534b;color:#fff}.gr{background:#cfd8ff;color:#0b1d4d}
+.timer{font-size:30px;font-weight:800;color:var(--gold);margin-top:6px}
+@media(max-width:700px){.board{gap:4px;padding:6px}.tile{min-height:56px}.cat{padding:4px 2px}}
+</style>
+</head>
+<body>
+<header><h1>JEOPARDY · B1 SPEAKING</h1></header>
+<div class="board" id="board"></div>
+<div class="teams" id="teams"></div>
+<div class="tools">
+  <button onclick="addTeam()">+ Team</button>
+  <button onclick="delTeam()">− Team</button>
+  <button onclick="resetAll()">New game</button>
+</div>
+<div id="ov"><div class="card" id="card"></div></div>
+<script>
+const DATA=[
+{name:"Scams & Online Safety",q:[
+ {t:"CHOOSE the correct form and say all three forms of the verb:<br>“Yesterday I almost (fall / fell / fallen) for a fake offer.”",kw:["fall → fell → fallen","fall for a trick"],a:"fell. fall – fell – fallen"},
+ {t:"EXPLAIN in your own words: what is “suspicious activity” on a phone or bank account? Give one example.",kw:["notice suspicious activity","block an account","report suspicious activity"]},
+ {t:"MAKE YOUR OWN EXAMPLE with “fall for” + a noun (a scam, a trick, a fake offer). Say 2 sentences.",kw:["fall for a scam","fall for a fake offer","fall for a trick"]},
+ {t:"Tell about a scam that you (or someone you know) nearly fell for. What happened? How did you understand it was fake?",kw:["fall for a scam","fell → fallen","request money","report a scam"]},
+ {t:"ROLE-PLAY (2 min). Student A: you got a message asking you to pay a fee to get a prize. Student B: explain why it is a scam and what to do.",kw:["request payment","request information","pay a small amount","for their own gains","block a number","report a scam"]}]},
+{name:"Restaurant Problems",q:[
+ {t:"CHOOSE: the steak is raw inside – is it overcooked or undercooked? And the chicken is dry and burnt – which word?",kw:["overcooked","undercooked"],a:"raw = undercooked; dry and burnt = overcooked"},
+ {t:"EXPLAIN the difference between “charge” and “overcharge”. When can you hear these words in a restaurant?",kw:["service charge","overcharge","bill"]},
+ {t:"MAKE YOUR OWN EXAMPLE: what does your favourite dish contain? What would you remove from it? Say 2 sentences.",kw:["contain","remove","allergy"]},
+ {t:"ROLE-PLAY. You ordered a steak and it is overcooked. Call the waiter, explain the problem politely and say what you want.",kw:["overcooked","remove","Excuse me…","I'd like…"]},
+ {t:"ROLE-PLAY (3 min). Student A: angry customer – the chicken is undercooked and you were overcharged. Student B: restaurant manager. Find a solution together.",kw:["undercooked","overcharge","remove","contain","charge","apologise"]}]},
+{name:"Health & Body",q:[
+ {t:"CHOOSE: which organ produces acid – the stomach or the liver? And which one helps us breathe – the lungs or the muscles?",kw:["stomach produces acid","liver","lung capacity"],a:"stomach; lungs"},
+ {t:"EXPLAIN: what can happen if we skip breakfast? Give 2 reasons.",kw:["skip breakfast","blood sugar levels","make us mentally alert"]},
+ {t:"MAKE YOUR OWN EXAMPLE: say 2 sentences about food or habits that can cause diabetes, or about what makes us mentally alert.",kw:["cause diabetes","blood sugar levels","make us mentally alert"]},
+ {t:"ROLE-PLAY. Convince a friend to start running. Explain what sport does for muscles, lungs and mood.",kw:["muscles","lung capacity","make us mentally alert","produce the stress hormone"]},
+ {t:"MINI-TALK (1 min). Choose a body organ (liver, stomach, lungs…) and explain what it does and how we can help it work well.",kw:["liver","stomach produces acid","lung capacity","disrupt our body's…","produce the stress hormone"]}]},
+{name:"Personality",q:[
+ {t:"CHOOSE the right word: a person who always forgets things is (absent-minded / big-headed). A person who never gets angry is (good-tempered / tight-fisted).",kw:["absent-minded","good-tempered"],a:"absent-minded; good-tempered"},
+ {t:"EXPLAIN what “tight-fisted” and “self-centred” mean. Which one is worse for you?",kw:["tight-fisted","self-centred"]},
+ {t:"MAKE YOUR OWN EXAMPLE: describe a person you know with 2 adjectives from the list and give one example for each.",kw:["easy-going","laid-back","strong-willed","open-minded","well-behaved"]},
+ {t:"ROLE-PLAY. You are looking for a flatmate. Student A describes the ideal person. Student B offers 3 candidates – some of them have a bad personality!",kw:["tight-fisted","self-centred","easy-going","bad-tempered","well-behaved"]},
+ {t:"STORY (1–2 min). Tell about a time when a two-faced, big-headed or self-centred person caused a problem. What happened and how did you react?",kw:["two-faced","big-headed","self-centred","absent-minded","narrow-minded","strong-willed"]}]},
+{name:"Polite Questions",q:[
+ {t:"CHOOSE the correct sentence:<br>a) Do you know where is the bank?<br>b) Do you know where the bank is?",kw:["no inversion","subject + verb"],a:"b"},
+ {t:"EXPLAIN: when do we use “if / whether” in a polite question, and when a question word (what, where…)?",kw:["if / whether","question word","Can you tell me…"]},
+ {t:"MAKE YOUR OWN EXAMPLE: you are a tourist. Ask a stranger 2 polite questions starting with “Can you tell me…” or “Do you know…”.",kw:["Can you tell me…","Do you know…","Could you tell me…"]},
+ {t:"Find and correct the mistakes:<br>1) Do you know where does he lives?<br>2) Can you tell me what time does the bank close?<br>3) Do you remember did we pay?<br>Then make these polite: “Is Mark coming?” / “What time does the shop open?”",kw:["no inversion","if / whether","subject + verb"],a:"1) where he lives 2) what time the bank closes 3) if / whether we paid. Do you know if Mark is coming? / Could you tell me what time the shop opens?"},
+ {t:"ROLE-PLAY. You phone a language school. Ask 5 polite questions (price, groups, teachers, start date, trial lesson). Use five different phrases.",kw:["I'd like to know…","I'm not sure…","I can't remember…","I wonder…","Would you mind telling me…","I was wondering…"]}]}
+];
+const PTS=[100,200,300,400,500];
+let teams,used,cur=null,tInt=null;
+function init(){teams=[{n:"Team 1",s:0},{n:"Team 2",s:0},{n:"Team 3",s:0}];used={};render()}
+function render(){
+ const b=document.getElementById("board");b.innerHTML="";
+ DATA.forEach(c=>{const d=document.createElement("div");d.className="cat";d.textContent=c.name;b.appendChild(d)});
+ for(let r=0;r<5;r++)DATA.forEach((c,ci)=>{const k=ci+"-"+r;const t=document.createElement("button");t.className="tile"+(used[k]?" used":"");t.textContent=PTS[r];if(!used[k])t.onclick=()=>openQ(ci,r);b.appendChild(t)});
+ const tm=document.getElementById("teams");tm.innerHTML="";
+ teams.forEach((t,i)=>{const d=document.createElement("div");d.className="team";
+  d.innerHTML=`<input value="${t.n}" onchange="teams[${i}].n=this.value"><div class="score">${t.s}</div><button onclick="adj(${i},-100)">−100</button> <button onclick="adj(${i},100)">+100</button>`;tm.appendChild(d)});
+}
+function adj(i,v){teams[i].s+=v;render()}
+function addTeam(){if(teams.length<6){teams.push({n:"Team "+(teams.length+1),s:0});render()}}
+function delTeam(){if(teams.length>1){teams.pop();render()}}
+function resetAll(){if(confirm("Start a new game?"))init()}
+function openQ(c,r){
+ cur={c,r};const q=DATA[c].q[r];
+ const btns=teams.map((t,i)=>`<button class="ok" onclick="award(${i})">✔ ${t.n.replace(/</g,"&lt;")} +${PTS[r]}</button>`).join("");
+ document.getElementById("card").innerHTML=`
+  <div class="meta">${DATA[c].name} · ${PTS[r]}</div>
+  <div class="q">${q.t}</div>
+  <div class="kw" id="kw" style="display:none">${q.kw.map(w=>`<span>${w}</span>`).join("")}</div>
+  ${q.a?`<div class="ans" id="ans"><b>Answer:</b><br>${q.a}</div>`:""}
+  <div class="timer" id="tm">02:00</div>
+  <div class="row"><button class="gr" onclick="timer()">⏱ Start / stop timer</button><button class="gr" onclick="var k=document.getElementById('kw');k.style.display=k.style.display=='none'?'flex':'none'">💡 Hint</button>${q.a?`<button class="gr" onclick="document.getElementById('ans').classList.toggle('on')">Teacher: answer</button>`:""}</div>
+  <div class="row">${btns}</div>
+  <div class="row"><button class="no" onclick="award(-1)">No points</button><button class="gr" onclick="closeQ(false)">Back (keep tile)</button></div>`;
+ document.getElementById("ov").classList.add("on");resetTimer();
+}
+function award(i){if(i>=0)teams[i].s+=PTS[cur.r];closeQ(true)}
+function closeQ(mark){clearInterval(tInt);tInt=null;if(mark)used[cur.c+"-"+cur.r]=true;document.getElementById("ov").classList.remove("on");render()}
+let left=120;
+function show(){const m=String(Math.floor(left/60)).padStart(2,"0"),s=String(left%60).padStart(2,"0");const e=document.getElementById("tm");if(e)e.textContent=m+":"+s}
+function resetTimer(){clearInterval(tInt);tInt=null;left=120;show()}
+function timer(){if(tInt){clearInterval(tInt);tInt=null;return}tInt=setInterval(()=>{left--;show();if(left<=0){clearInterval(tInt);tInt=null}},1000)}
+init();
+</script>
+</body>
+</html>
