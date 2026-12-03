@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speaking Cards A2</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#eefaf5;background:radial-gradient(circle at 85% 0,#0f7a6b,transparent 50%),radial-gradient(circle at 0 100%,#7a2a6b,transparent 50%),#101a2b}
+main{max-width:620px;margin:0 auto;padding:14px 14px 60px;text-align:center}
+h1{margin:4px 0;font-size:24px}
+.sub{margin:0 0 12px;color:#b8d8cc;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px}
+.chips button{font:inherit;font-size:14px;color:#eefaf5;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:4px 12px;cursor:pointer}
+.chips button.on{background:#ffd36b;color:#2a2005;border-color:#ffd36b;font-weight:700}
+.bar{height:8px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin:0 auto 6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5ce1a3,#ffd36b);transition:.4s}
+.cnt{font-size:14px;color:#b8d8cc;margin-bottom:12px}
+.scene{perspective:1200px;height:380px;max-width:480px;margin:0 auto 16px}
+.card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.3,.5,1);cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:26px 20px 28px;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.25);overflow:auto}
+.front{background:linear-gradient(145deg,#139c86,#2f6fd0)}
+.back{background:linear-gradient(145deg,#a24bd1,#e0527a);transform:rotateY(180deg)}
+.tag{position:absolute;top:12px;left:18px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+.en{font-size:27px;font-weight:800;line-height:1.25;margin-bottom:14px;white-space:pre-line}
+.q{font-size:17px}
+.hint{position:absolute;bottom:10px;font-size:12px;opacity:.65}
+.ru{font-size:20px;font-weight:700;margin-bottom:14px;white-space:pre-line}
+.ex{font-size:17px;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 14px;white-space:pre-line}
+.ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ctl button{font:inherit;font-weight:600;color:#eefaf5;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:9px 16px;cursor:pointer}
+.ctl button:hover{background:rgba(255,255,255,.22)}
+.ctl .k{background:#2ea36f;border-color:#2ea36f}.ctl .l{background:#c7822a;border-color:#c7822a}
+.done{display:none;margin-top:16px;color:#ffd36b;font-size:18px}
+</style></head><body>
+<main>
+<h1>🗣️ Speaking Cards A2</h1>
+<p class="sub">Нажми на карточку, чтобы перевернуть. Задай вопрос партнёру и ответь сам.</p>
+<div class="chips" id="chips"></div>
+<div class="bar"><i id="bar"></i></div>
+<div class="cnt" id="cnt"></div>
+<div class="scene"><div class="card" id="card"><div class="face front"><span class="tag" id="tag"></span><div class="en" id="en"></div><div class="q" id="q"></div><span class="hint">нажми, чтобы перевернуть</span></div><div class="face back"><div class="ru" id="ru"></div><div class="ex" id="ex"></div></div></div></div>
+<div class="ctl"><button id="prev">←</button><button class="l" id="learn">🔁 Учу</button><button class="k" id="know">✓ Знаю</button><button id="next">→</button><button id="shuf">🔀</button></div>
+<div class="done" id="done">🎉 Все карточки этой темы выучены!</div>
+</main>
+<script>
+const D=`Present perfect|have / has + V3|Что-то уже произошло, и это важно сейчас.\\nI have lost my keys. (Я потерял ключи — и их нет.)|Have you ever been to London? Has your friend ever lived abroad?|Yes, I have. I've been to London twice.
+Present perfect|ever · never · just · already · yet|когда-либо · никогда · только что · уже · ещё (не)|Have you ever eaten sushi? Have you done your homework yet?|I've never eaten sushi. I've already done it.
+Present perfect|for · since|for — период (for 3 years)\\nsince — точка отсчёта (since 2020)|How long have you lived here? How long have you studied English?|I've lived here for five years. I've studied since 2022.
+THE ✅|Specific thing, clear what we mean|Когда речь о чём-то конкретном, и понятно, о чём.\\nClose the window. — Закрой окно.|Give a command about something in the room: window, door, light.|Close the window. Open the door. Turn off the light.
+THE ✅|Only one in the world|Когда что-то существует в единственном экземпляре.\\nthe sun — солнце · the internet — интернет|Say 3 unique things: the sun, the moon, the internet…|The sun is hot. I use the internet every day.
+THE ✅|Superlatives: the best · the biggest|Перед прилагательными в превосходной степени.\\nthe best — самый лучший · the biggest — самый большой|What's the best film you've seen? What's the biggest city in your country?|The best film is… The biggest city is Warsaw.
+THE ❌|In general: dogs, people, music|Когда говорим о людях и предметах вообще — без the.\\nDogs are friendly. — Собаки дружелюбные.|Make general statements: Dogs are… Children like… Music is…|Dogs are friendly. Children like sweets.
+THE ❌|Possessives: my mother's car · her book|Перед ’s и притяжательными местоимениями the не нужен.|Whose is it? (Point at objects.)|It's my mother's car. It's her book.
+THE ❌|Meals: have breakfast / lunch / dinner|С названиями приёмов пищи артикль не нужен.|What time do you have breakfast, lunch and dinner?|I have breakfast at 7 and dinner at 6.
+THE ❌|By + transport: by car · by bus · by train|С транспортом после BY — без the.|How do you get to work / school?|I go by bus. My friend goes by train.
+THE ❌|Places: go to work / school / university · go to bed · go home|Со многими местами в их обычном назначении — без the.|What time do you go to work / bed? When do you go home?|I go to work at 8. I go home at 5.
+A / AN or THE|1st mention: a / an · 2nd mention: the|Первый раз — a / an.\\nВторой раз — the (уже понятно, о чём речь).|Tell a mini-story: I saw a dog. … The dog was…|Let's have a pizza. The pizza is very good here.
+Technology|count your steps · get directions|считать шаги · получить маршрут|What apps do you use? Do you count your steps?|I count my steps every day. I get directions on my phone.
+Technology|read the news headlines · get information about your health|читать заголовки новостей · получать информацию о здоровье|How do you get news and health information?|I read the news headlines in the morning.
+Technology|book a flight · download a new app · make a video|забронировать авиабилет · скачать новое приложение · снять видео|What did you book / download / make recently?|I've booked a flight. I've downloaded a new app.
+Verb + to|decide · learn · forget · hope + to|решить · научиться · забыть · надеяться|What did you decide / learn / forget to do? What do you hope to do?|I decided to study more. I hope to travel next year.
+Verb + to|want · remember · plan + to|хотеть · не забыть · планировать|What do you want / plan to do? What must you remember to do?|I want to learn Spanish. I plan to visit Italy.
+Verb + to|try · need · promise + to|пытаться · нуждаться · обещать|What do you try / need to do? What did you promise to do?|I try to sleep early. I promise to call you.
+Quantifiers|a little · a few (positive)|a little + неисчисляемое (a little time)\\na few + исчисляемое (a few friends)\\nНемного, но достаточно.|Do you have any time / friends / ideas?|Yes, I have a little time and a few good ideas.
+Quantifiers|little · few (almost none)|little time / few people — почти нет, мало, недостаточно.|Is your city busy? Do you have free time?|I have little free time. Few people live here.`.split('\n').map(l=>{const[t,e,r,q,x]=l.split('|');return{t,e,r:r.replace(/\\n/g,'\n'),q,x,k:0}});
+let cur=D.slice(),i=0;
+const $=id=>document.getElementById(id),card=$('card');
+const topics=['All',...new Set(D.map(c=>c.t))];
+topics.forEach(t=>{const b=document.createElement('button');b.textContent=t==='All'?'Все ('+D.length+')':t;b.onclick=()=>{cur=D.filter(c=>t==='All'||c.t===t);i=0;document.querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b));show()};if(t==='All')b.className='on';$('chips').appendChild(b)});
+function show(){
+ const was=card.classList.contains('flip');card.classList.remove('flip');
+ const done=cur.filter(c=>c.k).length;$('bar').style.width=(done/cur.length*100)+'%';
+ $('done').style.display=done===cur.length?'block':'none';
+ const c=cur[i];$('cnt').textContent=`Карточка ${i+1} из ${cur.length} · выучено ${done}`;
+ setTimeout(()=>{$('tag').textContent=c.t;$('en').textContent=c.e;$('q').textContent='💬 '+c.q;$('ru').textContent=c.r;$('ex').textContent='✅ '+c.x},was?250:0);
+}
+const go=d=>{i=(i+d+cur.length)%cur.length;show()};
+card.onclick=()=>card.classList.toggle('flip');
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
+$('know').onclick=()=>{cur[i].k=1;go(1)};$('learn').onclick=()=>{cur[i].k=0;go(1)};
+$('shuf').onclick=()=>{cur.sort(()=>Math.random()-.5);i=0;show()};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key===' '||e.key==='Enter'){e.preventDefault();card.classList.toggle('flip')}});
+show();
+</script></body></html>
