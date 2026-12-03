@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Speaking Cards A1</title>
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#f4f1ff;background:radial-gradient(circle at 20% 0,#4b2a8a,transparent 50%),radial-gradient(circle at 90% 100%,#0f6b7a,transparent 50%),#14112b}
+main{max-width:620px;margin:0 auto;padding:14px 14px 60px;text-align:center}
+h1{margin:4px 0;font-size:24px}
+.sub{margin:0 0 12px;color:#c0b8e8;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:14px}
+.chips button{font:inherit;font-size:14px;color:#f4f1ff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:4px 12px;cursor:pointer}
+.chips button.on{background:#ff8a5c;color:#2a1405;border-color:#ff8a5c;font-weight:700}
+.bar{height:8px;background:rgba(255,255,255,.12);border-radius:4px;overflow:hidden;margin:0 auto 6px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5ce1a3,#ffd36b);transition:.4s}
+.cnt{font-size:14px;color:#c0b8e8;margin-bottom:12px}
+.scene{perspective:1200px;height:340px;max-width:460px;margin:0 auto 16px}
+.card{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.3,.5,1);cursor:pointer}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:24px;padding:22px;display:flex;flex-direction:column;justify-content:center;align-items:center;box-shadow:0 14px 40px rgba(0,0,0,.4);border:2px solid rgba(255,255,255,.25)}
+.front{background:linear-gradient(145deg,#6a3fd1,#3b6fe0)}
+.back{background:linear-gradient(145deg,#ff8a5c,#e0527a);transform:rotateY(180deg)}
+.tag{position:absolute;top:14px;left:18px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
+.en{font-size:30px;font-weight:800;line-height:1.2;margin-bottom:14px}
+.q{font-size:17px;opacity:.95}
+.hint{position:absolute;bottom:12px;font-size:12px;opacity:.65}
+.ru{font-size:26px;font-weight:800;margin-bottom:14px}
+.ex{font-size:17px;background:rgba(0,0,0,.2);border-radius:14px;padding:10px 14px}
+.ctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.ctl button{font:inherit;font-weight:600;color:#f4f1ff;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:9px 16px;cursor:pointer}
+.ctl button:hover{background:rgba(255,255,255,.22)}
+.ctl .k{background:#2ea36f;border-color:#2ea36f}.ctl .l{background:#c7822a;border-color:#c7822a}
+.done{display:none;margin-top:16px;color:#ffd36b;font-size:18px}
+</style></head><body>
+<main>
+<h1>🗣️ Speaking Cards A1</h1>
+<p class="sub">Нажми на карточку, чтобы перевернуть. Задай вопрос партнёру и ответь сам.</p>
+<div class="chips" id="chips"></div>
+<div class="bar"><i id="bar"></i></div>
+<div class="cnt" id="cnt"></div>
+<div class="scene"><div class="card" id="card"><div class="face front"><span class="tag" id="tag"></span><div class="en" id="en"></div><div class="q" id="q"></div><span class="hint">нажми, чтобы перевернуть</span></div><div class="face back"><div class="ru" id="ru"></div><div class="ex" id="ex"></div></div></div></div>
+<div class="ctl"><button id="prev">←</button><button class="l" id="learn">🔁 Учу</button><button class="k" id="know">✓ Знаю</button><button id="next">→</button><button id="shuf">🔀</button></div>
+<div class="done" id="done">🎉 Все карточки этой темы выучены!</div>
+</main>
+<script>
+const D=`Feelings|bored with sth|скучно / надоело от чего-то|Are you bored with your phone? (I am / I'm not)|No, I'm not bored with my phone.
+Feelings|relaxed after sth|расслаблен после чего-то|Are you relaxed after work?|Yes, I'm relaxed after work.
+Feelings|angry with sb · angry about sth|злиться на кого-то · злиться из-за чего-то|Are you angry with your friend? Are you angry about the news?|No, I'm not angry with him. I'm angry about the weather.
+Feelings|tired after sth|уставший после чего-то|Are you tired after school / work?|Yes, I'm very tired after work.
+Feelings|hungry · thirsty · ill · all right|голодный · хочется пить · больной · в порядке|How are you? Are you hungry? Are you ill?|I'm all right, but I'm thirsty and hungry.
+Routine|get up · wake up|вставать · просыпаться|What time do you wake up and get up?|I wake up at 7 and get up at 7:15.
+Routine|get dressed · brush my teeth · take a shower|одеваться · чистить зубы · принимать душ|What do you do in the morning?|I take a shower, brush my teeth and get dressed.
+Routine|have breakfast · have lunch · make dinner|завтракать · обедать · готовить ужин|When do you have lunch? Who makes dinner?|I have lunch at 1. My mum makes dinner.
+Routine|start work · finish work · work from home|начинать работу · заканчивать работу · работать из дома|When does your work start and finish? Do you work from home?|I start work at 9 and finish at 5. I sometimes work from home.
+Routine|leave home · get home|уходить из дома · приходить домой|What time do you leave home? When do you get home?|I leave home at 8 and get home at 6.
+Routine|watch TV · check my phone · go for a walk · tidy my room|смотреть ТВ · проверять телефон · гулять · убирать комнату|What do you do in the evening?|I watch TV, check my phone and go for a walk.
+Routine|go to bed|ложиться спать|What time do you go to bed?|I go to bed at 11.
+Things|a pen · a pencil · a notebook · a piece of paper|ручка · карандаш · блокнот · лист бумаги|What's in your bag?|I have a pen, a pencil and a notebook.
+Things|a ticket · a bank card (credit / debit card) · an identity card · a coin|билет · банковская карта · удостоверение · монета|What's in your wallet / purse?|I have a bank card, an identity card and a coin.
+Things|a phone · a tablet · a laptop · a charger · earphones · headphones|телефон · планшет · ноутбук · зарядка · наушники|What do you use every day?|I use my phone and headphones every day.
+Things|a watch · a calendar · a diary · a lamp|часы · календарь · ежедневник · лампа|Is it a watch or a diary? (Point and ask)|It's a watch. It isn't a diary.
+Things|a magazine · a newspaper · a dictionary · a file|журнал · газета · словарь · папка|Do you read a magazine or a newspaper?|I read a magazine. I use a dictionary.
+Things|glasses · sunglasses · an umbrella · a mask · a tissue · a key · a bag · a photo · scissors|очки · солнечные очки · зонт · маска · салфетка · ключ · сумка · фото · ножницы|What is it? What are they?|They're scissors. It's a key.
+Things|tidy · untidy|аккуратный · неаккуратный|Is your desk tidy or untidy?|My desk is untidy!
+Plurals|woman → women · man → men · child → children · person → people|женщина · мужчина · ребёнок · человек (мн. число)|How many men / women / children are in your family?|There are two women and one child.
+Possessives|my · your · his · her · its|мой · твой · его · её · его/её (о предмете)|Is this your bag? Is that his / her phone?|Yes, it's my bag. No, it's her phone.
+Possessives|our · their · your (plural)|наш · их · ваш|Is this your house? Is it their car?|Yes, it's our house. It's their car.
+Personal info|What's your name? · What's your surname? · How do you spell it?|Как тебя зовут? · Какая у тебя фамилия? · Как это пишется?|Ask three questions and answer.|My name's Anna. My surname's Brown. B-R-O-W-N.
+Personal info|What's your phone number? · What's your postcode?|Какой у тебя номер телефона? · Какой индекс?|Ask your partner and write it down.|It's 0 7 7 … My postcode is 83-110.
+Personal info|What's your address?|Какой у тебя адрес?|Say your address.|It's 12 Green Street, Tczew.
+Personal info|Where are you from? · How old are you?|Откуда ты? · Сколько тебе лет?|Ask your partner.|I'm from Poland. I'm 25.
+Frequency|always · usually · often|всегда · обычно · часто|What do you always / usually / often do on Monday?|I always have coffee. I usually walk to work.
+Frequency|sometimes|иногда|What do you sometimes do at the weekend?|I sometimes watch a film.
+Frequency|rarely · hardly ever · never|редко · почти никогда · никогда|What do you hardly ever / never do?|I never get up late. I rarely eat fast food.
+World|Africa – African · Asia – Asian · Australia – Australian|Африка · Азия · Австралия — прилагательные|Is Kenya in Africa? Is Kenyan food African?|Yes, it is. Sushi is Asian food.
+World|Europe – European · North America – North American · South America – South American|Европа · Северная Америка · Южная Америка|Which continent is Poland / Canada / Brazil in?|Poland is in Europe. Brazil is in South America.
+World|north · south · west · east|север · юг · запад · восток|Where is Poland? Where is your city?|Gdańsk is in the north of Poland.
+Adjectives|big – small · high – low · tall – short|большой – маленький · высокий – низкий · высокий (о человеке) – короткий|Is a mountain big or small? Are you tall?|It's big. I'm tall.
+Adjectives|cheap – expensive · new – old · poor – rich|дешёвый – дорогой · новый – старый · бедный – богатый|Is your phone new or old? Is it expensive?|It's new and expensive.
+Adjectives|clean – dirty · easy – difficult · fast – slow · full – empty|чистый – грязный · лёгкий – трудный · быстрый – медленный · полный – пустой|Is English easy or difficult? Is your car fast?|English is easy. My bag is full.
+Adjectives|good – bad · beautiful – ugly · cold – hot · dark – light · weak – strong · dangerous – safe · different – same · left – right · wrong – right|хороший – плохой · красивый – уродливый · холодный – горячий · тёмный – светлый · слабый – сильный · опасный – безопасный · другой – такой же · левый – правый · неправильный – правильный|Describe your city / your room.|My city is beautiful. My room is dark.
+Grammar|Present simple: is / am / are · do / does|быть: am / is / are · вспомогательные do / does|I ___ a student. She ___ from Spain. ___ you like tea? ___ he work here?|I am a student. She is from Spain. Do you like tea? Does he work here?
+Grammar|Present continuous vs present simple|сейчас (am/is/are + -ing) и обычно (V / V+s)|What are you doing now? What do you do every day?|I'm talking to you now. I usually study at 6.
+Grammar|Imperative|повелительное наклонение: Open! Don't open!|Give 3 orders: for the library, for the road, for the classroom.|Be quiet! Don't eat here! Open your book!`.split('\n').map(l=>{const[t,e,r,q,x]=l.split('|');return{t,e,r,q,x,k:0}});
+let cur=D.slice(),i=0,topic='All';
+const $=id=>document.getElementById(id),card=$('card');
+const topics=['All',...new Set(D.map(c=>c.t))];
+topics.forEach(t=>{const b=document.createElement('button');b.textContent=t==='All'?'Все ('+D.length+')':t;b.onclick=()=>{topic=t;cur=D.filter(c=>t==='All'||c.t===t);i=0;document.querySelectorAll('.chips button').forEach(x=>x.classList.toggle('on',x===b));show()};if(t==='All')b.className='on';$('chips').appendChild(b)});
+function show(){
+ card.classList.remove('flip');
+ const done=cur.filter(c=>c.k).length;$('bar').style.width=(done/cur.length*100)+'%';
+ $('done').style.display=done===cur.length?'block':'none';
+ const c=cur[i];$('cnt').textContent=`Карточка ${i+1} из ${cur.length} · выучено ${done}`;
+ setTimeout(()=>{$('tag').textContent=c.t;$('en').textContent=c.e;$('q').textContent='💬 '+c.q;$('ru').textContent=c.r;$('ex').textContent='✅ '+c.x},card.classList.contains('flip')?250:0);
+}
+const go=d=>{i=(i+d+cur.length)%cur.length;show()};
+card.onclick=()=>card.classList.toggle('flip');
+$('next').onclick=()=>go(1);$('prev').onclick=()=>go(-1);
+$('know').onclick=()=>{cur[i].k=1;go(1)};$('learn').onclick=()=>{cur[i].k=0;go(1)};
+$('shuf').onclick=()=>{cur.sort(()=>Math.random()-.5);i=0;show()};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1);if(e.key===' '||e.key==='Enter'){e.preventDefault();card.classList.toggle('flip')}});
+show();
+</script></body></html>
