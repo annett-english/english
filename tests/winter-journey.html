@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Дорога домой — English</title>
+<style>
+:root{color-scheme:dark;--bg1:#0b1d3a;--bg2:#1d4a7a;--card:rgba(255,255,255,.1);--tx:#f2f8ff;--mut:#a9c4e0;--ok:#4be38a;--bad:#ff6b7a;--acc:#ffd36b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--tx);background:linear-gradient(var(--bg1),var(--bg2) 70%,#dbeeff);background-attachment:fixed;min-height:100vh}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:12px 14px 90px}
+h1{margin:6px 0 2px;font-size:26px}
+.sub{color:var(--mut);margin:0 0 10px}
+.track{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(11,29,58,.85);backdrop-filter:blur(8px);border-radius:16px;padding:10px 14px 8px;margin-bottom:16px;border:1px solid rgba(255,255,255,.15)}
+.road{position:relative;height:44px;margin:0 14px}
+.road:before{content:"";position:absolute;left:0;right:0;top:30px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#fff 0 10px,transparent 10px 18px);opacity:.5}
+.node{position:absolute;top:14px;transform:translateX(-50%);font-size:20px;filter:grayscale(1) opacity(.6);transition:.4s}
+.node.done{filter:none}
+.hero{position:absolute;top:0;font-size:28px;transform:translateX(-50%);transition:left 1s cubic-bezier(.5,1.5,.5,1)}
+.house{position:absolute;right:-16px;top:6px;font-size:28px}
+.station{background:var(--card);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:16px;margin-bottom:22px;backdrop-filter:blur(6px);transition:.4s}
+.station.locked{opacity:.4;filter:blur(2px);pointer-events:none}
+.station h2{margin:0 0 4px;font-size:20px}
+.ob{font-size:14px;color:var(--acc);margin-bottom:12px}
+.it{padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}
+.q{margin-bottom:6px}
+.n{color:var(--mut);display:inline-block;min-width:26px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button,.ctl button{font:inherit;color:var(--tx);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:5px 14px;cursor:pointer;transition:.15s}
+.opts button:hover,.ctl button:hover{background:rgba(255,255,255,.25)}
+.opts button.sel{background:#3d8bff;border-color:#9cc7ff}
+input{font:inherit;color:var(--tx);background:rgba(0,0,0,.3);border:none;border-bottom:2px solid var(--mut);border-radius:6px 6px 0 0;padding:2px 8px;width:120px;outline:none}
+input:focus{border-color:var(--acc)}
+.it.ok{background:rgba(75,227,138,.12)}.it.bad{background:rgba(255,107,122,.14)}
+.it.ok input,.it.ok button.sel{border-color:var(--ok)}
+.it.bad input,.it.bad button.sel{border-color:var(--bad);background:#c0394b}
+.fb{font-size:14px;margin-top:4px;color:var(--acc)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.ctl .main{background:var(--acc);color:#1a2a44;border:none;font-weight:700}
+.score{font-weight:700}
+.bank{background:rgba(0,0,0,.25);border-radius:12px;padding:8px 12px;margin-bottom:8px;color:var(--acc)}
+.fin{display:none;text-align:center;font-size:22px;padding:30px;background:rgba(255,211,107,.18);border-radius:20px}
+.fin.show{display:block;animation:pop .6s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+</style></head><body>
+<canvas id="snow"></canvas>
+<main>
+<h1>❄️ Дорога домой</h1>
+<p class="sub">Пройди 5 препятствий по порядку: проверь ответы — и тропинка откроется дальше.</p>
+<div class="track"><div class="road" id="road"><span class="hero" id="hero">🧒</span><span class="house">🏠</span></div></div>
+<div id="st"></div>
+<div class="fin" id="fin">🏠🔥 Ты дома! Чай уже готов ☕<br><small>Все препятствия пройдены</small></div>
+</main>
+<script>
+const S=[
+{t:'Grammar: Circle a, b or c',ob:'⛄ Снеговик перегородил дорогу!',ic:'⛄',it:[
+["Hello. ___ your name?",["a What","b What are","c What's"],2],
+["Maria is German. ___ a student.",["a She's","b He's","c It's"],0],
+["A Where ___ from? B He's from Turkey.",["a he is","b is","c is he"],1],
+["They ___ English, they're Scottish.",["a isn't","b aren't","c not are"],1],
+["A Are you from Paris? B Yes, ___.",["a I am","b I'm","c I are"],0],
+["She's Brazilian. ___ name's Daniela.",["a His","b Her","c Your"],1],
+["We're from the USA. ___ surname is Mackay.",["a Your","b Their","c Our"],2],
+["A What are they? B They're ___.",["a watches","b a watch","c watchs"],0],
+["A What is it? B It's ___.",["a a umbrella","b an umbrella","c umbrella"],1],
+["It's an ___.",["a animal ugly","b ugly animal","c beautiful animal"],1],
+["I have a ___.",["a bag very big","b very bag big","c very big bag"],2],
+["They're very ___.",["a difficult exercises","b exercises difficult","c difficults exercises"],0],
+["___ careful! That dog's dangerous.",["a Have","b Be you","c Be"],2],
+["Please ___ in the library.",["a not eat","b don't eat","c no eat"],1],
+["I'm hungry. ___ stop at the café.",["a Let's","b Let","c Don't"],0]]},
+{t:'Vocabulary a: at, from, in, off, to',ob:'🌲 Упавшая ель — найди нужный предлог!',ic:'🌲',it:[
+["I'm ___ Japan.",null,"from"],["Nice ___ meet you.",null,"to"],["What's bonjour ___ English?",null,"in"],["Look ___ the board.",null,"at"],["Please turn ___ your phone.",null,"off"]]},
+{t:'Vocabulary b: complete the phrases',ob:'🧊 Скользкий лёд — не упади!',ic:'🧊',bank:'Answer · Open · Read · Stand · Work',it:[
+["___ the text.",null,"read"],["___ in pairs.",null,"work"],["___ up.",null,"stand"],["___ the door.",null,"open"],["___ the questions.",null,"answer"]]},
+{t:'Vocabulary c: circle the word that is different',ob:'🐺 Волк загораживает тропу — найди лишнее слово!',ic:'🐺',it:[
+["Пример: one, book, six, three → book",null,null],
+["",["eight","file","seven","two"],1],
+["",["Brazil","Chinese","Hungary","Switzerland"],1],
+["",["France","Italian","Japanese","Polish"],0],
+["",["Africa","Asia","Europe","Ireland"],3],
+["",["sixteen","forty","eighty","ninety"],0],
+["",["Friday","Italy","Monday","Wednesday"],1],
+["",["glasses","headphones","purse","scissors"],2],
+["",["door","school","window","wall"],1],
+["",["book","magazine","newspaper","wallet"],3],
+["",["angry","happy","stressed","tired"],1]]},
+{t:'Vocabulary d: write the opposite adjective',ob:'🏔️ Последний сугроб у дома!',ic:'🏔️',it:[
+["good →",null,"bad"],["expensive →",null,"cheap"],["dirty →",null,"clean"],["high →",null,"low"],["left →",null,"right"]]}
+];
+const st=document.getElementById('st'),done=S.map(()=>false);
+S.forEach((s,si)=>{
+ const d=document.createElement('section');d.className='station'+(si?' locked':'');d.id='s'+si;
+ let h=`<h2>${s.ic} ${si+1}. ${s.t}</h2><div class="ob">${s.ob}</div>`+(s.bank?`<div class="bank">${s.bank}</div>`:'');
+ let n=0;
+ s.it.forEach((x,i)=>{
+  const [q,o,a]=x;
+  if(a===null){h+=`<div class="q" style="color:var(--mut)"><i>${q}</i></div>`;return}
+  n++;
+  let body;
+  if(o){body=`<div class="q"><span class="n">${n}</span>${q}</div><div class="opts">`+o.map((w,k)=>`<button data-k="${k}">${w}</button>`).join('')+'</div>'}
+  else{body=`<div class="q"><span class="n">${n}</span>${q.includes('___')?q.replace('___','<input autocomplete="off" autocapitalize="none" spellcheck="false">'):q+' <input autocomplete="off" autocapitalize="none" spellcheck="false">'}</div>`}
+  h+=`<div class="it" data-i="${i}">${body}<div class="fb"></div></div>`;
+ });
+ h+=`<div class="ctl"><button class="main" data-a="chk">Проверить</button><button data-a="ans">Показать ответы</button><button data-a="rst">Сбросить</button><span class="score"></span></div>`;
+ d.innerHTML=h;st.appendChild(d);
+ d.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k!==undefined){const it=b.closest('.it');it.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');it.dataset.v=b.dataset.k;it.classList.remove('ok','bad')}
+  else if(b.dataset.a==='chk')run(si,false);
+  else if(b.dataset.a==='ans')run(si,true);
+  else if(b.dataset.a==='rst')rst(si);
+ });
+});
+function run(si,reveal){
+ const s=S[si],d=document.getElementById('s'+si);let ok=0,tot=0;
+ d.querySelectorAll('.it').forEach(it=>{
+  const [q,o,a]=s.it[+it.dataset.i];tot++;const fb=it.querySelector('.fb');
+  if(o){
+   if(reveal){it.dataset.v=a;it.querySelectorAll('button').forEach((x,k)=>x.classList.toggle('sel',k==a))}
+   const good=+it.dataset.v===a&&it.dataset.v!==undefined;
+   it.classList.toggle('ok',good);it.classList.toggle('bad',!good&&it.dataset.v!==undefined);
+   fb.textContent=good?'':(it.dataset.v===undefined?'':(reveal?'':'Не то… попробуй ещё'));
+   if(good)ok++;
+  }else{
+   const inp=it.querySelector('input');if(reveal)inp.value=a;
+   const good=inp.value.trim().toLowerCase()===a;
+   it.classList.toggle('ok',good);it.classList.toggle('bad',!good&&inp.value.trim()!=='');
+   fb.textContent=(!good&&inp.value.trim()!=='')?'Не то… попробуй ещё':'';
+   if(good)ok++;
+  }
+ });
+ d.querySelector('.score').textContent=reveal?'Ответы показаны':`Верно: ${ok} из ${tot}`;
+ if(reveal||ok===tot){unlock(si)}else{d.querySelector('.score').textContent+=' — исправь ошибки, чтобы пройти препятствие'}
+}
+function unlock(si){
+ if(done[si])return;done[si]=true;
+ const d=document.getElementById('s'+si);d.querySelector('.ob').textContent='✅ Препятствие пройдено!';
+ const nx=document.getElementById('s'+(si+1));
+ if(nx){nx.classList.remove('locked');setTimeout(()=>nx.scrollIntoView({behavior:'smooth',block:'start'}),500)}
+ else{const f=document.getElementById('fin');f.classList.add('show');setTimeout(()=>f.scrollIntoView({behavior:'smooth'}),400)}
+ move();
+}
+function rst(si){
+ const d=document.getElementById('s'+si);
+ d.querySelectorAll('.it').forEach(it=>{it.classList.remove('ok','bad');delete it.dataset.v;it.querySelector('.fb').textContent='';it.querySelectorAll('button').forEach(b=>b.classList.remove('sel'));const i=it.querySelector('input');if(i)i.value=''});
+ d.querySelector('.score').textContent='';
+}
+const road=document.getElementById('road');
+S.forEach((s,i)=>{const e=document.createElement('span');e.className='node';e.id='n'+i;e.textContent=s.ic;e.style.left=((i+1)/(S.length+1)*100)+'%';road.appendChild(e)});
+function move(){const c=done.filter(Boolean).length;document.getElementById('hero').style.left=(c/(S.length+0.3)*100)+'%';done.forEach((x,i)=>document.getElementById('n'+i).classList.toggle('done',x))}
+move();
+// snow
+const cv=document.getElementById('snow'),cx=cv.getContext('2d');let W,H,fl=[];
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
+for(let i=0;i<90;i++)fl.push({x:Math.random()*2000,y:Math.random()*1200,r:Math.random()*2.5+1,v:Math.random()+.5,p:Math.random()*6});
+(function f(t){cx.clearRect(0,0,W,H);cx.fillStyle='rgba(255,255,255,.8)';
+ fl.forEach(o=>{o.y+=o.v;o.x+=Math.sin(o.p+t/1500);if(o.y>H){o.y=-5;o.x=Math.random()*W}cx.beginPath();cx.arc(o.x%W,o.y,o.r,0,7);cx.fill()});
+ requestAnimationFrame(f)})(0);
+</script></body></html>
