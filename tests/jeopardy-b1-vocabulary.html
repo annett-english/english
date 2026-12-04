@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeopardy B1 – Travel, Shops & Food</title>
+<style>
+  :root{
+    --bg:#0b1b4d; --tile:#1737a8; --tile-hover:#2a52e0; --gold:#ffd23f; --text:#fff;
+    --panel:#13286e; --ok:#2ecc71; --bad:#e74c3c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:16px}
+  h1{text-align:center;margin:4px 0 14px;font-size:clamp(22px,4vw,38px);letter-spacing:2px;color:var(--gold);text-shadow:2px 2px 0 #000}
+  .board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:1100px;margin:0 auto}
+  .cat{background:#0a2a9c;border:2px solid #000;border-radius:8px;padding:10px 6px;text-align:center;font-weight:700;
+       font-size:clamp(11px,1.7vw,18px);display:flex;align-items:center;justify-content:center;min-height:70px;text-transform:uppercase;line-height:1.2}
+  .tile{background:var(--tile);border:2px solid #000;border-radius:8px;color:var(--gold);font-weight:800;
+        font-size:clamp(20px,4vw,40px);padding:0;min-height:80px;cursor:pointer;transition:.15s;text-shadow:2px 2px 0 #000}
+  .tile:hover{background:var(--tile-hover);transform:scale(1.03)}
+  .tile.used{background:#0a1438;color:transparent;cursor:default;text-shadow:none;transform:none}
+  .teams{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1100px;margin:18px auto 6px}
+  .team{background:var(--panel);border:2px solid #2c4bb8;border-radius:10px;padding:8px 12px;min-width:170px;text-align:center}
+  .team input{background:transparent;border:none;border-bottom:1px dashed #6b82d6;color:#fff;font-size:16px;text-align:center;width:100%;font-weight:600}
+  .team .score{font-size:30px;font-weight:800;color:var(--gold);margin:4px 0}
+  .team .adj button{background:#223a96;color:#fff;border:none;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:14px;margin:0 2px}
+  .toolbar{text-align:center;margin:10px 0}
+  .toolbar button{background:#223a96;color:#fff;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px;margin:0 4px}
+  .toolbar button:hover{background:var(--tile-hover)}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,10,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .overlay.show{display:flex}
+  .modal{background:var(--tile);border:4px solid var(--gold);border-radius:16px;max-width:820px;width:100%;padding:26px;text-align:center;max-height:94vh;overflow:auto}
+  .badge{display:inline-block;background:var(--gold);color:#000;font-weight:800;border-radius:20px;padding:3px 14px;font-size:14px;margin:0 3px 10px}
+  .badge.type{background:#fff}
+  .q{font-size:clamp(18px,2.6vw,28px);line-height:1.4;margin:10px 0;white-space:pre-line}
+  .ru{font-size:15px;color:#cdd8ff;font-style:italic;margin-bottom:8px}
+  .answer{display:none;background:#0a1438;border-radius:10px;padding:14px;margin:14px 0;font-size:clamp(16px,2.2vw,22px);color:#9dffb8;white-space:pre-line;text-align:left}
+  .answer.show{display:block}
+  .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+  .btn{border:none;border-radius:8px;padding:10px 16px;font-size:16px;font-weight:700;cursor:pointer;color:#fff;background:#223a96}
+  .btn.gold{background:var(--gold);color:#000}
+  .btn.ok{background:var(--ok)} .btn.bad{background:var(--bad)}
+  .timer{font-size:28px;font-weight:800;color:var(--gold);margin-top:8px}
+  .award{display:none;margin-top:14px}
+  .award.show{display:block}
+  @media(max-width:600px){.cat{font-size:10px;padding:4px}.tile{min-height:56px}}
+</style>
+</head>
+<body>
+<h1>JEOPARDY · B1 · VOCABULARY</h1>
+<div class="board" id="board"></div>
+
+<div class="teams" id="teams"></div>
+<div class="toolbar">
+  <button onclick="changeTeams(-1)">− Команда</button>
+  <button onclick="changeTeams(1)">+ Команда</button>
+  <button onclick="resetGame()">↺ Новая игра</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div><span class="badge" id="mCat"></span><span class="badge type" id="mType"></span><span class="badge" id="mPts"></span></div>
+    <div class="q" id="mQ"></div>
+    <div class="timer" id="mTimer"></div>
+    <div class="answer" id="mA"></div>
+    <div class="row">
+      <button class="btn" onclick="startTimer()">⏱ Таймер</button>
+      <button class="btn gold" onclick="showAnswer()">Показать ответ</button>
+    </div>
+    <div class="award" id="award">
+      <div style="margin:8px 0">Кто получает очки?</div>
+      <div class="row" id="awardBtns"></div>
+      <div class="row"><button class="btn bad" onclick="closeModal()">Никто</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+ { name:"At the Airport ✈️", q:[
+  {t:"Order", q:"Put the steps of a journey in the correct order:\n• board the plane\n• go through passport control\n• check in for your flight\n• go through security check\n• drop off your bag", a:"1) check in for your flight\n2) drop off your bag\n3) go through security check\n4) go through passport control\n5) board the plane"},
+  {t:"Gap-fill", q:"Complete the sentences:\n1) At the check-in desk you get a ___ ___.\n2) You must ___ your passport to the officer.\n3) After you land, you ___ your baggage and then ___ ___ customs.\n4) Take a ___ if your suitcases are heavy.", a:"1) boarding pass\n2) show\n3) collect, go through\n4) trolley"},
+  {t:"Speaking", q:"Tell your partner about your last trip by plane (or the trip you would like to make).\nDescribe all the steps at the airport, from arrival to take-off.\nUse: First…, Then…, After that…, Finally…\n(at least 5 sentences)", a:"Sample: First, I checked in for my flight and got a boarding pass. Then I dropped off my bag. After that I went through security check and passport control. Finally, I boarded the plane and took my aisle seat."},
+  {t:"Role-play", q:"At the check-in desk!\nA is the airline agent, B is the passenger.\nThe agent asks for the passport, checks the weight of the bag and asks about the seat.\nUse: permitted weight allowance, aisle seat, drop off your bag, prohibited items.\nSwap roles.", a:"Sample:\nA: Good morning. May I see your passport, please?\nB: Here you are.\nA: Your bag is two kilos over the permitted weight allowance.\nB: Oh no! Can I take something out?\nA: Yes. Do you have any prohibited items, like liquids or sharp objects?\nB: No. Could I have an aisle seat, please?\nA: Of course. Here is your boarding pass."},
+  {t:"Problem-solving", q:"Your flight has been cancelled!\nA is the passenger, B works at the airline desk.\nThe passenger explains the problem, asks to get a refund or another flight and says how they feel.\nThe employee offers solutions.\nSwap roles.", a:"Sample:\nA: Excuse me, my flight to Rome has been cancelled. I’d like to get a refund.\nB: I’m very sorry. You can get a refund or take the next flight at 6 p.m.\nA: I can’t wait that long. I’d prefer a refund, please.\nB: Of course. Please show me your boarding pass and passport."}
+ ]},
+ { name:"Pack Your Bag 🧳", q:[
+  {t:"Quick", q:"What do you wear…\n1) in bed?\n2) at the beach when you go swimming? (for women / for men)\n3) when it’s raining?\n4) on your feet at home?\n5) to protect your head from the sun?", a:"1) a pair of pyjamas\n2) a swimsuit / a pair of swimming trunks\n3) a rain jacket / a raincoat\n4) a pair of slippers\n5) a sun hat"},
+  {t:"Choose", q:"Say “a” or “a pair of”:\nhoodie / flip-flops / swimsuit / pyjamas / swimming trunks / slippers / bathrobe / sun hat / underwear\n\nAlso: what is another name for “a bathrobe”? How do you pronounce “gown”?", a:"a: hoodie, swimsuit, bathrobe, sun hat\na pair of: flip-flops, pyjamas, swimming trunks, slippers\nunderwear: a pair / a set of underwear\nBathrobe = dressing gown /ɡaʊn/"},
+  {t:"Speaking", q:"You are going on holiday for a week.\nChoose one: a beach holiday in summer OR a trip to the mountains in rain and cold weather.\nTell your partner what clothes you will pack and why (at least 5 items).", a:"Sample: I’m going to a beach holiday, so I’ll pack a swimsuit, a pair of flip-flops and a sun hat because it’ll be hot. I’ll also take a hoodie for the evenings and a rain jacket in case it rains. I’ll put a pair of pyjamas in my bag, too."},
+  {t:"Pair work", q:"Packing advice!\nA says where they are going and for how long.\nB gives advice with “You should take…”, “Don’t forget…”, “You won’t need…”.\nUse at least 5 clothes words.\nSwap roles.", a:"Sample:\nA: I’m going to Iceland for five days.\nB: You should take a warm hoodie and a rain jacket. Don’t forget slippers for the hotel. You won’t need swimming trunks – although there are hot springs, so maybe you will!"},
+  {t:"Role-play", q:"In a clothes shop!\nA is the customer who needs clothes for a holiday (a swimsuit, a hoodie, a pair of flip-flops…). B is the shop assistant.\nAsk about size, colour, price and ask if you can try things on.\nThen the customer wants to get a refund for something that doesn’t fit.", a:"Sample:\nB: Can I help you?\nA: Yes, I’m looking for a swimsuit.\nB: What size are you?\nA: Medium. Can I try it on?\nB: Of course. The changing rooms are over there.\n… (later)\nA: Sorry, this hoodie is too small. Can I get a refund?\nB: Yes, if you have your receipt."}
+ ]},
+ { name:"Shops & Services 🛍️", q:[
+  {t:"Quick", q:"Where do you buy…?\n1) bread  2) flowers  3) a newspaper  4) meat  5) fresh fish  6) fruit and vegetables", a:"1) baker’s\n2) florist’s\n3) newsagent’s\n4) butcher’s\n5) fishmonger’s\n6) greengrocer’s"},
+  {t:"Match", q:"Which shop or service is it?\n1) You buy pens, paper and notebooks.\n2) They clean your suit.\n3) You can buy rings and necklaces.\n4) You buy medicine and shampoo.\n5) You book a holiday there.\n6) You look for a flat to buy or rent.", a:"1) stationer’s\n2) dry-cleaner’s\n3) jeweller’s\n4) chemist’s\n5) travel agent’s\n6) estate agent’s"},
+  {t:"Where do you go?", q:"Say where you go in each situation:\n1) Your hair is too long.\n2) You are a man and want a beard trim.\n3) Your coat is dirty.\n4) You need a present for your mum’s birthday – a bunch of colourful…\n5) You want to buy a flat in the centre.", a:"1) hairdresser’s\n2) barber’s\n3) dry-cleaner’s\n4) florist’s\n5) estate agent’s"},
+  {t:"Speaking", q:"Talk about the shops in your area.\nWhere do you usually buy food, medicine, presents and clothes?\nWhich shop do you go to the most, and which one do you go to the least?\n(at least 5 sentences, use shop words with ’s)", a:"Sample: I buy bread at the baker’s near my house. I go to the chemist’s when I’m ill. I rarely go to the jeweller’s, because it’s expensive. The shop I visit the most is the greengrocer’s."},
+  {t:"Role-play", q:"At the travel agent’s!\nA is a customer who wants a holiday (where, when, how long, budget).\nB is the travel agent who suggests a place, a hotel and flights.\nUse: get a refund (what if I change my mind?), permitted weight allowance, aisle seat.\nSwap roles.", a:"Sample:\nB: Good morning. How can I help you?\nA: I’d like a week in Spain in July.\nB: I can offer a hotel near the beach with flights from Warsaw.\nA: Can I get a refund if I change my mind?\nB: Yes, until 14 days before the departure.\nA: Great. And what’s the permitted weight allowance for baggage?"}
+ ]},
+ { name:"Kitchen & Menu 🍽️", q:[
+  {t:"Sort it", q:"Sort the words into groups: seafood / meat / fruit & vegetables.\nsquid, lamb, beetroot, crab, turkey, raspberries, mussels, beef, green beans, pork, lemon, duck, prawns, chicken, tuna, salmon, lobster", a:"Seafood: squid, crab, mussels, prawns, tuna, salmon, lobster\nMeat: lamb, turkey, beef, pork, duck, chicken\nFruit & vegetables: beetroot, raspberries, green beans, lemon"},
+  {t:"Match", q:"Which cooking method is it?\n1) cooked in hot oil in a pan\n2) cooked in water at 100°C\n3) cooked over strong heat, e.g. on a barbecue\n4) cooked in the oven with fat, e.g. chicken or potatoes\n5) cooked in the oven, e.g. bread, cake, fish\n6) cooked with the hot steam above water", a:"1) fried\n2) boiled\n3) grilled\n4) roast\n5) baked\n6) steamed"},
+  {t:"Speaking", q:"Choose a dish you know how to cook.\nTell your partner the ingredients and how you cook it (at least 5 sentences).\nUse: boiled, fried, baked, grilled, roast, steamed.", a:"Sample: I make roast chicken with green beans. First I put the chicken in the oven for one hour. Meanwhile I boil the potatoes and steam the beans. I serve it with lemon. It’s delicious!"},
+  {t:"Role-play", q:"At the restaurant!\nA is the waiter, B is the customer.\nThe customer asks about the menu (squid, lobster, prawns, lamb, duck…) and how the food is cooked, orders a starter and a main course, and a drink.\nThe waiter recommends dishes.\nSwap roles.", a:"Sample:\nA: Are you ready to order?\nB: What do you recommend?\nA: The grilled salmon is very good, and the roast duck, too.\nB: How is the salmon cooked?\nA: It’s grilled and served with green beans and lemon.\nB: I’ll have the salmon, please. And for a starter, the prawns."},
+  {t:"Discussion", q:"Which is better for your health: seafood or meat?\nGive 2 arguments for each, and say which you prefer.\nThen say how you like your food cooked: fried, grilled, boiled, steamed, baked or roast – and why.", a:"Sample: Seafood like salmon and tuna is good for your heart and often light. Meat gives protein, but some meat, like pork, can be fatty. I prefer grilled fish because it is healthier than fried."}
+ ]},
+ { name:"Taste It! 😋", q:[
+  {t:"Quick", q:"Which taste is it?\n1) sugar and chocolate cake\n2) lemon\n3) chilli pepper\n4) crisps and olives\n5) black coffee or dark chocolate\n6) soup with no salt, no spices", a:"1) sweet\n2) sour\n3) spicy / hot\n4) salty\n5) bitter\n6) tasteless"},
+  {t:"Gap-fill", q:"Complete the sentences with: salty / bitter / sour / sweet / spicy / tasteless / savoury\n1) This curry is so ___ that I need water!\n2) I don’t like coffee without sugar. It’s too ___.\n3) The soup is ___. Pass me the salt, please.\n4) These raspberries are ___ and delicious.\n5) Crisps and cheese are ___ snacks, not desserts.\n6) Don’t eat that lemon, it’s so ___!", a:"1) spicy / hot\n2) bitter\n3) tasteless\n4) sweet\n5) savoury (US: savory)\n6) sour"},
+  {t:"Speaking", q:"Talk about food you love and food you hate.\nDescribe it with taste words (sweet, sour, bitter, salty, spicy, savoury, tasteless) and cooking words.\nSay at least 5 sentences.", a:"Sample: I love grilled prawns with lemon. They are salty and a bit sour. I hate beetroot soup because it’s tasteless for me. I like spicy food, but I don’t like very bitter coffee."},
+  {t:"Guess the food", q:"Describe and guess!\nA thinks of a dish, a fruit or a vegetable from the lesson (e.g. lobster, raspberries, lamb, beetroot, tuna).\nA describes it without saying the name: taste, colour, how it is cooked.\nB guesses. Swap roles. 3 rounds.", a:"Sample: It’s red and small. It’s sweet and a little sour. You can eat it fresh or in a cake. → raspberries"},
+  {t:"Discussion", q:"Explain a traditional dish from your country to a foreigner.\nSay what the ingredients are, how it is cooked and how it tastes.\nYour partner asks 3 questions (e.g. Is it spicy? What is it made of? Is it boiled or fried?)\nThen swap roles.", a:"Sample: A traditional dish in Poland is pierogi. They are made of dough and filled with meat or cheese. They are boiled and sometimes fried. They taste savoury; some are sweet with fruit."}
+ ]}
+];
+const POINTS=[100,200,300,400,500];
+let used, teams, current=null, timerId=null;
+
+function init(){
+  used = DATA.map(()=>[false,false,false,false,false]);
+  if(!teams) teams=[{n:"Team 1",s:0},{n:"Team 2",s:0},{n:"Team 3",s:0}];
+  renderBoard(); renderTeams();
+}
+function renderBoard(){
+  const b=document.getElementById('board'); b.innerHTML='';
+  DATA.forEach(c=>{const d=document.createElement('div');d.className='cat';d.textContent=c.name;b.appendChild(d);});
+  for(let r=0;r<5;r++) for(let c=0;c<5;c++){
+    const t=document.createElement('button');
+    t.className='tile'+(used[c][r]?' used':'');
+    t.textContent=used[c][r]?'':POINTS[r];
+    t.onclick=()=>{ if(!used[c][r]) openQ(c,r); };
+    b.appendChild(t);
+  }
+}
+function renderTeams(){
+  const w=document.getElementById('teams'); w.innerHTML='';
+  teams.forEach((t,i)=>{
+    const d=document.createElement('div'); d.className='team';
+    d.innerHTML=`<input value="${t.n}" onchange="teams[${i}].n=this.value">
+      <div class="score">${t.s}</div>
+      <div class="adj"><button onclick="adj(${i},-100)">−100</button><button onclick="adj(${i},100)">+100</button></div>`;
+    w.appendChild(d);
+  });
+}
+function adj(i,v){teams[i].s+=v;renderTeams();}
+function changeTeams(d){
+  if(d>0 && teams.length<6) teams.push({n:"Team "+(teams.length+1),s:0});
+  if(d<0 && teams.length>1) teams.pop();
+  renderTeams();
+}
+function openQ(c,r){
+  current={c,r}; const q=DATA[c].q[r];
+  document.getElementById('mCat').textContent=DATA[c].name;
+  document.getElementById('mType').textContent=q.t;
+  document.getElementById('mPts').textContent=POINTS[r];
+  document.getElementById('mQ').textContent=q.q;
+  document.getElementById('mA').textContent=q.a;
+  document.getElementById('mA').classList.remove('show');
+  document.getElementById('award').classList.remove('show');
+  document.getElementById('mTimer').textContent='';
+  clearInterval(timerId);
+  document.getElementById('overlay').classList.add('show');
+}
+function showAnswer(){
+  document.getElementById('mA').classList.add('show');
+  const box=document.getElementById('awardBtns'); box.innerHTML='';
+  teams.forEach((t,i)=>{
+    const b=document.createElement('button'); b.className='btn ok'; b.textContent=t.n+' +'+POINTS[current.r];
+    b.onclick=()=>{teams[i].s+=POINTS[current.r];closeModal();};
+    box.appendChild(b);
+  });
+  document.getElementById('award').classList.add('show');
+}
+function startTimer(){
+  clearInterval(timerId);
+  let s=60; const el=document.getElementById('mTimer'); el.textContent='⏱ '+s;
+  timerId=setInterval(()=>{s--;el.textContent=s>0?'⏱ '+s:'⏰ Time’s up!';if(s<=0)clearInterval(timerId);},1000);
+}
+function closeModal(){
+  clearInterval(timerId);
+  used[current.c][current.r]=true; current=null;
+  document.getElementById('overlay').classList.remove('show');
+  renderBoard(); renderTeams();
+}
+function resetGame(){ if(confirm('Начать новую игру?')){teams.forEach(t=>t.s=0);init();} }
+init();
+</script>
+</body>
+</html>
