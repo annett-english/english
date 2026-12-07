@@ -1,0 +1,417 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>B1 Jeopardy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Lora:wght@500;600&family=Oswald:wght@500;700&display=swap">
+<style>
+/* Layout: a classroom scoreboard on top, then a five-column board that folds into stacked category rows on a phone. */
+:root {
+  color-scheme: dark;
+  --ground: #0a1030;
+  --board: #101c52;
+  --tile: #1a2f86;
+  --tile-hi: #2a47b8;
+  --done: #0d1744;
+  --line: #2b3d95;
+  --gold: #ffd35c;
+  --ink: #eef2ff;
+  --muted: #a3b2ea;
+  --good: #58d69a;
+  --bad: #ff7d88;
+  --f-display: 'Oswald', 'Arial Narrow', Arial, sans-serif;
+  --f-clue: 'Lora', Georgia, serif;
+  --f-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: 15px/1.45 var(--f-body);
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; }
+h1 {
+  margin: 0; font: 700 clamp(2rem, 6vw, 3.1rem)/1 var(--f-display);
+  text-transform: uppercase; letter-spacing: .08em; color: var(--gold);
+}
+.hint { margin: 6px 0 0; color: var(--muted); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+.tab {
+  background: transparent; border: 1px solid var(--line); border-radius: 4px;
+  padding: 9px 14px; color: var(--muted); font-weight: 600;
+}
+.tab[aria-current="true"] { background: var(--tile); border-color: var(--gold); color: var(--ink); }
+
+.teams { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+.team {
+  flex: 1 1 200px; min-width: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 10px;
+  background: var(--board); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px;
+}
+.team input {
+  min-width: 0; width: 100%; background: transparent; border: 0; border-bottom: 1px dashed var(--line);
+  color: var(--ink); font: 600 1rem var(--f-body); padding: 2px 0;
+}
+.score { font: 700 1.9rem/1 var(--f-display); color: var(--gold); font-variant-numeric: tabular-nums; text-align: right; }
+.adjust { grid-column: 1 / -1; display: flex; gap: 6px; }
+.mini {
+  background: var(--tile); border: 1px solid var(--line); border-radius: 4px;
+  padding: 3px 12px; font-weight: 600; color: var(--ink);
+}
+.mini:hover { background: var(--tile-hi); }
+.team-tools { display: flex; flex-direction: column; gap: 6px; justify-content: center; }
+
+.board { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.cat { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.cat-head {
+  background: var(--board); border: 1px solid var(--line); border-bottom: 3px solid var(--gold);
+  border-radius: 6px 6px 0 0; padding: 12px 12px 10px; min-height: 5rem;
+  display: flex; flex-direction: column; justify-content: center; gap: 8px;
+}
+.cat-name { font: 700 1.2rem/1.15 var(--f-display); text-transform: uppercase; letter-spacing: .05em; text-wrap: balance; }
+.cat-words { color: var(--muted); font-size: .74rem; line-height: 1.4; }
+.tiles { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.tile {
+  background: var(--tile); border: 1px solid var(--line); border-radius: 4px;
+  min-height: 84px; font: 700 2.1rem/1 var(--f-display); color: var(--gold);
+}
+.tile:hover { background: var(--tile-hi); }
+.tile.used { background: var(--done); border-color: transparent; color: var(--line); cursor: default; }
+.tile.used:hover { background: var(--done); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.ghost { background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; color: var(--muted); }
+.ghost:hover { color: var(--ink); border-color: var(--muted); }
+
+.overlay {
+  position: fixed; inset: 0; z-index: 20; background: rgba(5, 8, 25, .88);
+  display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+           max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.card {
+  width: 100%; max-width: 780px; max-height: 100%; overflow-y: auto;
+  background: var(--board); border: 1px solid var(--line); border-top: 4px solid var(--gold);
+  border-radius: 6px; padding: 22px; display: flex; flex-direction: column; gap: 16px;
+}
+.card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.m-cat { font: 700 1.05rem var(--f-display); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.m-pts { font: 700 1.8rem var(--f-display); color: var(--gold); }
+.m-task { margin: 0; color: var(--gold); font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+.clue { margin: 0; font: 600 clamp(1.3rem, 4vw, 1.9rem)/1.35 var(--f-clue); white-space: pre-line; text-wrap: pretty; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { background: var(--tile); border: 1px solid var(--line); border-radius: 999px; padding: 2px 11px; font-size: .85rem; }
+.answer { margin: 0; padding: 12px 14px; border-left: 4px solid var(--good); background: var(--done); font-size: 1.02rem; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { background: var(--tile); border: 1px solid var(--line); border-radius: 4px; padding: 10px 16px; font-weight: 600; }
+.btn:hover { background: var(--tile-hi); }
+.btn.good { border-color: var(--good); }
+.btn.good:hover { background: #1c6b4a; }
+.timer { font: 700 1.3rem var(--f-display); color: var(--gold); min-width: 4.5rem; font-variant-numeric: tabular-nums; }
+.award-label { color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; }
+
+@media (max-width: 760px) {
+  .board { grid-template-columns: 1fr; gap: 16px; }
+  .cat-head { min-height: 0; }
+  .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tile { min-height: 58px; font-size: 1.5rem; }
+  .card { padding: 16px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tile { transition: background .15s; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>B1 Jeopardy</h1>
+      <p class="hint">Pick a square, read the clue aloud and answer it. Higher points mean harder tasks.</p>
+    </div>
+    <div class="tabs" id="tabs" role="tablist"></div>
+  </header>
+
+  <section class="teams" id="teams" aria-label="Scores"></section>
+  <section class="board" id="board" aria-label="Game board"></section>
+  <div class="toolbar">
+    <button class="ghost" id="reset-board" type="button">Reset this board</button>
+    <button class="ghost" id="reset-scores" type="button">Reset scores</button>
+  </div>
+</div>
+
+<div class="overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="m-cat" hidden>
+  <div class="card">
+    <div class="card-head"><span class="m-cat" id="m-cat"></span><span class="m-pts" id="m-pts"></span></div>
+    <p class="m-task" id="m-task"></p>
+    <p class="clue" id="m-clue"></p>
+    <div class="row">
+      <button class="btn" id="timer-btn" type="button">Start 30 s timer</button>
+      <span class="timer" id="timer" aria-live="off">30 s</span>
+    </div>
+    <div class="row" id="awards"></div>
+  </div>
+</div>
+
+<script>
+var POINTS = [100, 200, 300, 400];
+
+var GRIDS = [
+  {
+    tab: 'Grid 1 · Food & restaurant',
+    cats: [
+      { name: 'At the restaurant', words: 'bill · service charge · waiter · starters · main courses · desserts · side dishes', qs: [
+        { p: 'You have finished your meal and you want to pay. What do you say to the waiter?', a: 'Could we have the bill, please? / Can I have the bill, please?', words: ['bill', 'waiter'] },
+        { p: 'Name two starters and two desserts that you like.', a: 'Any: soup, salad, garlic bread / ice cream, cheesecake, apple pie.', words: ['starters', 'desserts'] },
+        { p: 'The bill says ‘service charge 12%’. Explain what it means.', a: 'Extra money added to the bill for the service in the restaurant (for the waiter and the staff).', words: ['service charge', 'bill'] },
+        { p: 'Role-play. Order a starter, a main course and a side dish. Your teacher is the waiter.', a: 'Model: To start, I’d like the soup. For the main course I’ll have the grilled fish, with rice as a side dish.', words: ['starters', 'main courses', 'side dishes'] }
+      ] },
+      { name: 'On the table', words: 'cup · glass · plate · knife · spoon · fork · chopsticks · bowl · napkin · sugar · salt · pepper', qs: [
+        { p: 'What do you drink tea from? What do you drink water from? What do you wipe your mouth with?', a: 'A cup. A glass. A napkin.', words: ['cup', 'glass', 'napkin'] },
+        { p: 'What do you use to eat soup, spaghetti, sushi and a steak?', a: 'Soup: a spoon (and a bowl). Spaghetti: a fork. Sushi: chopsticks. Steak: a knife and a fork.', words: ['spoon', 'fork', 'chopsticks', 'knife', 'bowl'] },
+        { p: 'You are setting the table for dinner for two people. What do you put on it?', a: 'Two plates, two knives, two forks, two spoons, two glasses, two napkins, a bowl of salad, salt and pepper.', words: ['plate', 'glass', 'napkin'] },
+        { p: 'Ask politely for salt, pepper, sugar and a clean fork.', a: 'Could you pass the salt and pepper, please? Could I have some sugar? Could I have a clean fork, please?', words: ['salt', 'pepper', 'sugar', 'fork'] }
+      ] },
+      { name: 'Tastes', words: 'salty · bitter · sour · sweet · spicy / hot · tasteless · savory', qs: [
+        { p: 'What does a lemon taste like?', a: 'Sour.', words: ['sour'] },
+        { p: 'Give one example of something salty, something bitter and something sweet.', a: 'Salty: chips, olives. Bitter: black coffee, dark chocolate. Sweet: honey, cake.', words: ['salty', 'bitter', 'sweet'] },
+        { p: 'The soup has no salt and no spices. Which word describes it? How can you make it better?', a: 'Tasteless. Add salt, pepper, herbs or spices.', words: ['tasteless', 'spicy / hot'] },
+        { p: 'Do you prefer savory or sweet food for breakfast? Explain, using two taste words.', a: 'Open answer. Model: I prefer savory breakfasts. Eggs and cheese are salty and satisfying, but sweet cereal is too sweet for me.', words: ['savory', 'sweet', 'salty'] }
+      ] },
+      { name: 'Allergies & diets', words: 'be allergic to · be intolerant to', qs: [
+        { p: 'Complete with a preposition:\nHe can’t drink milk. He is intolerant ___ lactose.\nI can’t eat nuts. I’m allergic ___ them.', a: 'to / to', words: ['be intolerant to', 'be allergic to'] },
+        { p: 'What is the difference between being allergic to a food and being intolerant to it?', a: 'Allergy: the body reacts strongly and it can be dangerous. Intolerance: the body can’t digest the food well, it usually causes stomach problems and is less dangerous.', words: ['be allergic to', 'be intolerant to'] },
+        { p: 'You are a waiter. A guest says: ‘I’m allergic to nuts.’ What do you say and do?', a: 'Model: Thank you for telling me. I’ll check with the kitchen. Could you try the chicken salad? It has no nuts. (Check the ingredients, ask the chef, suggest safe dishes.)', words: ['be allergic to'] },
+        { p: 'Tell us about someone you know who avoids a certain food. What can’t they eat, and what do they eat instead?', a: 'Open answer. Useful language: be allergic to, be intolerant to, can’t eat, instead of.', words: ['be allergic to', 'be intolerant to'] }
+      ] },
+      { name: 'Food talk', words: 'ready-made food · take away food · topping · filling · cheer yourself up', qs: [
+        { p: 'What toppings do you like on a pizza?', a: 'Open answer: cheese, mushrooms, olives, pepperoni, onion…', words: ['topping'] },
+        { p: 'What is the filling in a sandwich, in a doughnut and in a dumpling?', a: 'Sandwich: ham, cheese, salad. Doughnut: jam, cream, chocolate. Dumpling: meat, cheese, potatoes, cabbage or fruit.', words: ['filling'] },
+        { p: 'Ready-made food or take away food? Give one advantage and one disadvantage of each.', a: 'Ready-made: quick and cheap / often has a lot of salt and sugar. Take away: no cooking and no washing up / expensive, lots of packaging.', words: ['ready-made food', 'take away food'] },
+        { p: 'What do you eat or drink to cheer yourself up on a bad day? Why?', a: 'Open answer. Model: When I’m sad I eat chocolate ice cream. It’s sweet and it cheers me up.', words: ['cheer yourself up'] }
+      ] }
+    ]
+  },
+  {
+    tab: 'Grid 2 · Present Simple vs Continuous',
+    cats: [
+      { name: 'Which tense?', words: 'Present Simple or Present Continuous? Say why.', task: 'Which tense is it? Explain why.', qs: [
+        { p: 'The train leaves at 7:15 tomorrow.', a: 'Present Simple: timetables and programmes.' },
+        { p: 'He’s always losing his keys!', a: 'Present Continuous: an annoying repeated action, with always.' },
+        { p: 'Water boils at 100 degrees.', a: 'Present Simple: a general truth, a law of nature.' },
+        { p: 'I’m meeting my friends on Saturday.', a: 'Present Continuous: a future plan.' }
+      ] },
+      { name: 'Fix it', words: 'state verbs · routines · actions now', task: 'Find the mistake, correct it and explain.', qs: [
+        { p: 'She is liking pizza.', a: 'She likes pizza. Like is a state verb, so we don’t use the continuous.' },
+        { p: 'I am knowing the answer.', a: 'I know the answer. Know is a state verb.' },
+        { p: 'The chef tastes the soup right now.', a: 'The chef is tasting the soup. It is an action happening now (taste = try).' },
+        { p: 'Every morning I’m having a shower at seven.', a: 'Every morning I have a shower at seven. A routine needs Present Simple.' }
+      ] },
+      { name: 'Two meanings 1', words: 'think · taste · see · have', task: 'Explain the difference between the sentences.', qs: [
+        { p: '1. I think he’s lying.\n2. I’m thinking about the problem.', a: '1. think = an opinion (state). 2. thinking about = a mental activity happening now (action).' },
+        { p: '1. This soup tastes delicious.\n2. The chef is tasting the soup.', a: '1. tastes = has a flavour (state). 2. is tasting = trying the soup (action).' },
+        { p: '1. I see what you mean.\n2. I’m seeing my doctor tomorrow.\n3. I can see you.', a: '1. see = understand (state). 2. seeing = meeting, a future plan (action). 3. can see = the ability to see something now.' },
+        { p: '1. Bob has a Porsche.\n2. He’s having a shower.', a: '1. has = possession (state). 2. having a shower = an activity (action).' }
+      ] },
+      { name: 'Two meanings 2', words: 'smell · weigh · look · fit', task: 'Explain the difference between the sentences.', qs: [
+        { p: '1. The perfume smells wonderful.\n2. She is smelling the flowers.', a: '1. smells = has a smell (state). 2. is smelling = putting her nose to the flowers (action).' },
+        { p: '1. The chicken weighs two kilos.\n2. The butcher is weighing the chicken.', a: '1. weighs = its weight (state). 2. is weighing = measuring the weight (action).' },
+        { p: '1. You look tired today.\n2. Sarah is looking at the picture.', a: '1. look = seem (state). 2. is looking at = directing her eyes at something (action).' },
+        { p: '1. This dress fits me perfectly.\n2. They are fitting new windows in the house.', a: '1. fits = the right size (state). 2. are fitting = installing (action).' }
+      ] },
+      { name: 'Two meanings 3', words: 'be · feel · appear', task: 'Explain the difference between the sentences.', qs: [
+        { p: '1. He is usually very polite.\n2. He is being very rude today.', a: '1. is = his normal character (state). 2. is being = behaving in an unusual, temporary way.' },
+        { p: '1. The baby’s hair feels like silk.\n2. The doctor is feeling the baby’s face.', a: '1. feels = the texture (state). 2. is feeling = touching with her hands (action).' },
+        { p: '1. He appears to be nervous.\n2. He is appearing in a new film.', a: '1. appears = seems (state). 2. is appearing = performing, acting (action).' },
+        { p: 'Tell us about your usual weekday (three sentences). Then tell us what is different about this week (three sentences).', task: 'Speaking: Present Simple and Present Continuous.', a: 'Model: I usually get up at seven and go to work by bus… This week I’m working from home, so I’m getting up later. Check: usual things use Present Simple, temporary things use Present Continuous.' }
+      ] }
+    ]
+  }
+];
+
+var state = {
+  grid: 0,
+  used: GRIDS.map(function () { return {}; }),
+  teams: [{ name: 'Team 1', score: 0 }, { name: 'Team 2', score: 0 }],
+  cur: null,
+  timer: null
+};
+
+function $(s) { return document.querySelector(s); }
+function el(tag, cls, text) {
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+
+function renderTabs() {
+  var box = $('#tabs');
+  box.textContent = '';
+  GRIDS.forEach(function (g, i) {
+    var b = el('button', 'tab', g.tab);
+    b.type = 'button';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-current', i === state.grid ? 'true' : 'false');
+    b.addEventListener('click', function () { state.grid = i; renderTabs(); renderBoard(); });
+    box.appendChild(b);
+  });
+}
+
+function renderTeams() {
+  var box = $('#teams');
+  box.textContent = '';
+  state.teams.forEach(function (t, i) {
+    var card = el('div', 'team');
+    var input = el('input');
+    input.type = 'text';
+    input.id = 'team-name-' + i;
+    input.value = t.name;
+    input.setAttribute('aria-label', 'Team ' + (i + 1) + ' name');
+    input.addEventListener('input', function () { t.name = input.value; });
+    var score = el('div', 'score', String(t.score));
+    var adj = el('div', 'adjust');
+    [['−100', -100], ['+100', 100]].forEach(function (p) {
+      var b = el('button', 'mini', p[0]);
+      b.type = 'button';
+      b.addEventListener('click', function () { t.score += p[1]; score.textContent = String(t.score); });
+      adj.appendChild(b);
+    });
+    card.appendChild(input);
+    card.appendChild(score);
+    card.appendChild(adj);
+    box.appendChild(card);
+  });
+  var tools = el('div', 'team-tools');
+  if (state.teams.length < 4) {
+    var add = el('button', 'mini', '+ Team');
+    add.type = 'button';
+    add.addEventListener('click', function () {
+      state.teams.push({ name: 'Team ' + (state.teams.length + 1), score: 0 });
+      renderTeams();
+    });
+    tools.appendChild(add);
+  }
+  if (state.teams.length > 1) {
+    var rem = el('button', 'mini', '− Team');
+    rem.type = 'button';
+    rem.addEventListener('click', function () { state.teams.pop(); renderTeams(); });
+    tools.appendChild(rem);
+  }
+  box.appendChild(tools);
+}
+
+function renderBoard() {
+  var box = $('#board');
+  box.textContent = '';
+  var grid = GRIDS[state.grid];
+  grid.cats.forEach(function (cat, c) {
+    var col = el('div', 'cat');
+    var head = el('div', 'cat-head');
+    head.appendChild(el('div', 'cat-name', cat.name));
+    col.appendChild(head);
+    var tiles = el('div', 'tiles');
+    cat.qs.forEach(function (q, r) {
+      var key = c + '-' + r;
+      var done = !!state.used[state.grid][key];
+      var b = el('button', 'tile' + (done ? ' used' : ''), done ? '·' : String(POINTS[r]));
+      b.type = 'button';
+      b.dataset.key = key;
+      b.setAttribute('aria-label', cat.name + ', ' + POINTS[r] + ' points' + (done ? ', played' : ''));
+      if (done) b.disabled = true;
+      else b.addEventListener('click', function () { openClue(c, r); });
+      tiles.appendChild(b);
+    });
+    col.appendChild(tiles);
+    box.appendChild(col);
+  });
+}
+
+function fmt(t) { return t + ' s'; }
+function stopTimer() { if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+function resetTimer() { stopTimer(); $('#timer').textContent = fmt(30); }
+function startTimer() {
+  stopTimer();
+  var t = 30;
+  var d = $('#timer');
+  d.textContent = fmt(t);
+  state.timer = setInterval(function () {
+    t -= 1;
+    d.textContent = t > 0 ? fmt(t) : 'Time!';
+    if (t <= 0) stopTimer();
+  }, 1000);
+}
+
+function openClue(c, r) {
+  var cat = GRIDS[state.grid].cats[c];
+  var q = cat.qs[r];
+  var pts = POINTS[r];
+  state.cur = { c: c, r: r, pts: pts };
+  $('#m-cat').textContent = cat.name;
+  $('#m-pts').textContent = String(pts);
+  var task = q.task || cat.task || '';
+  $('#m-task').textContent = task;
+  $('#m-task').hidden = !task;
+  $('#m-clue').textContent = q.p;
+  resetTimer();
+
+  var awards = $('#awards');
+  awards.textContent = '';
+  awards.appendChild(el('span', 'award-label', 'Points to:'));
+  state.teams.forEach(function (t, i) {
+    var b = el('button', 'btn good', t.name || ('Team ' + (i + 1)));
+    b.type = 'button';
+    b.addEventListener('click', function () {
+      t.score += pts;
+      finishClue(true);
+    });
+    awards.appendChild(b);
+  });
+  var none = el('button', 'btn', 'Nobody');
+  none.type = 'button';
+  none.addEventListener('click', function () { finishClue(true); });
+  awards.appendChild(none);
+  var back = el('button', 'ghost', 'Back to board');
+  back.type = 'button';
+  back.addEventListener('click', function () { finishClue(false); });
+  awards.appendChild(back);
+
+  $('#modal').hidden = false;
+  $('#timer-btn').focus();
+}
+
+function finishClue(markUsed) {
+  var cur = state.cur;
+  stopTimer();
+  $('#modal').hidden = true;
+  if (cur && markUsed) state.used[state.grid][cur.c + '-' + cur.r] = true;
+  state.cur = null;
+  renderTeams();
+  renderBoard();
+  if (cur && !markUsed) {
+    var tile = document.querySelector('[data-key="' + cur.c + '-' + cur.r + '"]');
+    if (tile) tile.focus();
+  }
+}
+
+$('#timer-btn').addEventListener('click', startTimer);
+$('#reset-board').addEventListener('click', function () {
+  state.used[state.grid] = {};
+  renderBoard();
+});
+$('#reset-scores').addEventListener('click', function () {
+  state.teams.forEach(function (t) { t.score = 0; });
+  renderTeams();
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && !$('#modal').hidden) finishClue(false);
+});
+
+renderTabs();
+renderTeams();
+renderBoard();
+</script>
+
+</body></html>
