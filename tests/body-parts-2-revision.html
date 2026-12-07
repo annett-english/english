@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Body Parts — повторение</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9e4ff;--card:#fff;--ink:#20204a;--co:#ff6b57;--sun:#ffd23f;--mint:#35c9a0;--mut:#6a67a0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15142b;--card:#24224d;--ink:#f1efff;--mut:#b0acdf}}
+:root[data-theme="dark"]{--bg:#15142b;--card:#24224d;--ink:#f1efff;--mut:#b0acdf}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 Nunito,system-ui,sans-serif}
+h1,h2{font-family:'Baloo 2',Arial Rounded MT Bold,system-ui,sans-serif;margin:0;line-height:1.1}
+h1{font-size:clamp(2.2rem,7vw,3.6rem);font-weight:800}
+.wrap{max-width:1100px;margin:auto;padding:16px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:22px}
+aside{position:sticky;top:16px;align-self:start}
+@media(max-width:820px){.wrap{grid-template-columns:1fr}aside{position:static;order:-1}}
+.hero{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.sec,.side{background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:6px 6px 0 var(--ink);padding:18px;margin:0 0 26px}
+.side{margin:0;background:var(--sun);color:#20204a}
+.side h2{font-size:1.2rem}.side ul{list-style:none;margin:8px 0;padding:0}.side li{display:flex;gap:6px;align-items:center;margin:4px 0;font-weight:700}
+h2{font-size:1.45rem;display:flex;gap:10px;align-items:center}
+.n{background:var(--co);color:#fff;border:3px solid var(--ink);border-radius:50%;width:38px;height:38px;flex:none;display:grid;place-items:center}
+.hint{color:var(--mut);margin:6px 0 12px}
+button{font:700 .95rem Nunito,sans-serif;border:3px solid var(--ink);background:var(--sun);color:#20204a;border-radius:12px;padding:6px 13px;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.b2{background:var(--mint)}.b3{background:#fff;padding:3px 9px}
+:is(button,input,select,textarea):focus-visible{outline:3px solid var(--co);outline-offset:2px}
+input{font:inherit;border:3px solid var(--ink);border-radius:10px;padding:5px 10px;background:var(--card);color:var(--ink);max-width:100%}
+.o.sel{background:var(--sun);color:#20204a}
+.f.ok,.o.ok{background:#b9f3df;color:#20204a}.f.bad,.o.bad{background:#ffc2cc;color:#20204a}
+.q{padding:10px 0;border-bottom:2px dashed var(--mut)}.q:last-child{border:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.o{background:var(--card);color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.grid2 label{display:flex;justify-content:space-between;gap:8px;align-items:center;font-weight:700}
+.grid2 input{width:130px}
+.row{padding:9px 0;border-bottom:2px dashed var(--mut)}.row:last-child{border:0}.row input{width:100%;margin-top:6px}
+.smp{color:var(--mut);margin-top:4px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.msg{font-weight:700;margin-top:10px;min-height:1.4em}
+#vs{font-size:.9rem;color:var(--mut)}
+</style></head><body>
+<div class="wrap">
+<header class="hero"><div><h1>Body Parts: Revision 🧍</h1><div id="vs"></div></div><button class="b2" id="test">🔊 Проверить звук</button></header>
+<main id="main"></main>
+<aside><div class="side"><h2>Проблемные слова</h2><ul id="pl"></ul><button class="b3" id="clr">Очистить</button></div></aside>
+</div>
+<script>
+const $=s=>document.querySelector(s),norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const W=[['face','лицо'],['neck','шея'],['nose','нос'],['chin','подбородок'],['lips','губы'],['teeth','зубы','tooth'],['legs','ноги'],['head','голова'],['stomach','живот'],['ears','уши'],['tongue','язык'],['feet','ступни','foot'],['thumb','большой палец'],['hands','кисти рук'],['toes','пальцы на ногах'],['fingers','пальцы рук'],['arms','руки (до плеча)'],['knees','колени'],['shoulders','плечи'],['mouth','рот'],['back','спина'],['eyes','глаза']];
+const stem=t=>t.replace(/s$/,'');
+const BODY=new Set(W.flatMap(w=>[stem(w[0]),w[2]].filter(Boolean)));
+/* voice */
+let V=null;
+function pickVoice(){if(!('speechSynthesis' in window)){$('#vs').textContent='⚠️ Этот браузер не умеет озвучивать — открой в Chrome или Safari.';return}
+ const vs=speechSynthesis.getVoices();
+ V=vs.find(v=>/Google US English.*Natural.*1/i.test(v.name))||vs.find(v=>/Samantha/i.test(v.name))||vs.find(v=>/Google US English/i.test(v.name))||vs.find(v=>v.lang==='en-US')||vs.find(v=>/^en/i.test(v.lang))||null;
+ $('#vs').textContent=V?`Голос: ${V.name} (${V.lang})`:'⚠️ Английский голос не найден — звук может не работать.'}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const say=t=>{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();setTimeout(()=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(V)u.voice=V;u.rate=.88;speechSynthesis.speak(u)},60)};
+/* problem words */
+const P={},logged=new Set();
+function log(k,w){if(!w||logged.has(k))return;logged.add(k);P[w]=(P[w]||0)+1;drawP()}
+function drawP(){const k=Object.keys(P).sort((a,b)=>P[b]-P[a]);$('#pl').innerHTML=k.length?k.map(w=>`<li><button class="b3" data-say="${w}">🔊</button>${w} ×${P[w]}</li>`).join(''):'<li>Пока ошибок нет 🎉</li>'}
+$('#clr').onclick=()=>{for(const k in P)delete P[k];drawP()};
+$('#test').onclick=()=>say('Hello! Face, neck, nose, chin.');
+/* builders */
+let pool=[];const slot=()=>{if(!pool.length)pool=shuffle([0,1,2,3,0,1,2,3]);return pool.pop()};
+function mcq(word,label,correct,others){const o=shuffle(others.filter(x=>x!==correct)).slice(0,3);o.splice(slot(),0,correct);
+ return `<div class="q" data-w="${word}">${label}<div class="opts">${o.map(x=>`<button class="o" data-ok="${x===correct?1:''}">${x}</button>`).join('')}</div></div>`}
+const POSS=['my','your','his','her','our','their','the'];
+const spk=t=>`<button class="b3" data-say="${t}" title="Listen">🔊</button>`;
+const QS=[['What do you brush twice a day?','I brush my teeth twice a day.'],['What do you use to see?','I use my eyes to see.'],['What do you use to hear?','I use my ears to hear.'],['What do you wear on your feet?','I wear socks and shoes on my feet.'],['What do you do with your hands?','I write and hold my phone with my hands.'],['Where do you carry a heavy bag?','I carry a heavy bag on my shoulders.'],['What hurts when you eat too much?','My stomach hurts.'],['What do you wash before lunch?','I wash my hands before lunch.'],['What do you do with your tongue?','I taste food with my tongue.'],['What do you close when you sleep?','I close my eyes when I sleep.']];
+const SEC=[
+{t:'Translate & write',h:'Напиши слово по-английски. Нажми 🔊 после ответа, чтобы услышать, как оно звучит.',btn:['check','show','again'],
+ r:()=>`<div class="grid2">${shuffle(W).slice(0,10).map(w=>`<label>${w[1]}<span>${spk(w[0])}<input class="f" data-a="${w[0]}${w[2]?'|'+w[2]:''}" data-w="${w[0]}" autocomplete="off" autocapitalize="off"></span></label>`).join('')}</div>`},
+{t:'My, your, his, her… or the?',h:'Выбери правильное слово. Помни: с частями тела используем possessive adjective, а не the.',btn:['check','show','again'],
+ r:()=>shuffle([['Give me ___ hand.','your'],['She washed ___ hands.','her'],['He hurt ___ leg.','his'],['We wash ___ hands before lunch.','our'],['They brush ___ teeth every day.','their'],['Open ___ mouth, please.','your'],['I hurt ___ knee yesterday.','my'],['Anna closed ___ eyes and smiled.','her'],['Tom and Max waved ___ hands.','their']]).map(([s,a])=>mcq(a,s.replace('___','<b>___</b>'),a,POSS)).join('')},
+{t:'Answer the questions',h:'Ответь на вопросы полным предложением, как в примере: I brush my teeth. Ответов может быть много!',btn:['check','show','copy'],
+ r:()=>shuffle(QS).slice(0,8).map(([q,a])=>`<div class="row" data-p="${q}">${spk(q)} ${q}<input class="f" data-w="" autocomplete="off" autocapitalize="off" placeholder="I … my …"><div class="smp" hidden>Например: ${a}</div></div>`).join('')}
+];
+const NAMES={check:'Проверить',show:'Показать ответы',again:'Заново',copy:'Скопировать мои ответы'};
+$('#main').innerHTML=SEC.map((s,i)=>`<section class="sec" id="s${i}"><h2><span class="n">${i+1}</span>${s.t}</h2><p class="hint">${s.h}</p><div class="body">${s.r()}</div><div class="bar">${s.btn.map(b=>`<button data-act="${b}" class="${b==='check'?'b2':''}">${NAMES[b]}</button>`).join('')}</div><div class="msg"></div></section>`).join('');
+drawP();
+const H={
+ check(sec){let t=0,c=0;
+  sec.querySelectorAll('.f').forEach((e,i)=>{t++;const v=norm(e.value),a=e.dataset.a,ok=a.split('|').includes(v);e.classList.toggle('ok',ok);e.classList.toggle('bad',!ok);if(ok)c++;else if(v)log(sec.id+i,e.dataset.w)});
+  sec.querySelectorAll('.q').forEach((q,i)=>{t++;const s=q.querySelector('.sel');q.querySelectorAll('.o').forEach(o=>o.classList.remove('ok','bad'));const ok=s&&s.dataset.ok;if(s)s.classList.add(ok?'ok':'bad');if(ok)c++;else if(s)log(sec.id+'q'+i,q.dataset.w)});
+  sec.querySelector('.msg').textContent=`${c} / ${t} ${c===t?'🎉 Отлично!':'— исправь красные и проверь ещё раз'}`},
+ show(sec){sec.querySelectorAll('.f[data-a]').forEach(e=>{e.value=e.dataset.a.split('|')[0];e.classList.remove('bad');e.classList.add('ok')});
+  sec.querySelectorAll('.q .o').forEach(o=>{o.classList.remove('bad','ok','sel');if(o.dataset.ok)o.classList.add('ok')});
+  sec.querySelectorAll('.smp').forEach(x=>x.hidden=false)},
+ again(sec){const i=+sec.id.slice(1);sec.querySelector('.body').innerHTML=SEC[i].r();sec.querySelector('.msg').textContent='';[...logged].filter(k=>k.startsWith(sec.id)).forEach(k=>logged.delete(k))},
+ copy(sec){const txt=[...sec.querySelectorAll('.row')].map((r,i)=>`${i+1}. ${r.dataset.p}\n   ${r.querySelector('.f').value.trim()||'___'}`).join('\n');
+  const done=()=>sec.querySelector('.msg').textContent='📋 Скопировано! Вставь в чат с учителем.';
+  const fb=()=>{const t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(e){}t.remove();done()};
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(done,fb);else fb()}
+};
+const X={2:{check(sec){let c=0,np=0,n=0;
+ sec.querySelectorAll('.f').forEach(e=>{n++;const v=norm(e.value),tk=v.split(/[^a-z]+/).filter(Boolean),body=tk.some(t=>BODY.has(t)||BODY.has(stem(t))),poss=tk.some(t=>POSS.slice(0,6).includes(t)),ok=tk.length>=3&&body;
+  e.classList.toggle('ok',ok);e.classList.toggle('bad',!ok);if(ok){c++;if(!poss)np++}});
+ sec.querySelector('.msg').textContent=`${c} / ${n} ответов с частью тела и полным предложением${np?` · ⚠️ в ${np} нет my / your / his / her…`:''}${c===n&&!np?' 🎉':''}`}}};
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.say){say(t.dataset.say);return}
+ if(t.classList.contains('o')){const q=t.closest('.q');q.querySelectorAll('.o').forEach(o=>o.classList.remove('sel','ok','bad'));t.classList.add('sel');return}
+ const act=t.dataset.act;if(!act)return;const sec=t.closest('.sec'),i=+sec.id.slice(1);
+ ((X[i]&&X[i][act])||H[act])(sec)});
+</script></body></html>
