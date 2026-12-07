@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jeopardy B1 – Review</title>
+<style>
+  :root{
+    --bg:#0b1b4d; --tile:#1737a8; --tile-hover:#2a52e0; --gold:#ffd23f; --text:#fff;
+    --panel:#13286e; --ok:#2ecc71; --bad:#e74c3c;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding:16px}
+  h1{text-align:center;margin:4px 0 14px;font-size:clamp(22px,4vw,38px);letter-spacing:2px;color:var(--gold);text-shadow:2px 2px 0 #000}
+  .board{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;max-width:1100px;margin:0 auto}
+  .cat{background:#0a2a9c;border:2px solid #000;border-radius:8px;padding:10px 6px;text-align:center;font-weight:700;
+       font-size:clamp(11px,1.7vw,18px);display:flex;align-items:center;justify-content:center;min-height:70px;text-transform:uppercase;line-height:1.2}
+  .tile{background:var(--tile);border:2px solid #000;border-radius:8px;color:var(--gold);font-weight:800;
+        font-size:clamp(20px,4vw,40px);padding:0;min-height:80px;cursor:pointer;transition:.15s;text-shadow:2px 2px 0 #000}
+  .tile:hover{background:var(--tile-hover);transform:scale(1.03)}
+  .tile.used{background:#0a1438;color:transparent;cursor:default;text-shadow:none;transform:none}
+  .teams{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:1100px;margin:18px auto 6px}
+  .team{background:var(--panel);border:2px solid #2c4bb8;border-radius:10px;padding:8px 12px;min-width:170px;text-align:center}
+  .team input{background:transparent;border:none;border-bottom:1px dashed #6b82d6;color:#fff;font-size:16px;text-align:center;width:100%;font-weight:600}
+  .team .score{font-size:30px;font-weight:800;color:var(--gold);margin:4px 0}
+  .team .adj button{background:#223a96;color:#fff;border:none;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:14px;margin:0 2px}
+  .toolbar{text-align:center;margin:10px 0}
+  .toolbar button{background:#223a96;color:#fff;border:none;border-radius:8px;padding:8px 14px;cursor:pointer;font-size:14px;margin:0 4px}
+  .toolbar button:hover{background:var(--tile-hover)}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,10,.85);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+  .overlay.show{display:flex}
+  .modal{background:var(--tile);border:4px solid var(--gold);border-radius:16px;max-width:820px;width:100%;padding:26px;text-align:center;max-height:94vh;overflow:auto}
+  .badge{display:inline-block;background:var(--gold);color:#000;font-weight:800;border-radius:20px;padding:3px 14px;font-size:14px;margin:0 3px 10px}
+  .badge.type{background:#fff}
+  .q{font-size:clamp(18px,2.6vw,28px);line-height:1.4;margin:10px 0;white-space:pre-line}
+  .ru{font-size:15px;color:#cdd8ff;font-style:italic;margin-bottom:8px}
+  .answer{display:none;background:#0a1438;border-radius:10px;padding:14px;margin:14px 0;font-size:clamp(16px,2.2vw,22px);color:#9dffb8;white-space:pre-line;text-align:left}
+  .answer.show{display:block}
+  .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}
+  .btn{border:none;border-radius:8px;padding:10px 16px;font-size:16px;font-weight:700;cursor:pointer;color:#fff;background:#223a96}
+  .btn.gold{background:var(--gold);color:#000}
+  .btn.ok{background:var(--ok)} .btn.bad{background:var(--bad)}
+  .timer{font-size:28px;font-weight:800;color:var(--gold);margin-top:8px}
+  .award{display:none;margin-top:14px}
+  .award.show{display:block}
+  @media(max-width:600px){.cat{font-size:10px;padding:4px}.tile{min-height:56px}}
+</style>
+</head>
+<body>
+<h1>JEOPARDY · B1 · REVIEW</h1>
+<div class="board" id="board"></div>
+
+<div class="teams" id="teams"></div>
+<div class="toolbar">
+  <button onclick="changeTeams(-1)">− Команда</button>
+  <button onclick="changeTeams(1)">+ Команда</button>
+  <button onclick="resetGame()">↺ Новая игра</button>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div><span class="badge" id="mCat"></span><span class="badge type" id="mType"></span><span class="badge" id="mPts"></span></div>
+    <div class="q" id="mQ"></div>
+    <div class="timer" id="mTimer"></div>
+    <div class="answer" id="mA"></div>
+    <div class="row">
+      <button class="btn" onclick="startTimer()">⏱ Таймер</button>
+      <button class="btn gold" onclick="showAnswer()">Показать ответ</button>
+    </div>
+    <div class="award" id="award">
+      <div style="margin:8px 0">Кто получает очки?</div>
+      <div class="row" id="awardBtns"></div>
+      <div class="row"><button class="btn bad" onclick="closeModal()">Никто</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA = [
+ { name:"Make or Do? 🛠️", q:[
+  {t:"Quick", q:"Make or do?\n1) sport   2) friends   3) homework\n4) a decision   5) housework   6) a mistake", a:"1) do sport\n2) make friends\n3) do homework\n4) make a decision\n5) do housework\n6) make a mistake"},
+  {t:"Gap-fill", q:"Complete with make / do in the correct form:\n1) I need to ___ a phone call before the meeting.\n2) She ___ her best at the exam yesterday.\n3) He ___ an excuse for being late.\n4) I ___ exercise for an hour this morning.\n5) Let’s ___ plans for the weekend.\n6) Please ___ sure the door is locked.", a:"1) make\n2) did\n3) made\n4) did\n5) make\n6) make"},
+  {t:"Speaking", q:"Tell your partner about a typical weekend.\nUse at least 5 expressions with make or do:\ndo housework, do exercise, do your hair, do your nails, do a course, make plans, make a phone call, make friends, make a noise…", a:"Sample: On Saturday I usually do housework in the morning. Then I do exercise at the gym. In the evening I make plans with my friends and make a phone call to my parents. I sometimes do a course online."},
+  {t:"Interview", q:"Interview your partner! Ask 5 questions with make / do.\nExamples:\n• When did you last make a mistake at work or school?\n• Do you make decisions quickly?\n• Do you do any sport?\n• Who does the housework in your home?\n• Do you make an effort to learn English every day?\nReport the most interesting answer to the class.", a:"Sample answers:\n• Yesterday I made a mistake in an email.\n• I make big decisions slowly.\n• I do yoga twice a week.\n• We all do housework together.\n• Yes, I do my best every day."},
+  {t:"Role-play", q:"Excuses, excuses!\nA is a teacher (or a boss), B is a student (or an employee) who didn’t do the homework / the task.\nB makes excuses, A asks questions and wants B to make an effort and make a decision about what to do next.\nUse at least 5 expressions with make / do.\nSwap roles.", a:"Sample:\nA: You haven’t done your homework again!\nB: I’m sorry. I made a lot of noise… I mean, my neighbours made a lot of noise and I couldn’t concentrate.\nA: Please make an effort and do your best.\nB: I’ll make sure I do it tonight. I’ve made a decision: no more excuses!"}
+ ]},
+ { name:"Extreme Adjectives 🔥", q:[
+  {t:"Quick", q:"Give the extreme adjective:\n1) very cold   2) very hungry   3) very hot\n4) very dirty   5) very small   6) very big", a:"1) freezing\n2) starving\n3) boiling\n4) filthy\n5) tiny\n6) huge / enormous"},
+  {t:"Choose", q:"Which words can we use before “exhausted”?\nvery / absolutely / completely / really / totally\n\nThen make 2 sentences with other extreme adjectives (e.g. freezing, furious, terrified).", a:"✅ absolutely exhausted\n✅ completely exhausted\n✅ really exhausted\n✅ totally exhausted\n❌ very exhausted\n\nSample: I was absolutely freezing. She was completely furious."},
+  {t:"Gap-fill", q:"Replace the words in brackets with an extreme adjective:\n1) The film was (very funny) – it was ___.\n2) I’m (very tired) – I’m ___.\n3) The news was (very surprising) – I was ___.\n4) That book is (very interesting) – it’s ___.\n5) She was (very scared) – she was ___.\n6) They were (very happy) – they were ___.", a:"1) hilarious\n2) exhausted\n3) amazed\n4) fascinating\n5) terrified\n6) delighted"},
+  {t:"Speaking", q:"Tell your partner about a time when you were:\nstarving, exhausted, furious, terrified or delighted.\nUse absolutely / completely / really / totally.\nSay at least 5 sentences: when, where, what happened.", a:"Sample: Last winter I was absolutely freezing at the bus stop. The bus was late and I was completely exhausted after work. When it finally arrived, I was delighted! At home I was starving, so I made a huge sandwich."},
+  {t:"Pair work", q:"The worst day ever!\nA tells a story about a terrible day (at work, on holiday, in traffic) using at least 6 extreme adjectives.\nB reacts with: Really? / That sounds terrifying! / Oh no, how awful! / Are you sure? — I’m positive!\nSwap roles.", a:"Sample:\nA: My day was awful. I was exhausted, the office was boiling, and my computer was filthy…\nB: Really? That sounds terrible!\nA: Then I got a bill – the price was enormous! I was furious.\nB: Are you sure it was right?\nA: I’m positive. I’m going to complain."}
+ ]},
+ { name:"On the Road 🚗", q:[
+  {t:"Quick", q:"What is it?\n1) the place where taxis wait\n2) a camera that catches fast drivers\n3) money you pay when you park wrongly\n4) the maximum speed on a road\n5) black and white lines where you cross\n6) the time when roads are the busiest", a:"1) taxi rank\n2) speed camera\n3) parking fine\n4) speed limit\n5) zebra crossing\n6) rush hour"},
+  {t:"Gap-fill", q:"Complete with: look out / drop off / run out of / set off / end up / pick up\n1) ___! A car is coming!\n2) Can you ___ me ___ at the airport?\n3) We’ve ___ ___ sugar. Can you buy some?\n4) We ___ ___ early in the morning.\n5) We took the wrong bus and ___ ___ in the wrong place.\n6) I’ll ___ you ___ at work at 5.", a:"1) Look out! / Watch out!\n2) drop … off\n3) run out of\n4) set off\n5) ended up\n6) pick … up"},
+  {t:"Speaking", q:"Describe the traffic in your town or city.\nUse at least 5 of these words:\ntraffic jam, rush hour, road works, cycle lane, pedestrian zone, speed camera, petrol station, traffic lights, parking fine\n(at least 5 sentences)", a:"Sample: There are always traffic jams in my city during rush hour. There are a lot of road works in the centre. We have a new cycle lane, but cars still park there and get a parking fine. There’s also a speed camera near my house."},
+  {t:"Role-play", q:"After a car crash!\nA witnessed a car crash at the traffic lights near a zebra crossing. B is a police officer who asks questions: What happened? What was the speed limit? Who was driving? Was anyone hurt?\nUse: look out, car crash, traffic lights, zebra crossing, speed limit.\nSwap roles.", a:"Sample:\nB: What happened?\nA: A red car didn’t stop at the traffic lights and hit a white van.\nB: Was it driving too fast?\nA: Yes, the speed limit is 30, but it was going faster. A woman on the zebra crossing shouted “Look out!”\nB: Was anyone hurt?\nA: Luckily, no."},
+  {t:"Storytelling", q:"A journey that went wrong!\nTell your partner a story (at least 6 sentences, past tenses) about a journey where things went badly.\nUse: set off, run out of, end up, traffic jam, drop off, pick up, road works.", a:"Sample: We set off at 6 a.m. to drop off my sister at the airport. There were road works and a huge traffic jam, so we were late. Then we ran out of petrol! In the end we had to call a taxi, and we ended up at the airport 10 minutes before the flight. After that I picked up my car… the next day."}
+ ]},
+ { name:"Compare & Superlatives ⚖️", q:[
+  {t:"Quick", q:"Give the comparative and superlative:\ngood, bad, far, modern, easy, big", a:"good → better → the best\nbad → worse → the worst\nfar → further/farther → the furthest/farthest\nmodern → more modern → the most modern\neasy → easier → the easiest\nbig → bigger → the biggest"},
+  {t:"Fix it", q:"Correct the mistakes:\n1) She is more taller than me.\n2) This is the most good film I’ve seen.\n3) My bag is less bigger than yours.\n4) They’re not as busy as we.\n5) Tom is the older student in the class.", a:"1) She is taller than me.\n2) This is the best film I’ve seen.\n3) My bag is less big than yours.\n4) They’re not as busy as us / as we are.\n5) Tom is the oldest student in the class."},
+  {t:"Speaking", q:"Compare two cities, two cars or two ways to travel.\nSay 5 sentences using:\n• comparative + than\n• not as … as\n• less … than\n• the same as\n• the most / the least", a:"Sample: Warsaw is bigger than Kraków. Kraków is not as busy as Warsaw. A tram is less expensive than a taxi. My phone is the same as yours. The Underground is the fastest way to travel."},
+  {t:"Interview", q:"Ask your partner 5 questions with the + superlative:\n• What’s the best / worst film you’ve ever seen?\n• What’s the most interesting place you’ve ever visited?\n• Who is the most helpful person you know?\n• Who drives the most carefully in your family?\n• What’s the least useful thing in your bag?\nReport the most surprising answer.", a:"Sample answers:\n• The best film is… The worst is…\n• The most interesting place is Rome.\n• My mum is the most helpful person I know.\n• My dad drives the most carefully.\n• The least useful thing is an old receipt."},
+  {t:"Debate", q:"What is the best way to travel long distances: plane, train, coach or car?\nCompare them with at least 6 sentences using comparatives, superlatives and adverbs (faster, more comfortable, less expensive, the most convenient, more carefully…).\nThen decide together which is the best.", a:"Sample: A plane is faster than a train, but it’s more expensive. A coach is the cheapest way, but it’s less comfortable. A car is the most flexible, but you have to drive more carefully in a traffic jam. In my opinion, a train is the best way because it’s comfortable and not as stressful as driving."}
+ ]},
+ { name:"Present Perfect ⏳", q:[
+  {t:"Quick", q:"Give the past participle:\nmake, do, take, write, see, eat, go, be", a:"made, done, taken, written, seen, eaten, gone / been, been"},
+  {t:"Choose", q:"Present perfect simple or continuous?\n1) I ___ (read) this book for two hours.\n2) I ___ (read) three books this month.\n3) She ___ (wait) for an hour – she’s angry!\n4) He ___ (break) his leg – he can’t walk.\n5) How long ___ you ___ (learn) English?\n6) How many cities ___ you ___ (visit)?", a:"1) have been reading\n2) have read\n3) has been waiting\n4) has broken\n5) have you been learning\n6) have you visited"},
+  {t:"Speaking", q:"Tell your partner:\n• 3 things you have done this week (present perfect simple)\n• 2 things you have been doing for a long time (present perfect continuous, use for / since)\nSay at least 5 sentences.", a:"Sample: This week I have made a lot of phone calls. I have done the housework and I have written two emails. I have been learning English for three years. I have been working here since 2023."},
+  {t:"Interview", q:"Interview your partner!\nAsk 5 questions: “Have you ever…?” and “How long have you…?”\nExamples:\n• Have you ever made a big mistake?\n• Have you ever been to another country?\n• How long have you lived in this city?\n• How long have you been learning English?\n• Have you ever been so tired that you were absolutely exhausted?\nAsk a follow-up question in the past simple.", a:"Sample:\nA: Have you ever been to Italy?\nB: Yes, I have.\nA: When did you go there?\nB: Two years ago. We visited Rome and Florence.\nA: How long have you been learning English?\nB: For about three years."},
+  {t:"Role-play", q:"Meeting an old friend after 10 years!\nA and B meet by accident in the street.\nAsk and answer: What have you been doing? Where have you been living? What have you achieved? Have you made new friends? Have you been doing any sport?\nUse present perfect simple and continuous, plus at least 4 expressions with make / do and 2 extreme adjectives.\nSwap roles.", a:"Sample:\nA: I can’t believe it! What have you been doing?\nB: I’ve been working in London for five years. I’ve done a course in design and I’ve made a lot of new friends.\nA: That sounds fascinating! I’ve been living in Warsaw and I’ve been doing a lot of sport.\nB: You look amazing! I’m absolutely delighted to see you."}
+ ]}
+];
+const POINTS=[100,200,300,400,500];
+let used, teams, current=null, timerId=null;
+
+function init(){
+  used = DATA.map(()=>[false,false,false,false,false]);
+  if(!teams) teams=[{n:"Team 1",s:0},{n:"Team 2",s:0},{n:"Team 3",s:0}];
+  renderBoard(); renderTeams();
+}
+function renderBoard(){
+  const b=document.getElementById('board'); b.innerHTML='';
+  DATA.forEach(c=>{const d=document.createElement('div');d.className='cat';d.textContent=c.name;b.appendChild(d);});
+  for(let r=0;r<5;r++) for(let c=0;c<5;c++){
+    const t=document.createElement('button');
+    t.className='tile'+(used[c][r]?' used':'');
+    t.textContent=used[c][r]?'':POINTS[r];
+    t.onclick=()=>{ if(!used[c][r]) openQ(c,r); };
+    b.appendChild(t);
+  }
+}
+function renderTeams(){
+  const w=document.getElementById('teams'); w.innerHTML='';
+  teams.forEach((t,i)=>{
+    const d=document.createElement('div'); d.className='team';
+    d.innerHTML=`<input value="${t.n}" onchange="teams[${i}].n=this.value">
+      <div class="score">${t.s}</div>
+      <div class="adj"><button onclick="adj(${i},-100)">−100</button><button onclick="adj(${i},100)">+100</button></div>`;
+    w.appendChild(d);
+  });
+}
+function adj(i,v){teams[i].s+=v;renderTeams();}
+function changeTeams(d){
+  if(d>0 && teams.length<6) teams.push({n:"Team "+(teams.length+1),s:0});
+  if(d<0 && teams.length>1) teams.pop();
+  renderTeams();
+}
+function openQ(c,r){
+  current={c,r}; const q=DATA[c].q[r];
+  document.getElementById('mCat').textContent=DATA[c].name;
+  document.getElementById('mType').textContent=q.t;
+  document.getElementById('mPts').textContent=POINTS[r];
+  document.getElementById('mQ').textContent=q.q;
+  document.getElementById('mA').textContent=q.a;
+  document.getElementById('mA').classList.remove('show');
+  document.getElementById('award').classList.remove('show');
+  document.getElementById('mTimer').textContent='';
+  clearInterval(timerId);
+  document.getElementById('overlay').classList.add('show');
+}
+function showAnswer(){
+  document.getElementById('mA').classList.add('show');
+  const box=document.getElementById('awardBtns'); box.innerHTML='';
+  teams.forEach((t,i)=>{
+    const b=document.createElement('button'); b.className='btn ok'; b.textContent=t.n+' +'+POINTS[current.r];
+    b.onclick=()=>{teams[i].s+=POINTS[current.r];closeModal();};
+    box.appendChild(b);
+  });
+  document.getElementById('award').classList.add('show');
+}
+function startTimer(){
+  clearInterval(timerId);
+  let s=60; const el=document.getElementById('mTimer'); el.textContent='⏱ '+s;
+  timerId=setInterval(()=>{s--;el.textContent=s>0?'⏱ '+s:'⏰ Time’s up!';if(s<=0)clearInterval(timerId);},1000);
+}
+function closeModal(){
+  clearInterval(timerId);
+  used[current.c][current.r]=true; current=null;
+  document.getElementById('overlay').classList.remove('show');
+  renderBoard(); renderTeams();
+}
+function resetGame(){ if(confirm('Начать новую игру?')){teams.forEach(t=>t.s=0);init();} }
+init();
+</script>
+</body>
+</html>
