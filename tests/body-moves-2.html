@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Body Moves 2 — Review</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#e9fbf3;--card:#fff;--ink:#23304f;--mut:#62708f;--pri:#7c4dff;--pk:#ff4f9a;--ok:#12b886;--bad:#ff5252;--yl:#ffd43b;--line:#d9e6ee;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1f24;--card:#18313a;--ink:#eaf6ff;--mut:#9bb6c4;--line:#2d4b57;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1f24;--card:#18313a;--ink:#eaf6ff;--mut:#9bb6c4;--line:#2d4b57;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Trebuchet MS","Segoe UI",system-ui,sans-serif;background-image:radial-gradient(var(--line) 2px,transparent 2px);background-size:26px 26px}
+header{text-align:center;padding:26px 14px 8px}
+h1{margin:0;font-size:clamp(28px,6vw,48px);background:linear-gradient(90deg,var(--ok),var(--pri));-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:6px 0 12px;color:var(--mut)}
+.wrap{max-width:1100px;margin:auto;padding:12px 14px 60px;display:grid;grid-template-columns:1fr 220px;gap:18px;align-items:start}
+aside{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);background:var(--card);border:3px solid var(--yl);border-radius:20px;padding:12px;font-size:14px;box-shadow:0 6px 0 var(--yl)}
+aside h3{margin:0 0 6px;font-size:15px}aside table{width:100%;border-collapse:collapse}aside td{padding:4px 2px;border-top:1px dashed var(--line)}
+.cnt{background:var(--bad);color:#fff;border-radius:99px;padding:0 8px;font-weight:700}
+section{background:var(--card);border-radius:24px;padding:18px;margin-bottom:20px;border:2px solid var(--line);box-shadow:0 6px 0 var(--c,var(--pri))}
+h2{margin:0 0 4px;font-size:21px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.num{background:var(--c);color:#fff;border-radius:12px;width:34px;height:34px;display:grid;place-items:center}
+.sc{margin-left:auto;font-size:14px;background:var(--line);padding:2px 12px;border-radius:99px}
+.desc{color:var(--mut);margin:0 0 10px}
+.b{border:0;border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer;color:#fff;background:var(--pri);box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.b:active{transform:translateY(2px);box-shadow:none}.b.g{background:var(--ok)}.b.y{background:var(--yl);color:#3b3000}.b.p{background:var(--pk)}.b.s{background:var(--mut)}
+.row{display:flex;gap:10px;padding:12px;border:2px solid var(--line);border-radius:16px;margin:10px 0}
+.row.ok{border-color:var(--ok)}.row.no{border-color:var(--bad)}
+.n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
+.q{flex:1;min-width:0}.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.opt{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 14px;font:inherit;font-weight:700;cursor:pointer}
+.opt:hover{border-color:var(--pri)}.opt.right{background:var(--ok);border-color:var(--ok);color:#fff}.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}
+textarea:focus{outline:3px solid var(--pri);border-color:transparent}
+.inp,.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}.fb{margin-top:6px;font-weight:700}.sb{color:var(--mut);font-size:14px}
+@media (max-width:820px){.wrap{grid-template-columns:1fr}aside{position:static;order:-1}}
+</style></head>
+<body>
+<header><h1>Body Moves 2 🔁</h1><p>Повторение (2 упражнения) и продакшн с вопросами</p>
+<div class="tools" style="justify-content:center"><button class="b g" data-say="Hello! Audio works perfectly.">🔊 Проверить звук</button><span class="sb">Голос: <b id="vname">…</b></span><button class="b s" id="rs">🔀 Перемешать</button></div></header>
+<div class="wrap"><aside><h3>⚠️ Проблемные слова</h3><div id="prob"></div></aside><main id="app"></main></div>
+<script>
+const W=[["clap","хлопать"],["point","указывать"],["stare","пристально смотреть"],["touch","трогать"],["taste","пробовать на вкус"],["laugh","смеяться"],["shake","трясти"],["nod","кивать"],["smile","улыбаться"],["kick","пинать"],["whistle","свистеть"],["smell","нюхать, пахнуть"],["bite","кусать"]];
+const RX={clap:/\bclap/i,point:/\bpoint/i,stare:/\bstar(e|es|ed|ing)\b/i,touch:/\btouch/i,taste:/\btast(e|es|ed|ing)\b/i,laugh:/\blaugh/i,shake:/\bshak(e|es|ing)\b|\bshook\b|\bshaken\b/i,nod:/\bnod/i,smile:/\bsmil(e|es|ed|ing)\b/i,kick:/\bkick/i,whistle:/\bwhistl/i,smell:/\bsmell/i,bite:/\bbit(e|es|ing|ten)?\b/i};
+const $=(s,e=document)=>e.querySelector(s);
+const sh=a=>{a=[...a];let i=a.length;while(i>1){const j=Math.floor(Math.random()*i);i--;[a[i],a[j]]=[a[j],a[i]]}return a};
+const P={};let V=null,PRD=null;
+function pick(){if(!('speechSynthesis' in window)){$('#vname').textContent='не поддерживается';return}
+const vs=speechSynthesis.getVoices();V=vs.find(v=>/Google US English/i.test(v.name))||vs.find(v=>/Samantha/i.test(v.name))||vs.find(v=>v.lang==='en-US')||vs.find(v=>/^en/.test(v.lang))||null;$('#vname').textContent=V?V.name:'по умолчанию'}
+function say(t,r=1){if(!('speechSynthesis' in window)){alert('В этом браузере нет озвучки.');return}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';if(V)u.voice=V;u.rate=r;speechSynthesis.speak(u)}
+if('speechSynthesis' in window){speechSynthesis.onvoiceschanged=pick;pick()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b)say(b.dataset.say,+(b.dataset.rate||1))});
+function bad(w){P[w]=(P[w]||0)+1;rp()}
+function rp(){const k=Object.keys(P).sort((a,b)=>P[b]-P[a]);$('#prob').innerHTML=k.length?'<table>'+k.map(w=>`<tr><td><b>${w}</b></td><td><span class="cnt">${P[w]}</span></td><td><button class="b y" style="padding:2px 8px" data-say="${w}">🔊</button></td></tr>`).join('')+'</table>':'<span class="sb">Пока пусто 🎉</span>'}
+function cp(t,btn){const done=()=>{btn.textContent='Скопировано ✓';setTimeout(()=>btn.textContent=btn.dataset.l,1800)};
+const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove();done()};
+if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,fb);else fb()}
+function sec(app,n,t,d,c){const s=document.createElement('section');s.style.setProperty('--c',c);s.innerHTML=`<h2><span class="num">${n}</span>${t}<span class="sc"></span></h2><p class="desc">${d}</p><div class="body"></div>`;app.append(s);return $('.body',s)}
+function upd(b){$('.sc',b.closest('section')).textContent=b.querySelectorAll('.row.ok').length+'/'+b.querySelectorAll('.row').length}
+// multiple-choice builder: options shuffled; correct position varies
+function mc(b,items){items.forEach((it,i)=>{const r=document.createElement('div');r.className='row';
+r.innerHTML=`<div class="n">${i+1}</div><div class="q">${it.q}<div class="opts">${sh(it.o).map(o=>`<button class="opt">${o}</button>`).join('')}</div><div class="fb"></div></div>`;
+let done=false;r.querySelectorAll('.opt').forEach(x=>x.onclick=()=>{if(done)return;
+if(x.textContent===it.a){done=true;x.classList.add('right');r.classList.add('ok');$('.fb',r).textContent='✅ Верно!';$('.fb',r).style.color='var(--ok)'}
+else{x.classList.add('wrong');r.classList.add('no');$('.fb',r).textContent='❌ Попробуй ещё';$('.fb',r).style.color='var(--bad)';bad(it.w)}upd(b)});
+b.append(r)});upd(b)}
+function build(){const app=$('#app');app.innerHTML='';
+// 1: translation
+let b=sec(app,1,'Review 1 · Word → перевод','Выбери правильный перевод. Нажми 🔊, если хочешь послушать слово.','#12b886');
+const tr=sh(W).slice(0,10);
+mc(b,tr.map(w=>({w:w[0],q:`<b style="font-size:20px">${w[0]}</b> <button class="b y" style="padding:2px 10px" data-say="${w[0]}">🔊</button>`,a:w[1],o:[w[1],...sh(W.filter(x=>x[0]!==w[0])).slice(0,3).map(x=>x[1])]})));
+// 2: listen & choose
+b=sec(app,2,'Review 2 · Listen & choose','Послушай предложение и выбери слово, которое пропущено.','#339af0');
+const ls=[['clap','The audience started to clap loudly.'],['point','Please point at the picture.'],['stare','Don’t stare at people.'],['touch','Don’t touch the hot cup!'],['taste','Can I taste your soup?'],['laugh','The joke made us laugh.'],['shake','Shake the bottle before you drink.'],['nod','She gave a small nod and left.'],['smile','Look at me and smile!'],['kick','He tried to kick the ball.'],['whistle','Can you whistle this song?'],['smell','I can smell fresh bread.'],['bite','Be careful, it may bite.']];
+mc(b,sh(ls).slice(0,10).map(l=>({w:l[0],q:`<button class="b y" data-say="${l[1].replace('’',"'")}">🔊 Слушать</button> <button class="b s" data-say="${l[1].replace('’',"'")}" data-rate=".55">🐢</button> <span class="sb">${l[1].replace(new RegExp(l[0],'i'),'_____').replace('’','’')}</span>`,a:l[0],o:[l[0],...sh(W.filter(x=>x[0]!==l[0])).slice(0,3).map(x=>x[0])]})));
+// 3: production questions
+b=sec(app,3,'Production · Answer the questions','Ответь полным предложением, используя слово в скобках. Ответы свободные — их можно скопировать.','#ff4f9a');
+const qs=sh([['clap','When do people clap?','People clap when a concert ends.'],['laugh','What makes you laugh?','Funny videos with cats make me laugh.'],['smile','Why do people smile?','People smile when they are happy.'],['taste','What would you like to taste?','I would like to taste sushi.'],['smell','What can you smell right now?','I can smell coffee.'],['point','When is it OK to point?','It is OK to point when you show a way.'],['stare','Why is it rude to stare?','It is rude because people feel uncomfortable.'],['kick','Do you like to kick a ball?','Yes, I often kick a ball with friends.'],['nod','When do you nod?','I nod when I agree with someone.'],['bite','What animals can bite?','Dogs and snakes can bite.'],['shake','What do you shake before using it?','I shake a bottle of juice.'],['touch','What should you never touch?','You should never touch a hot stove.'],['whistle','Can you whistle? When?','Yes, I whistle when I walk.']]).slice(0,8);
+qs.forEach((x,i)=>{const r=document.createElement('div');r.className='row';
+r.innerHTML=`<div class="n">${i+1}</div><div class="q"><b>${x[1]}</b> <span class="sb">(use: ${x[0]})</span><textarea placeholder="Your answer…"></textarea><div class="inp"><button class="b g">Проверить</button><button class="b s">Пример</button></div><div class="fb"></div></div>`;
+const ta=$('textarea',r),fb=$('.fb',r);
+$('.g',r).onclick=()=>{const v=ta.value.trim(),n=v.split(/\s+/).filter(Boolean).length;
+if(n<4){r.className='row no';fb.style.color='var(--bad)';fb.textContent='Ответь полным предложением (минимум 4 слова)';return}
+if(!RX[x[0]].test(v)){r.className='row no';fb.style.color='var(--bad)';fb.textContent='Используй слово: '+x[0];bad(x[0]);upd(b);return}
+r.className='row ok';fb.style.color='var(--ok)';fb.textContent='✅ Отлично!';upd(b)};
+$('.s',r).onclick=()=>{fb.style.color='var(--pri)';fb.textContent='💡 '+x[2]};
+b.append(r)});upd(b);
+const t=document.createElement('div');t.className='tools';t.innerHTML='<button class="b p" data-l="📋 Скопировать мои ответы">📋 Скопировать мои ответы</button><button class="b g" data-say="Great job! You did it.">🔊 Проверить звук</button>';
+$('.p',t).onclick=e=>cp('PRODUCTION: ANSWER THE QUESTIONS\n'+qs.map((x,i)=>(i+1)+'. '+x[1]+' ('+x[0]+')\n   → '+b.querySelectorAll('textarea')[i].value.trim()).join('\n'),e.target);
+b.append(t)}
+build();rp();$('#rs').onclick=()=>{if(confirm('Перемешать? Ответы очистятся.'))build()};
+</script></body></html>
