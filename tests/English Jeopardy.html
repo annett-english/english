@@ -1,0 +1,286 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>English Jeopardy</title>
+<meta name="claude:search" content="A classroom Jeopardy quiz board for English learners at A1-A2 level. Five categories with five questions each: opposites, feelings, present simple or continuous, present continuous for future plans, and Russian to English translation. Teams keep score and pick tiles worth 100 to 500 points. Looks like the classic blue TV game show board.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: classic game-show board. Header, team scores, 5x5 tile grid, centered question overlay. */
+:root{
+  --bg:#08103a;
+  --panel:#0f1d62;
+  --tile:#1736a6;
+  --tile-hover:#2349c9;
+  --gold:#ffd23f;
+  --ink:#f3f5ff;
+  --muted:#a4b2e8;
+  --ok:#43d9a0;
+  --font-display:'Anton','Impact','Arial Narrow',sans-serif;
+  --font-body:'Source Sans 3','Segoe UI',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;
+  padding-block:16px 32px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+h1{font-family:var(--font-display);font-weight:400;font-size:clamp(1.8rem,6vw,3rem);letter-spacing:.04em;text-transform:uppercase;margin:0;color:var(--gold)}
+.sub{color:var(--muted);margin:0;font-size:.95rem}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+.teams{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.team{background:var(--panel);border-radius:6px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.team input{background:transparent;border:0;border-bottom:1px solid var(--tile);color:var(--muted);font:600 .9rem var(--font-body);width:100%;padding:2px 0;min-width:0}
+.team .row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.score{font-family:var(--font-display);font-size:clamp(1.5rem,5vw,2.4rem);font-variant-numeric:tabular-nums;color:var(--ink)}
+.score.neg{color:#ff8a8a}
+.adj{display:flex;gap:4px}
+.adj button{background:var(--tile);border:0;border-radius:4px;width:30px;height:30px;font-weight:700}
+.adj button:hover{background:var(--tile-hover)}
+
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.cat{
+  background:var(--panel);border-radius:4px;padding:8px 4px;min-height:clamp(52px,10vw,84px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;
+  font-family:var(--font-display);font-size:clamp(.7rem,2.6vw,1.25rem);letter-spacing:.04em;text-transform:uppercase;
+  overflow-wrap:anywhere;
+}
+.cat small{font-family:var(--font-body);font-size:clamp(.55rem,1.6vw,.78rem);color:var(--muted);text-transform:none;letter-spacing:0;font-weight:600}
+.cell{
+  background:var(--tile);border:0;border-radius:4px;min-height:clamp(54px,11vw,96px);
+  font-family:var(--font-display);font-size:clamp(1.2rem,4.6vw,2.6rem);color:var(--gold);letter-spacing:.03em;
+  transition:background .15s,transform .15s;
+}
+.cell:hover{background:var(--tile-hover)}
+.cell:active{transform:scale(.97)}
+.cell[disabled]{background:var(--panel);color:transparent;cursor:default;opacity:.55}
+
+.foot{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;color:var(--muted);font-size:.9rem}
+.ghost{background:transparent;border:1px solid var(--tile);border-radius:4px;padding:6px 12px}
+.ghost:hover{background:var(--panel)}
+
+.overlay{position:fixed;inset:0;background:rgba(4,8,30,.92);display:flex;align-items:center;justify-content:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:20;overflow-y:auto}
+.card{width:min(860px,100%);background:var(--tile);border-radius:8px;padding:clamp(16px,4vw,36px);display:flex;flex-direction:column;gap:20px;min-width:0}
+.card .meta{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-family:var(--font-display);letter-spacing:.05em;text-transform:uppercase}
+.card .meta .pts{color:var(--gold);font-size:1.6rem}
+.card .meta .name{font-size:1.1rem}
+.prompt{font-size:clamp(1.4rem,4.6vw,2.4rem);font-weight:700;line-height:1.25;margin:0;text-align:center;text-wrap:balance;min-height:3.5em;display:flex;align-items:center;justify-content:center}
+.answer{background:var(--bg);border-radius:6px;padding:16px;text-align:center;display:flex;flex-direction:column;gap:6px}
+.answer .a{font-family:var(--font-display);font-size:clamp(1.5rem,5vw,2.4rem);color:var(--gold);letter-spacing:.03em}
+.answer .ex{color:var(--muted);font-size:1.05rem}
+.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.btn{background:var(--gold);color:#1a1400;border:0;border-radius:4px;padding:10px 18px;font-weight:700}
+.btn.team{background:var(--ok);color:#04251a}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--muted)}
+.award{font-size:.9rem;color:var(--muted);text-align:center;margin:0}
+
+@media (max-width:560px){
+  .teams{grid-template-columns:1fr}
+  .team{flex-direction:row;align-items:center;gap:10px}
+  .team input{flex:1}
+  .team .row{flex:0 0 auto;gap:10px}
+}
+@media (prefers-reduced-motion:reduce){.cell{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>English Jeopardy</h1>
+    <p class="sub">A1–A2 · pick a tile, read the clue, say the answer</p>
+  </header>
+
+  <section class="teams" id="teams" aria-label="Teams"></section>
+
+  <section class="board" id="board" aria-label="Game board"></section>
+
+  <div class="foot">
+    <span id="left"></span>
+    <button class="ghost" id="reset" type="button">New game</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="qname">
+    <div class="meta"><span class="name" id="qname"></span><span class="pts" id="qpts"></span></div>
+    <p class="prompt" id="prompt"></p>
+    <div class="answer" id="answer" hidden>
+      <span class="a" id="ans"></span>
+      <span class="ex" id="ex"></span>
+    </div>
+    <div class="actions" id="actions"></div>
+    <p class="award" id="awardHint" hidden>Who answered correctly?</p>
+    <div class="actions" id="award" hidden></div>
+  </div>
+</div>
+
+<script>
+var DATA = [
+  { cat: 'Opposites', hint: 'Say the opposite', q: [
+    { v: 100, p: 'What is the opposite of BIG?', a: 'small', ex: 'They live in a big house. / I have a small bag.' },
+    { v: 200, p: 'What is the opposite of FAST?', a: 'slow', ex: 'This car is very fast. / The internet is slow today.' },
+    { v: 300, p: 'What is the opposite of CLEAN?', a: 'dirty', ex: 'My room is clean. / Your shoes are dirty.' },
+    { v: 400, p: 'What is the opposite of CHEAP?', a: 'expensive', ex: 'This T-shirt is very cheap. / That restaurant is expensive.' },
+    { v: 500, p: 'What is the opposite of DIFFICULT?', a: 'easy', ex: 'English grammar can be difficult. / This exercise is easy.' }
+  ]},
+  { cat: 'Feelings', hint: 'Guess the word', q: [
+    { v: 100, p: 'You have not eaten since the morning. You want a sandwich. You are ...', a: 'hungry', ex: 'I am hungry. Let\'s have lunch.' },
+    { v: 200, p: 'You worked for twelve hours. You want to go to bed. You are ...', a: 'tired', ex: 'I am tired. I want to sleep.' },
+    { v: 300, p: 'The film is very long and nothing interesting happens. You are ...', a: 'bored', ex: 'I am bored. This film is boring.' },
+    { v: 400, p: 'It is Sunday. You are on the sofa. You have no stress. You are ...', a: 'relaxed', ex: 'I feel relaxed on Sundays.' },
+    { v: 500, p: 'He shouts and shuts the door loudly. He is ...', a: 'angry', ex: 'Why are you angry with me?' }
+  ]},
+  { cat: 'Simple or Continuous?', hint: 'Put the verb in the correct form', q: [
+    { v: 100, p: 'Look! It ___ (rain) now.', a: 'is raining', ex: 'Now / Look! = Present Continuous' },
+    { v: 200, p: 'She ___ (go) to work by bus every day.', a: 'goes', ex: 'Every day = Present Simple' },
+    { v: 300, p: 'I\'m thirsty. I ___ (want) some water.', a: 'want', ex: 'Want is a state verb, so we use Present Simple.' },
+    { v: 400, p: '— Are you all right?  — Yes, I ___ (look) for my keys.', a: 'am looking', ex: 'The action is happening at this moment.' },
+    { v: 500, p: 'He is ill, so he ___ (not / go) to school today.', a: 'isn\'t going', ex: 'Today = Present Continuous' }
+  ]},
+  { cat: 'Future Plans', hint: 'Present Continuous for the future', q: [
+    { v: 100, p: 'I ___ (meet) my friends tomorrow.', a: 'am meeting', ex: 'A plan for tomorrow: am/is/are + verb-ing.' },
+    { v: 200, p: 'What ___ you ___ (do) this weekend?', a: 'are you doing', ex: 'What are you doing this weekend?' },
+    { v: 300, p: 'She ___ (not / work) on Friday.', a: 'isn\'t working', ex: 'She isn\'t working on Friday.' },
+    { v: 400, p: 'We ___ (fly) to Rome next week.', a: 'are flying', ex: 'We are flying to Rome next week.' },
+    { v: 500, p: 'Find the mistake: “I meet my teacher at 5 o\'clock tomorrow.”', a: 'I\'m meeting my teacher...', ex: 'A fixed plan for the future needs Present Continuous.' }
+  ]},
+  { cat: 'Translate RU → EN', hint: 'Say it in English', q: [
+    { v: 100, p: 'красивый', a: 'beautiful', ex: 'This is a beautiful dress.' },
+    { v: 200, p: 'душный', a: 'stuffy', ex: 'It\'s very stuffy in this room. Let\'s open the window.' },
+    { v: 300, p: 'экономить электричество', a: 'save electricity', ex: 'We should turn off the lights to save electricity.' },
+    { v: 400, p: 'тихий, спокойный', a: 'quiet', ex: 'It\'s a quiet neighbourhood.' },
+    { v: 500, p: 'рост; высота', a: 'height', ex: 'What\'s your height?' }
+  ]}
+];
+
+var TEAM_COUNT = 3;
+var scores = [], names = [], used = {}, current = null;
+
+function $(id) { return document.getElementById(id); }
+
+function resetState() {
+  scores = []; names = []; used = {}; current = null;
+  for (var i = 0; i < TEAM_COUNT; i++) { scores.push(0); names.push('Team ' + (i + 1)); }
+}
+
+function renderTeams() {
+  var box = $('teams');
+  box.textContent = '';
+  for (var i = 0; i < TEAM_COUNT; i++) {
+    (function (i) {
+      var t = document.createElement('div'); t.className = 'team';
+      var inp = document.createElement('input');
+      inp.id = 'team-name-' + i; inp.value = names[i]; inp.setAttribute('aria-label', 'Team name');
+      inp.addEventListener('input', function () { names[i] = inp.value; });
+      var row = document.createElement('div'); row.className = 'row';
+      var sc = document.createElement('span'); sc.className = 'score'; sc.id = 'score-' + i;
+      var adj = document.createElement('div'); adj.className = 'adj';
+      var minus = document.createElement('button'); minus.type = 'button'; minus.textContent = '−'; minus.setAttribute('aria-label', 'Subtract 100');
+      var plus = document.createElement('button'); plus.type = 'button'; plus.textContent = '+'; plus.setAttribute('aria-label', 'Add 100');
+      minus.addEventListener('click', function () { scores[i] -= 100; updateScores(); });
+      plus.addEventListener('click', function () { scores[i] += 100; updateScores(); });
+      adj.appendChild(minus); adj.appendChild(plus);
+      row.appendChild(sc); row.appendChild(adj);
+      t.appendChild(inp); t.appendChild(row);
+      box.appendChild(t);
+    })(i);
+  }
+  updateScores();
+}
+
+function updateScores() {
+  for (var i = 0; i < TEAM_COUNT; i++) {
+    var el = $('score-' + i);
+    el.textContent = scores[i];
+    el.className = 'score' + (scores[i] < 0 ? ' neg' : '');
+  }
+}
+
+function renderBoard() {
+  var b = $('board');
+  b.textContent = '';
+  DATA.forEach(function (c) {
+    var d = document.createElement('div'); d.className = 'cat';
+    d.appendChild(document.createTextNode(c.cat));
+    var s = document.createElement('small'); s.textContent = c.hint; d.appendChild(s);
+    b.appendChild(d);
+  });
+  for (var r = 0; r < 5; r++) {
+    for (var c = 0; c < DATA.length; c++) {
+      (function (c, r) {
+        var q = DATA[c].q[r];
+        var btn = document.createElement('button');
+        btn.type = 'button'; btn.className = 'cell'; btn.textContent = q.v;
+        btn.setAttribute('aria-label', DATA[c].cat + ' for ' + q.v);
+        if (used[c + '-' + r]) btn.disabled = true;
+        btn.addEventListener('click', function () { openQ(c, r); });
+        b.appendChild(btn);
+      })(c, r);
+    }
+  }
+  var left = 25 - Object.keys(used).length;
+  $('left').textContent = left > 0 ? left + ' tiles left' : 'Game over. Check the scores!';
+}
+
+function openQ(c, r) {
+  current = { c: c, r: r };
+  var q = DATA[c].q[r];
+  $('qname').textContent = DATA[c].cat;
+  $('qpts').textContent = q.v;
+  $('prompt').textContent = q.p;
+  $('ans').textContent = q.a;
+  $('ex').textContent = q.ex;
+  $('answer').hidden = true;
+  $('award').hidden = true;
+  $('awardHint').hidden = true;
+  var act = $('actions'); act.textContent = '';
+  var show = document.createElement('button'); show.type = 'button'; show.className = 'btn'; show.textContent = 'Show answer';
+  show.addEventListener('click', showAnswer);
+  var close = document.createElement('button'); close.type = 'button'; close.className = 'btn sec'; close.textContent = 'Back to board';
+  close.addEventListener('click', closeQ);
+  act.appendChild(show); act.appendChild(close);
+  $('overlay').hidden = false;
+  show.focus();
+}
+
+function showAnswer() {
+  $('answer').hidden = false;
+  $('actions').textContent = '';
+  var aw = $('award'); aw.textContent = '';
+  for (var i = 0; i < TEAM_COUNT; i++) {
+    (function (i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'btn team';
+      b.textContent = names[i] || ('Team ' + (i + 1));
+      b.addEventListener('click', function () { finish(i); });
+      aw.appendChild(b);
+    })(i);
+  }
+  var none = document.createElement('button'); none.type = 'button'; none.className = 'btn sec'; none.textContent = 'Nobody';
+  none.addEventListener('click', function () { finish(-1); });
+  aw.appendChild(none);
+  $('awardHint').hidden = false;
+  aw.hidden = false;
+}
+
+function finish(team) {
+  var q = DATA[current.c].q[current.r];
+  if (team >= 0) scores[team] += q.v;
+  used[current.c + '-' + current.r] = true;
+  updateScores();
+  closeQ();
+  renderBoard();
+}
+
+function closeQ() { $('overlay').hidden = true; current = null; }
+
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('overlay').hidden) closeQ(); });
+$('reset').addEventListener('click', function () { resetState(); renderTeams(); renderBoard(); });
+
+resetState(); renderTeams(); renderBoard();
+</script>
+
+</body></html>
