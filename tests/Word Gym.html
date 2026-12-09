@@ -1,0 +1,530 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Word Gym</title>
+<meta name="claude:search" content="Interactive English practice page with four exercises on linking words and adverbs: while, instead of, however, that's why, because of, except, also, in the end, actually, finally, until, as soon as, almost. Choose from three options, type words into sentences, fill gaps in a story, and write your own sentences. Each exercise can be checked and can show the answers. Bright sticker-style design with light and dark themes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;600;800&display=swap">
+<style>
+/* Layout: one centered column, big sticker-style header, tab bar, one exercise card at a time */
+:root {
+  --bg: #EDEEFF;
+  --surface: #FFFFFF;
+  --ink: #16134A;
+  --muted: #55529A;
+  --line: #16134A;
+  --shadow: #16134A;
+  --accent: #4B3DFF;
+  --accent-ink: #FFFFFF;
+  --field: #E4E2FF;
+  --pink: #FF4F8B;
+  --lime: #BDF03C;
+  --sun: #FFD23F;
+  --sky: #6FD3FF;
+  --on-chip: #16134A;
+  --ok: #0B7F49;
+  --ok-bg: #CFF5DF;
+  --bad: #C71F52;
+  --bad-bg: #FFD9E5;
+  --reveal-bg: #FFF1A8;
+  --font-display: "Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F0D33; --surface: #1B1856; --ink: #F2F1FF; --muted: #AAA7E8;
+    --line: #6B65F5; --shadow: #05041A; --accent: #8F86FF; --accent-ink: #0F0D33;
+    --field: #2B2880; --ok: #52E6A3; --ok-bg: #0E4A35; --bad: #FF86A9; --bad-bg: #57163B;
+    --reveal-bg: #4B4410; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F0D33; --surface: #1B1856; --ink: #F2F1FF; --muted: #AAA7E8;
+  --line: #6B65F5; --shadow: #05041A; --accent: #8F86FF; --accent-ink: #0F0D33;
+  --field: #2B2880; --ok: #52E6A3; --ok-bg: #0E4A35; --bad: #FF86A9; --bad-bg: #57163B;
+  --reveal-bg: #4B4410; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 17px; line-height: 1.55;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* header */
+.hero { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: end; }
+.hero > * { min-width: 0; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(2.6rem, 9vw, 4.6rem); line-height: .95; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+h1 span { color: var(--accent); }
+.sub { margin: 10px 0 0; color: var(--muted); max-width: 46ch; }
+.total { background: var(--surface); border: 3px solid var(--line); border-radius: 18px; box-shadow: 6px 6px 0 var(--shadow); padding: 12px 16px; min-width: 170px; }
+.total b { font-family: var(--font-display); font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.total small { display: block; color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; }
+.bar { height: 10px; border: 2px solid var(--line); border-radius: 99px; margin-top: 8px; overflow: hidden; background: var(--field); }
+.bar i { display: block; height: 100%; width: 0; background: var(--lime); transition: width .4s ease; }
+@media (max-width: 560px) { .hero { grid-template-columns: 1fr; } .total { width: 100%; } }
+
+/* sticker words */
+.stickers { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chip { display: inline-block; padding: 4px 12px; border: 2px solid var(--line); border-radius: 99px; font-weight: 800; font-size: .95rem; color: var(--on-chip); background: var(--sun); transition: opacity .2s; }
+.chip:nth-child(4n+1) { background: var(--sun); transform: rotate(-1.5deg); }
+.chip:nth-child(4n+2) { background: var(--pink); transform: rotate(1.2deg); }
+.chip:nth-child(4n+3) { background: var(--lime); transform: rotate(-.8deg); }
+.chip:nth-child(4n+4) { background: var(--sky); transform: rotate(1.6deg); }
+.chip.used { opacity: .35; text-decoration: line-through; }
+
+/* tabs */
+.tabs { display: flex; gap: 10px; flex-wrap: wrap; }
+.tab { font: inherit; font-weight: 800; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--surface); color: var(--ink); border: 3px solid var(--line); border-radius: 14px; box-shadow: 4px 4px 0 var(--shadow); transition: transform .12s, box-shadow .12s; }
+.tab:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 var(--shadow); }
+.tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+.tab .n { font-family: var(--font-display); font-size: 1.1rem; }
+.tab .badge { font-size: .8rem; padding: 1px 8px; border-radius: 99px; background: var(--lime); color: var(--on-chip); border: 2px solid var(--line); font-variant-numeric: tabular-nums; }
+.tab .badge:empty { display: none; }
+
+/* panel */
+.panel { background: var(--surface); border: 3px solid var(--line); border-radius: 22px; box-shadow: 8px 8px 0 var(--shadow); padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+.panel > * { min-width: 0; }
+.panel h2 { font-family: var(--font-display); font-weight: 800; font-size: 1.6rem; line-height: 1.1; margin: 0; text-wrap: balance; }
+.task { margin: 4px 0 0; color: var(--muted); }
+@media (max-width: 520px) { .panel { padding: 16px; } }
+
+/* exercise 1 */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.q { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; padding: 12px; border: 2px solid transparent; border-radius: 14px; }
+.q > * { min-width: 0; }
+.qn { font-family: var(--font-display); font-weight: 800; width: 34px; height: 34px; border-radius: 50%; background: var(--sun); color: var(--on-chip); border: 2px solid var(--line); display: grid; place-items: center; font-size: .95rem; }
+.qs { margin: 0 0 8px; }
+.blank { display: inline-block; min-width: 5.5em; text-align: center; border-bottom: 3px dashed var(--line); font-weight: 800; color: var(--accent); padding: 0 .3em; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { position: relative; cursor: pointer; }
+.opt input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.opt span { display: block; padding: 5px 14px; border: 2px solid var(--line); border-radius: 12px; font-weight: 600; background: var(--surface); transition: transform .1s; }
+.opt:hover span { transform: translateY(-2px); }
+.opt input:checked + span { background: var(--accent); color: var(--accent-ink); font-weight: 800; }
+.opt input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.q.ok { background: var(--ok-bg); border-color: var(--ok); }
+.q.bad { background: var(--bad-bg); border-color: var(--bad); }
+.q.reveal { background: var(--reveal-bg); border-color: var(--line); }
+
+/* exercises 2 and 3 */
+.sent { display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: baseline; padding: 8px 12px; border-radius: 14px; border: 2px solid transparent; }
+.sent > * { min-width: 0; }
+.sent .qn { align-self: start; }
+.gap { font: inherit; font-weight: 800; color: var(--accent); background: var(--field); border: 0; border-bottom: 3px solid var(--line); border-radius: 8px 8px 0 0; padding: 1px 6px; text-align: center; max-width: 100%; }
+.gap.ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+.gap.bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad); }
+.gap.reveal { background: var(--reveal-bg); color: var(--ink); }
+.story { display: flex; flex-direction: column; gap: 14px; font-size: 1.08rem; line-height: 2.1; }
+.story p { margin: 0; }
+.gn { font-size: .68rem; font-weight: 800; vertical-align: super; color: var(--muted); margin-right: 2px; }
+
+/* exercise 4 */
+.write { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); }
+.write > * { min-width: 0; }
+.card { border: 2px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+.card .w { align-self: flex-start; font-weight: 800; padding: 2px 12px; border: 2px solid var(--line); border-radius: 99px; color: var(--on-chip); }
+.card textarea { font: inherit; width: 100%; resize: vertical; min-height: 64px; padding: 8px 10px; border-radius: 10px; border: 2px solid var(--line); background: var(--field); color: var(--ink); }
+.card.ok { border-color: var(--ok); background: var(--ok-bg); }
+.card.bad { border-color: var(--bad); background: var(--bad-bg); }
+.fb { margin: 0; font-size: .92rem; font-weight: 600; }
+.model { margin: 0; padding: 8px 10px; border-radius: 10px; background: var(--reveal-bg); border: 2px dashed var(--line); font-size: .95rem; }
+
+/* actions */
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-top: 6px; border-top: 3px dashed var(--line); }
+.btn { font: inherit; font-weight: 800; cursor: pointer; padding: 9px 18px; border: 3px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: 3px 3px 0 var(--shadow); transition: transform .1s, box-shadow .1s; }
+.btn:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 var(--shadow); }
+.btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 var(--shadow); }
+.btn.go { background: var(--lime); color: var(--on-chip); }
+.result { margin-left: auto; font-weight: 800; }
+.result b { font-family: var(--font-display); font-size: 1.4rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .result { margin-left: 0; width: 100%; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <h1>Word <span>Gym</span></h1>
+      <p class="sub">Повторяем 13 слов: выбираем, вставляем, пишем свои предложения. Проверяй себя или подсматривай ответы.</p>
+    </div>
+    <div class="total" aria-live="polite">
+      <small>Всего баллов</small>
+      <b id="totalNum">0 / 52</b>
+      <div class="bar"><i id="totalBar"></i></div>
+    </div>
+  </header>
+
+  <ul class="stickers" id="heroWords" aria-label="Слова для повторения"></ul>
+
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+
+  <main id="panels"></main>
+</div>
+
+<script>
+(function () {
+  var WORDS = ["while","instead of","however","that's why","because of","except","also","in the end","actually","finally","until","as soon as","almost"];
+  var PER = 13, EX_COUNT = 4;
+  var ALT = { "in the end": ["finally"] };
+  var scores = {1:null,2:null,3:null,4:null};
+  var locked = {1:false,2:false,3:false,4:false};
+
+  function norm(s) {
+    return String(s).toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,!?;:"“”()\-]/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function h(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function parse(str) {
+    var re = /\[([^\]]+)\]/g, out = [], last = 0, m;
+    while ((m = re.exec(str))) {
+      out.push({ t: str.slice(last, m.index) });
+      out.push({ a: m[1] });
+      last = re.lastIndex;
+    }
+    out.push({ t: str.slice(last) });
+    return out;
+  }
+  function mkInput(ans) {
+    var i = document.createElement("input");
+    i.type = "text"; i.className = "gap"; i.dataset.answer = ans;
+    i.style.width = Math.max(7, ans.length + 3) + "ch";
+    i.autocomplete = "off"; i.autocapitalize = "off"; i.spellcheck = false;
+    i.setAttribute("aria-label", "пропуск");
+    return i;
+  }
+  function isRight(input) {
+    var v = norm(input.value), a = norm(input.dataset.answer);
+    return v === a || (ALT[a] || []).indexOf(v) !== -1;
+  }
+  function message(v) {
+    if (v === PER) return "Идеально!";
+    if (v >= 10) return "Отлично, осталось поправить пару слов.";
+    if (v >= 7) return "Неплохо. Посмотри ошибки и попробуй ещё раз.";
+    return "Повтори слова и нажми «Сбросить».";
+  }
+
+  /* ---------- data ---------- */
+  var Q1 = [
+    ["I was cooking dinner ___ my brother was doing his homework.", "while", ["until", "almost"]],
+    ["We stayed at home ___ going out in the rain.", "instead of", ["because of", "except"]],
+    ["I wanted to go to the beach. ___, it started to rain.", "However", ["Also", "Finally"]],
+    ["I lost my keys. ___ I was late for work.", "That's why", ["Except", "While"]],
+    ["The flight was cancelled ___ the storm.", "because of", ["that's why", "until"]],
+    ["Everyone came to the party ___ Tom.", "except", ["also", "almost"]],
+    ["She speaks French and English. She ___ speaks a little Chinese.", "also", ["actually", "until"]],
+    ["We argued for hours, but ___ we agreed on a plan.", "in the end", ["as soon as", "while"]],
+    ["I thought the film would be boring, but ___ I loved it.", "actually", ["until", "instead of"]],
+    ["After a long wait, the bus ___ arrived.", "finally", ["however", "because of"]],
+    ["Wait here ___ I call you.", "until", ["because of", "also"]],
+    ["Call me ___ you get home.", "as soon as", ["instead of", "except"]],
+    ["I ___ forgot my passport, but I remembered at the last moment.", "almost", ["also", "until"]]
+  ];
+  var S2 = [
+    "My phone rang [while] I was taking a shower.",
+    "Let's take a walk [instead of] sitting inside all day.",
+    "I studied all night. [However], I failed the test.",
+    "I forgot my umbrella. [That's why] I got wet.",
+    "The match was cancelled [because of] the snow.",
+    "I eat all kinds of meat [except] pork.",
+    "Max is a good cook, and he [also] plays the piano.",
+    "We looked at ten flats, and [in the end] we chose the first one.",
+    "Everyone thinks he is shy, but [actually] he loves talking to people.",
+    "After years of work, she [finally] finished her book.",
+    "Don't open your eyes [until] I say so.",
+    "[As soon as] the lesson ended, the kids ran outside.",
+    "It's [almost] midnight, and I'm still working."
+  ];
+  var P3 = [
+    "Anna wanted to have a picnic last Saturday. [However], it rained all morning, and she was sad [because of] the weather. [Instead of] going to the park, she invited her friends to her flat.",
+    "Everyone came [except] Tom. He had a cold. [That's why] he stayed at home.",
+    "[While] Anna was cooking, her friends talked in the kitchen. She was so busy that she [almost] burned the pizza! [As soon as] it was ready, everybody sat down to eat.",
+    "They argued about which game to play, but [in the end] they chose chess. Anna thought the evening would be boring, but it was [actually] one of the best nights of the year. The food was great, and the games were [also] a lot of fun. They played [until] midnight, and then the guests [finally] went home."
+  ];
+  var W4 = [
+    ["while", "I listen to music while I'm cooking."],
+    ["instead of", "I drank water instead of juice."],
+    ["however", "It was cold; however, we went swimming."],
+    ["that's why", "I was tired. That's why I went to bed early."],
+    ["because of", "We stayed home because of the rain."],
+    ["except", "I like all fruit except bananas."],
+    ["also", "She is a teacher and she also plays the guitar."],
+    ["in the end", "We argued for an hour, but in the end we agreed."],
+    ["actually", "Actually, I don't like coffee."],
+    ["finally", "After two hours, the train finally arrived."],
+    ["until", "I waited until six o'clock."],
+    ["as soon as", "I'll call you as soon as I get home."],
+    ["almost", "I almost missed the bus."]
+  ];
+
+  /* ---------- shell ---------- */
+  var heroWords = document.getElementById("heroWords");
+  WORDS.forEach(function (w) { heroWords.appendChild(h("li", "chip", w)); });
+
+  var tabsEl = document.getElementById("tabs");
+  var panelsEl = document.getElementById("panels");
+  var titles = ["Выбери", "Впиши", "Вставь в текст", "Свои предложения"];
+  var tabBtns = [], panels = [], badges = [], results = [];
+
+  function updateTotal() {
+    var sum = 0;
+    for (var k = 1; k <= EX_COUNT; k++) if (scores[k] != null) sum += scores[k];
+    document.getElementById("totalNum").textContent = sum + " / " + (PER * EX_COUNT);
+    document.getElementById("totalBar").style.width = (sum / (PER * EX_COUNT) * 100) + "%";
+  }
+  function setScore(n, v) {
+    scores[n] = v;
+    badges[n].textContent = v + "/" + PER;
+    results[n].innerHTML = "";
+    results[n].appendChild(document.createTextNode("Результат: "));
+    results[n].appendChild(h("b", null, v + " / " + PER));
+    results[n].appendChild(document.createTextNode("  " + message(v)));
+    updateTotal();
+  }
+  function showTab(n) {
+    for (var k = 1; k <= EX_COUNT; k++) {
+      tabBtns[k].setAttribute("aria-selected", k === n ? "true" : "false");
+      panels[k].hidden = k !== n;
+    }
+  }
+  function makeBank() {
+    var ul = h("ul", "stickers");
+    ul.setAttribute("aria-label", "Банк слов");
+    WORDS.forEach(function (w) { ul.appendChild(h("li", "chip", w)); });
+    return ul;
+  }
+  function updateBank(bank, inputs) {
+    var typed = inputs.map(function (i) { return norm(i.value); });
+    Array.prototype.forEach.call(bank.children, function (chip) {
+      var w = norm(chip.textContent);
+      chip.classList.toggle("used", typed.indexOf(w) !== -1 || (w === "finally" && false));
+    });
+  }
+  function addActions(n, panel, fns) {
+    var bar = h("div", "actions");
+    var b1 = h("button", "btn go", "Проверить"); b1.type = "button";
+    var b2 = h("button", "btn", "Показать ответы"); b2.type = "button";
+    var b3 = h("button", "btn", "Сбросить"); b3.type = "button";
+    var res = h("div", "result"); res.setAttribute("aria-live", "polite");
+    results[n] = res;
+    b1.addEventListener("click", function () {
+      if (locked[n]) {
+        res.textContent = "Ответы уже показаны. Нажми «Сбросить» и попробуй сам.";
+        return;
+      }
+      setScore(n, fns.check());
+    });
+    b2.addEventListener("click", function () { locked[n] = true; fns.reveal(); if (scores[n] == null) res.textContent = "Ответы показаны. Нажми «Сбросить», чтобы пройти заново."; });
+    b3.addEventListener("click", function () {
+      locked[n] = false; fns.reset();
+      scores[n] = null; badges[n].textContent = ""; res.textContent = ""; updateTotal();
+    });
+    bar.appendChild(b1); bar.appendChild(b2); bar.appendChild(b3); bar.appendChild(res);
+    panel.appendChild(bar);
+  }
+  function head(panel, title, task) {
+    var d = h("div");
+    d.appendChild(h("h2", null, title));
+    d.appendChild(h("p", "task", task));
+    panel.appendChild(d);
+  }
+
+  for (var k = 1; k <= EX_COUNT; k++) {
+    (function (n) {
+      var btn = h("button", "tab"); btn.type = "button"; btn.setAttribute("role", "tab");
+      btn.appendChild(h("span", "n", String(n)));
+      btn.appendChild(h("span", null, titles[n - 1]));
+      var bd = h("span", "badge"); btn.appendChild(bd);
+      btn.addEventListener("click", function () { showTab(n); });
+      tabsEl.appendChild(btn);
+      tabBtns[n] = btn; badges[n] = bd;
+      var p = h("section", "panel"); p.hidden = true;
+      panelsEl.appendChild(p); panels[n] = p;
+    })(k);
+  }
+
+  /* ---------- exercise 1: choose one of three ---------- */
+  (function () {
+    var p = panels[1];
+    head(p, "Упражнение 1. Выбери подходящее слово", "В каждом предложении выбери один из трёх вариантов.");
+    var ul = h("ol", "list");
+    var items = [];
+    Q1.forEach(function (q, i) {
+      var li = h("li", "q");
+      li.appendChild(h("div", "qn", String(i + 1)));
+      var body = h("div");
+      var s = h("p", "qs");
+      var parts = q[0].split("___");
+      s.appendChild(document.createTextNode(parts[0]));
+      var blank = h("span", "blank", " "); s.appendChild(blank);
+      s.appendChild(document.createTextNode(parts[1]));
+      var opts = h("div", "opts"); opts.setAttribute("role", "radiogroup");
+      shuffle([q[1]].concat(q[2])).forEach(function (o) {
+        var lab = h("label", "opt");
+        var r = document.createElement("input"); r.type = "radio"; r.name = "q1_" + i; r.value = o;
+        r.addEventListener("change", function () { blank.textContent = o; li.className = "q"; });
+        lab.appendChild(r); lab.appendChild(h("span", null, o));
+        opts.appendChild(lab);
+      });
+      body.appendChild(s); body.appendChild(opts);
+      li.appendChild(body); ul.appendChild(li);
+      items.push({ li: li, blank: blank, ans: q[1], name: "q1_" + i });
+    });
+    p.appendChild(ul);
+    function chosen(name) { var c = ul.querySelector('input[name="' + name + '"]:checked'); return c ? c.value : null; }
+    addActions(1, p, {
+      check: function () {
+        var score = 0;
+        items.forEach(function (it) {
+          var v = chosen(it.name);
+          var ok = v && norm(v) === norm(it.ans);
+          if (ok) score++;
+          it.li.className = "q " + (ok ? "ok" : "bad");
+        });
+        return score;
+      },
+      reveal: function () {
+        items.forEach(function (it) {
+          var r = ul.querySelectorAll('input[name="' + it.name + '"]');
+          Array.prototype.forEach.call(r, function (x) { x.checked = norm(x.value) === norm(it.ans); });
+          it.blank.textContent = it.ans; it.li.className = "q reveal";
+        });
+      },
+      reset: function () {
+        items.forEach(function (it) {
+          Array.prototype.forEach.call(ul.querySelectorAll('input[name="' + it.name + '"]'), function (x) { x.checked = false; });
+          it.blank.textContent = " "; it.li.className = "q";
+        });
+      }
+    });
+  })();
+
+  /* ---------- gap helpers for exercises 2 and 3 ---------- */
+  function gapLogic(n, panel, inputs, rows, bank) {
+    inputs.forEach(function (i) {
+      i.addEventListener("input", function () {
+        i.classList.remove("ok", "bad", "reveal");
+        updateBank(bank, inputs);
+      });
+    });
+    addActions(n, panel, {
+      check: function () {
+        var score = 0;
+        inputs.forEach(function (i) {
+          var ok = isRight(i);
+          if (ok) score++;
+          i.classList.remove("ok", "bad", "reveal");
+          i.classList.add(ok ? "ok" : "bad");
+        });
+        return score;
+      },
+      reveal: function () {
+        inputs.forEach(function (i) {
+          i.value = i.dataset.answer; i.readOnly = true;
+          i.classList.remove("ok", "bad"); i.classList.add("reveal");
+        });
+        updateBank(bank, inputs);
+      },
+      reset: function () {
+        inputs.forEach(function (i) { i.value = ""; i.readOnly = false; i.classList.remove("ok", "bad", "reveal"); });
+        updateBank(bank, inputs);
+      }
+    });
+  }
+
+  /* ---------- exercise 2: type the word in each sentence ---------- */
+  (function () {
+    var p = panels[2];
+    head(p, "Упражнение 2. Впиши слово", "Впиши подходящее слово или словосочетание из банка. Каждое слово используется один раз.");
+    var bank = makeBank(); p.appendChild(bank);
+    var ul = h("ol", "list"), inputs = [];
+    S2.forEach(function (s, i) {
+      var li = h("li", "sent");
+      li.appendChild(h("div", "qn", String(i + 1)));
+      var d = h("div");
+      parse(s).forEach(function (part) {
+        if (part.a) { var inp = mkInput(part.a); inputs.push(inp); d.appendChild(inp); }
+        else d.appendChild(document.createTextNode(part.t));
+      });
+      li.appendChild(d); ul.appendChild(li);
+    });
+    p.appendChild(ul);
+    gapLogic(2, p, inputs, null, bank);
+  })();
+
+  /* ---------- exercise 3: gaps in a story ---------- */
+  (function () {
+    var p = panels[3];
+    head(p, "Упражнение 3. Вставь слова в текст", "Прочитай историю и впиши слова из банка в пропуски. Каждое слово нужно ровно один раз.");
+    var bank = makeBank(); p.appendChild(bank);
+    var story = h("div", "story"), inputs = [], c = 0;
+    P3.forEach(function (para) {
+      var pe = h("p");
+      parse(para).forEach(function (part) {
+        if (part.a) {
+          c++;
+          pe.appendChild(h("span", "gn", String(c)));
+          var inp = mkInput(part.a); inputs.push(inp); pe.appendChild(inp);
+        } else pe.appendChild(document.createTextNode(part.t));
+      });
+      story.appendChild(pe);
+    });
+    p.appendChild(story);
+    gapLogic(3, p, inputs, null, bank);
+  })();
+
+  /* ---------- exercise 4: write your own ---------- */
+  (function () {
+    var p = panels[4];
+    head(p, "Упражнение 4. Напиши свои предложения", "Составь по одному своему предложению с каждым словом (минимум 4 слова). Проверка смотрит, что слово использовано. Грамматику сверь с примером.");
+    var grid = h("div", "write"), cards = [];
+    var colors = ["var(--sun)", "var(--pink)", "var(--lime)", "var(--sky)"];
+    W4.forEach(function (w, i) {
+      var card = h("div", "card");
+      var tag = h("span", "w", w[0]); tag.style.background = colors[i % 4];
+      var ta = document.createElement("textarea");
+      ta.id = "own" + i; ta.rows = 2; ta.spellcheck = false;
+      ta.setAttribute("aria-label", "Предложение со словом " + w[0]);
+      ta.addEventListener("input", function () { card.className = "card"; fb.textContent = ""; });
+      var fb = h("p", "fb");
+      var model = h("p", "model", "Пример: " + w[1]); model.hidden = true;
+      card.appendChild(tag); card.appendChild(ta); card.appendChild(fb); card.appendChild(model);
+      grid.appendChild(card);
+      cards.push({ card: card, ta: ta, fb: fb, model: model, word: w[0] });
+    });
+    p.appendChild(grid);
+    function uses(text, word) { return (" " + norm(text) + " ").indexOf(" " + norm(word) + " ") !== -1; }
+    addActions(4, p, {
+      check: function () {
+        var score = 0;
+        cards.forEach(function (c) {
+          var t = c.ta.value, count = norm(t).split(" ").filter(Boolean).length;
+          if (!t.trim()) { c.card.className = "card bad"; c.fb.textContent = "Напиши предложение."; }
+          else if (!uses(t, c.word)) { c.card.className = "card bad"; c.fb.textContent = "Не вижу слова «" + c.word + "». Используй его в предложении."; }
+          else if (count < 4) { c.card.className = "card bad"; c.fb.textContent = "Слишком коротко. Нужно минимум 4 слова."; }
+          else { c.card.className = "card ok"; c.fb.textContent = "Слово на месте. Сверь с примером через «Показать ответы»."; score++; }
+        });
+        return score;
+      },
+      reveal: function () { cards.forEach(function (c) { c.model.hidden = false; }); },
+      reset: function () { cards.forEach(function (c) { c.ta.value = ""; c.card.className = "card"; c.fb.textContent = ""; c.model.hidden = true; }); }
+    });
+  })();
+
+  showTab(1);
+  updateTotal();
+})();
+</script>
+
+</body></html>
