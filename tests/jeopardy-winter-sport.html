@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Winter Sports Jeopardy – B1</title>
+<style>
+  :root{
+    --bg1:#0b1d3a; --bg2:#14396b; --tile:#1b4f9c; --tile-hover:#2a6fd1;
+    --gold:#ffd54a; --ice:#d9f0ff; --used:#0f2748; --ok:#2e9e5b; --bad:#d64545;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    color:var(--ice);
+    background:radial-gradient(1200px 700px at 50% -10%,var(--bg2),var(--bg1));
+    background-attachment:fixed;
+    overflow-x:hidden;
+  }
+  .snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+  .snow span{position:absolute;top:-30px;color:#fff;opacity:.55;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(110vh) translateX(40px)}}
+  .wrap{position:relative;z-index:1;max-width:1500px;margin:0 auto;padding:14px 16px 24px}
+  h1{margin:4px 0 10px;text-align:center;font-size:clamp(22px,3.2vw,40px);letter-spacing:1px;color:var(--gold);text-shadow:0 2px 0 #00000055}
+  h1 small{display:block;font-size:.4em;color:var(--ice);letter-spacing:3px;opacity:.8}
+
+  /* setup */
+  #setup{max-width:560px;margin:30px auto;background:#0a1a33cc;border:2px solid #ffffff33;border-radius:16px;padding:24px}
+  #setup h2{margin-top:0;color:var(--gold)}
+  #setup label{display:block;margin:12px 0 4px;font-weight:600}
+  #setup input[type=text]{width:100%;padding:9px 12px;border-radius:8px;border:none;font-size:16px;margin-bottom:6px}
+  .teamcount{display:flex;gap:8px}
+  .teamcount button{flex:1}
+  button{font:inherit;cursor:pointer}
+  .btn{background:var(--gold);color:#241a00;border:none;border-radius:10px;padding:10px 18px;font-weight:700;font-size:16px}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.sec{background:#ffffff22;color:var(--ice)}
+  .btn.sel{outline:3px solid #fff}
+  #startBtn{width:100%;margin-top:16px;font-size:18px}
+
+  /* board */
+  #game{display:none}
+  .board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+  .cat{
+    background:#0e2f63;border:2px solid #ffffff44;border-radius:10px;
+    padding:8px 4px;text-align:center;font-weight:800;text-transform:uppercase;
+    font-size:clamp(10px,1.15vw,16px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:76px;
+  }
+  .cat .ic{font-size:1.6em}
+  .tile{
+    background:var(--tile);border:2px solid #ffffff33;border-radius:10px;
+    color:var(--gold);font-weight:900;font-size:clamp(20px,3vw,44px);
+    height:clamp(60px,10.5vh,104px);transition:.15s;
+  }
+  .tile:hover{background:var(--tile-hover);transform:translateY(-2px)}
+  .tile.used{background:var(--used);color:transparent;border-color:#ffffff10;cursor:default;transform:none}
+  .tile.used::after{content:"❄";color:#ffffff30;font-size:.7em}
+
+  /* scoreboard */
+  .scores{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+  .team{
+    min-width:150px;background:#0a1a33dd;border:3px solid #ffffff33;border-radius:12px;
+    padding:8px 16px;text-align:center;
+  }
+  .team.turn{border-color:var(--gold);box-shadow:0 0 14px #ffd54a88}
+  .team .n{font-weight:700;font-size:15px}
+  .team .s{font-size:30px;font-weight:900;color:var(--gold)}
+  .team .s.neg{color:#ff8b8b}
+  .toolbar{display:flex;justify-content:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+
+  /* modal */
+  #modal{position:fixed;inset:0;background:#030b18e6;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+  #modal.open{display:flex}
+  .card{
+    width:min(960px,100%);max-height:96vh;overflow:auto;
+    background:linear-gradient(160deg,#1a4fa0,#0e2f63);
+    border:3px solid var(--gold);border-radius:18px;padding:22px 28px;text-align:center;
+  }
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700;color:var(--gold);flex-wrap:wrap}
+  .badge{background:var(--gold);color:#241a00;border-radius:20px;padding:3px 14px;font-weight:900}
+  .dbl{background:#ff6a3d;color:#fff;border-radius:20px;padding:3px 14px;font-weight:900;margin-left:6px}
+  #qtext{font-size:clamp(22px,3.1vw,40px);line-height:1.35;margin:22px 0;font-weight:600;white-space:pre-line}
+  #atext{
+    display:none;background:#00000040;border-left:6px solid var(--gold);text-align:left;
+    border-radius:8px;padding:12px 16px;font-size:clamp(16px,1.9vw,24px);margin-bottom:14px;white-space:pre-line;
+  }
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+  #timer{font-size:34px;font-weight:900;min-width:70px;color:#fff}
+  #timer.low{color:#ff7777}
+  .award{display:flex;gap:6px;align-items:center;background:#00000033;border-radius:10px;padding:6px 10px}
+  .award span{font-weight:700;margin-right:4px}
+  .award button{border:none;border-radius:8px;padding:6px 12px;font-weight:800;font-size:16px;color:#fff}
+  .award .ok{background:var(--ok)} .award .no{background:var(--bad)}
+
+  @media (max-width:820px){
+    .board{gap:4px}
+    .cat{min-height:60px}
+  }
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<div class="wrap">
+  <h1>❄️ Winter Sports Jeopardy ⛷️<small>B1 · SPORT · PERSONALITY · MONEY · RELATIONSHIPS</small></h1>
+
+  <div id="setup">
+    <h2>Set up teams</h2>
+    <label>Number of teams</label>
+    <div class="teamcount" id="teamcount"></div>
+    <div id="names"></div>
+    <button class="btn" id="startBtn">Start game</button>
+  </div>
+
+  <div id="game">
+    <div class="board" id="board"></div>
+    <div class="scores" id="scores"></div>
+    <div class="toolbar">
+      <button class="btn sec" id="resetBtn">↺ New game</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal">
+  <div class="card">
+    <div class="meta">
+      <div id="mcat"></div>
+      <div><span class="badge" id="mpts"></span><span class="dbl" id="mdbl" style="display:none">⭐ DOUBLE POINTS</span></div>
+    </div>
+    <div id="qtext"></div>
+    <div id="atext"></div>
+    <div class="row">
+      <button class="btn" id="showA">Show answer / ideas</button>
+      <button class="btn sec" id="t30">⏱ 30 s</button>
+      <button class="btn sec" id="t60">⏱ 60 s</button>
+      <div id="timer"></div>
+    </div>
+    <div class="row" id="award"></div>
+    <div class="row"><button class="btn sec" id="closeBtn">Close (Esc)</button></div>
+  </div>
+</div>
+
+<script>
+/* ===================== QUESTIONS ===================== */
+/* 100–200: simple (gap-fill / definition / form). 300–500: communicative speaking tasks (no role-play). */
+const DATA = [
+ { cat:"Sports people & places", icon:"🏟️", q:[
+  { q:`He leads the team on the pitch and wears the armband. He is the ___ of the team.`,
+    a:`captain` },
+  { q:`Complete with: court, pitch, course, slope.\n\nTennis is played on a ___.\nFootball is played on a ___.\nGolf is played on a ___.\nSkiing is done on a ___.`,
+    a:`court / pitch / course / slope\n(Also: pool – swimming; track – athletics, speed skating; circuit – motor racing)` },
+  { q:`Explain the difference between a REFEREE and an UMPIRE.\nName one sport for each.`,
+    a:`Referee: football, ice hockey, basketball, boxing, rugby.\nUmpire: tennis, cricket, baseball.\n(Both control the game and make sure players follow the rules.)` },
+  { q:`Imagine you are at an ice hockey match.\nDescribe the atmosphere: who is there (fans, spectators, the crowd, players, coach) and what are they doing?\nSpeak for 30 seconds.`,
+    a:`Ideas: The crowd is shouting and singing. The fans are wearing scarves. The spectators clap when the team scores. The coach is giving instructions. The players are fighting for the puck...` },
+  { q:`Is it better to watch a match in the stadium or on TV?\nGive your opinion and at least 2 reasons. Use: fans, the crowd, spectators, stadium.`,
+    a:`Ideas: In the stadium – atmosphere, singing with other fans, see everything live. On TV – warmer, cheaper, replays, snacks at home, no traffic.` }
+ ]},
+ { cat:"Win, lose & train", icon:"🏆", q:[
+  { q:`Both teams scored two goals. The result was 2–2.\nSo we ___ (draw) the match. Say the past simple.`,
+    a:`drew` },
+  { q:`Give the 3 forms (infinitive – past simple – past participle):\n1) throw\n2) go\n3) get`,
+    a:`throw – threw – thrown\ngo – went – gone (been)\nget – got – got (US: gotten)` },
+  { q:`Talk about the last time you got injured (even a small injury!).\nWhat happened? Use the past simple.`,
+    a:`Ideas: I got injured when I was skiing / playing football. I fell and hurt my ankle. I couldn't train for two weeks.` },
+  { q:`What is the best way to get fit in winter: go swimming, do yoga, or train in a gym?\nChoose one and explain why. Say why you don't choose the others.`,
+    a:`Ideas: swimming – whole body, no injuries, warm pool in cold weather; yoga – relaxing, flexible, at home; gym – strong muscles, many machines. Accept any opinion with reasons.` },
+  { q:`Describe a match or a race you remember well (maybe an Olympic event).\nWho won? Who lost? Who scored, kicked or threw? How did it end?`,
+    a:`Sample: Last year Poland beat Germany 2–1. Our striker kicked the ball into the net in the last minute. The other team lost because their captain got a red card...` }
+ ]},
+ { cat:"Phrasal verbs: sport", icon:"🏋️", q:[
+  { q:`Complete:\nBefore you exercise you ___ ___.\nAfter you exercise you ___ ___.`,
+    a:`warm up / cool down` },
+  { q:`Which phrasal verb?\n"The referee shows a red card. The player must leave the pitch."\n→ He was ___ ___.`,
+    a:`sent off\n(knock out = make unconscious in boxing; give up = stop trying; give in = admit defeat / agree)` },
+  { q:`Explain the difference between GIVE UP and GIVE IN.\nMake one sentence with each.`,
+    a:`give up = stop trying, quit (I gave up skiing after the injury).\ngive in = stop resisting, accept (He gave in and let me choose the film).` },
+  { q:`How often do you work out? Where and how?\nDo you push yourself, or do you prefer to take it easy? Why?`,
+    a:`Ideas: I work out twice a week at the gym / at home. I push myself when I train for a race. I warm up for 10 minutes and cool down afterwards.` },
+  { q:`Tell a short true or invented story about an athlete who did NOT give up.\nUse at least 3 of these: warm up, work out, push yourself, give up, give in, knock out, send off.`,
+    a:`Sample: Anna worked out every day and pushed herself. Her first race was terrible but she didn't give up...\n(Check: 3 phrasal verbs, past tenses)` }
+ ]},
+ { cat:"Past tenses", icon:"⏪", q:[
+  { q:`Past simple:\nYesterday I ___ (go) to the cinema with my friends.`,
+    a:`went` },
+  { q:`Past continuous:\nI ___ (snowboard) when I fell and hurt my arm.`,
+    a:`was snowboarding` },
+  { q:`Tell about a day you remember well (any weather, any place).\nUse past simple AND past continuous:\n"It was raining when …"  "While we were …, …"`,
+    a:`Check for: past simple for finished actions, past continuous for background / interrupted actions.\nSample: It was snowing when we arrived. While we were eating, my friend called.` },
+  { q:`Describe your best or worst holiday.\nWhat had happened BEFORE you left? What were you doing when something unexpected happened?\nUse past simple, continuous and perfect.`,
+    a:`Check: past perfect for "before" action.\nSample: We had booked a hotel but when we got there it was closed. We were waiting in the car when...` },
+  { q:`Continue the story for one minute:\n"The film had already started when we …"\nUse past simple, past continuous AND past perfect.`,
+    a:`Sample: ...arrived at the cinema. People were eating popcorn and the screen was already dark. I realised that I had left the tickets at home...\n(Sport version: "The match had already started when we …")` }
+ ]},
+ { cat:"Personality", icon:"🙂", q:[
+  { q:`What is the opposite of HONEST?`,
+    a:`dishonest` },
+  { q:`He always wants to win every game, even a small one with friends.\nHe is very ___.`,
+    a:`competitive` },
+  { q:`Which 3 adjectives describe a good boss (or a good team captain)? Explain why.\nWhich adjective would make a BAD one?`,
+    a:`Good: reliable, self-confident, sensible, patient, ambitious, sociable.\nBad: bossy, selfish, impatient, moody, unreliable.` },
+  { q:`Are you superstitious? Do you know sportspeople who are?\nTell about a lucky object, number or habit (before an exam, a match or a competition).`,
+    a:`Ideas: athletes with a lucky shirt / wearing the same socks / entering the pitch with the right foot first. Accept personal answers with "superstitious".` },
+  { q:`Describe a person you know using 5 adjectives from the list.\nUse at least one pair of opposites (e.g. patient–impatient, sociable–unsociable, reliable–unreliable).\nExplain WHY you chose them.`,
+    a:`Check: 5 adjectives, 1 opposite pair, reasons ("because he always...").\nAll adjectives: cold, sociable, independent, dependent, impatient, immature, imaginative, moody, ambitious, insecure, selfish, spoilt, stubborn, rebellious, sensitive, bossy, sensible, charming, anxious, affectionate...` }
+ ]},
+ { cat:"Money talk", icon:"💶", q:[
+  { q:`You pay 20 euros for something that costs 18. You don't want the coins back.\nWhat do you say?\n"Keep the ___."`,
+    a:`Keep the change.` },
+  { q:`Complete:\n"I'd like to ___ 100 dollars ___ euros, please."\n(two words)`,
+    a:`exchange … into / for\n(Also: Can I have a receipt? / The exchange rate is… / What's the total?)` },
+  { q:`Why is it important to keep a receipt?\nWhen did you last need one?\nSay what you ask to get it: "Can I have a ___?"`,
+    a:`Ideas: to return or change goods, proof of payment, guarantee, for a tax refund.\nCan I have a receipt? / Here's your receipt.` },
+  { q:`Why is the exchange rate important when you travel abroad?\nTell us how you check the rate and where you usually exchange money.`,
+    a:`Ideas: you get more or less money for the same amount; check apps/banks; avoid airport exchange offices; bank card vs. cash.\nPhrases: The exchange rate is…, Exchange money into euros.` },
+  { q:`Talk about how you manage money when you travel abroad: cash or card, exchanging money, sharing costs with friends ("Twenty euros each"), tipping.\nGive your own opinion. Speak for 40 seconds.`,
+    a:`Ideas: use a card with low fees; exchange only some cash; split the bill; keep receipts; "How much is that?" "What's the total?" "Twenty euros each." Break a fifty-euro note into smaller notes for small shops.` }
+ ]},
+ { cat:"Relationships", icon:"❤️", q:[
+  { q:`When two people stop their romantic relationship, they ___ ___.`,
+    a:`break up` },
+  { q:`Complete:\n1) I get ___ well with my teammates.\n2) We have a lot ___ common – we both love hockey.`,
+    a:`1) on  2) in` },
+  { q:`How do people get to know each other at a sports club or on a ski trip?\nUse: get to know, become friends, get on, have in common.`,
+    a:`Ideas: They train together, chat after practice, find they have something in common, get on well and become friends. Then they exchange numbers and get in touch.` },
+  { q:`Think about a friend you lost touch with (or a friendship that is still strong).\nHow did you become friends? What do you have in common? How do you get in touch now?`,
+    a:`Check phrases: become friends, lose touch, get in touch, have in common, get on (with).\nAccept personal or invented stories.` },
+  { q:`Is it a good idea for a couple to have the same hobbies (or even work together)?\nWhat is good about it? What can go wrong?\nUse at least 5 phrases: propose, be together, get married, go out together, break up, get on, have (sth) in common.`,
+    a:`Ideas: Good – shared interests, more time together, have things in common. Bad – arguments, no time apart, competition (e.g. in sport).\nCheck for 5 target phrases.` }
+ ]}
+];
+
+/* ===================== STATE ===================== */
+const VALUES = [100,200,300,400,500];
+let teams = [];       // {name, score}
+let turn = 0;
+let used = {};        // "c-r": true
+let doubles = {};     // "c-r": true
+let current = null;   // {c,r}
+let tInt = null;
+
+const $ = id => document.getElementById(id);
+
+/* snow */
+(function(){
+  const s=$("snow");
+  for(let i=0;i<38;i++){
+    const e=document.createElement("span");
+    e.textContent="❄";
+    e.style.left=Math.random()*100+"vw";
+    e.style.fontSize=(10+Math.random()*16)+"px";
+    e.style.animationDuration=(9+Math.random()*14)+"s";
+    e.style.animationDelay=(-Math.random()*20)+"s";
+    s.appendChild(e);
+  }
+})();
+
+/* setup */
+let teamN = 3;
+function renderSetup(){
+  const tc=$("teamcount"); tc.innerHTML="";
+  [2,3,4,5,6].forEach(n=>{
+    const b=document.createElement("button");
+    b.className="btn sec"+(n===teamN?" sel":"");
+    b.textContent=n;
+    b.onclick=()=>{teamN=n;renderSetup();};
+    tc.appendChild(b);
+  });
+  const old=[...document.querySelectorAll("#names input")].map(i=>i.value);
+  const nm=$("names"); nm.innerHTML="";
+  for(let i=0;i<teamN;i++){
+    const l=document.createElement("label"); l.textContent="Team "+(i+1);
+    const inp=document.createElement("input"); inp.type="text";
+    inp.value=old[i]||("Team "+(i+1));
+    nm.appendChild(l); nm.appendChild(inp);
+  }
+}
+renderSetup();
+
+$("startBtn").onclick=()=>{
+  teams=[...document.querySelectorAll("#names input")].map((i,k)=>({name:i.value.trim()||("Team "+(k+1)),score:0}));
+  used={}; doubles={}; turn=0;
+  // two hidden double-point tiles among 300-500
+  while(Object.keys(doubles).length<2){
+    const c=Math.floor(Math.random()*DATA.length), r=2+Math.floor(Math.random()*3);
+    doubles[c+"-"+r]=true;
+  }
+  $("setup").style.display="none"; $("game").style.display="block";
+  renderBoard(); renderScores();
+};
+$("resetBtn").onclick=()=>{
+  if(!confirm("Start a new game?")) return;
+  $("game").style.display="none"; $("setup").style.display="block";
+};
+
+/* board */
+function renderBoard(){
+  const b=$("board"); b.innerHTML="";
+  DATA.forEach(d=>{
+    const c=document.createElement("div"); c.className="cat";
+    c.innerHTML=`<span class="ic">${d.icon}</span><span>${d.cat}</span>`;
+    b.appendChild(c);
+  });
+  VALUES.forEach((v,r)=>{
+    DATA.forEach((d,c)=>{
+      const t=document.createElement("button");
+      const key=c+"-"+r;
+      t.className="tile"+(used[key]?" used":"");
+      t.textContent=v;
+      if(!used[key]) t.onclick=()=>openQ(c,r);
+      b.appendChild(t);
+    });
+  });
+}
+
+function renderScores(){
+  const s=$("scores"); s.innerHTML="";
+  teams.forEach((t,i)=>{
+    const d=document.createElement("div");
+    d.className="team"+(i===turn?" turn":"");
+    d.innerHTML=`<div class="n">${esc(t.name)}</div><div class="s ${t.score<0?"neg":""}">${t.score}</div>`;
+    d.onclick=()=>{turn=i;renderScores();};
+    s.appendChild(d);
+  });
+}
+function esc(s){return s.replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));}
+
+/* question modal */
+function pts(){ return VALUES[current.r]*(doubles[current.c+"-"+current.r]?2:1); }
+
+function openQ(c,r){
+  current={c,r};
+  const q=DATA[c].q[r];
+  $("mcat").textContent=DATA[c].icon+" "+DATA[c].cat;
+  $("mpts").textContent=VALUES[r];
+  $("mdbl").style.display=doubles[c+"-"+r]?"inline-block":"none";
+  $("qtext").textContent=q.q;
+  $("atext").textContent=q.a;
+  $("atext").style.display="none";
+  $("showA").style.display="";
+  stopTimer(); $("timer").textContent="";
+  const aw=$("award"); aw.innerHTML="";
+  teams.forEach((t,i)=>{
+    const box=document.createElement("div"); box.className="award";
+    box.innerHTML=`<span>${esc(t.name)}</span>`;
+    const ok=document.createElement("button"); ok.className="ok"; ok.textContent="+";
+    const no=document.createElement("button"); no.className="no"; no.textContent="–";
+    ok.onclick=()=>{t.score+=pts();renderScores();};
+    no.onclick=()=>{t.score-=pts();renderScores();};
+    box.appendChild(ok); box.appendChild(no); aw.appendChild(box);
+  });
+  $("modal").classList.add("open");
+}
+function closeQ(){
+  if(!current) return;
+  used[current.c+"-"+current.r]=true;
+  current=null; stopTimer();
+  $("modal").classList.remove("open");
+  turn=(turn+1)%teams.length;
+  renderBoard(); renderScores();
+  if(Object.keys(used).length===DATA.length*VALUES.length) finish();
+}
+function finish(){
+  const max=Math.max(...teams.map(t=>t.score));
+  const w=teams.filter(t=>t.score===max).map(t=>t.name).join(" & ");
+  setTimeout(()=>alert("🏆 Game over!\nWinner: "+w+" ("+max+" points)"),300);
+}
+$("showA").onclick=()=>{$("atext").style.display="block";$("showA").style.display="none";};
+$("closeBtn").onclick=closeQ;
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && current) closeQ(); });
+
+/* timer */
+function startTimer(sec){
+  stopTimer();
+  let left=sec;
+  const upd=()=>{ $("timer").textContent=left; $("timer").classList.toggle("low",left<=10); };
+  upd();
+  tInt=setInterval(()=>{
+    left--; upd();
+    if(left<=0){ stopTimer(); $("timer").textContent="⏰"; beep(); }
+  },1000);
+}
+function stopTimer(){ if(tInt){clearInterval(tInt);tInt=null;} $("timer").classList.remove("low"); }
+function beep(){
+  try{
+    const a=new (window.AudioContext||window.webkitAudioContext)();
+    const o=a.createOscillator(); o.frequency.value=660; o.connect(a.destination);
+    o.start(); setTimeout(()=>{o.stop();a.close();},450);
+  }catch(e){}
+}
+$("t30").onclick=()=>startTimer(30);
+$("t60").onclick=()=>startTimer(60);
+</script>
+</body>
+</html>
