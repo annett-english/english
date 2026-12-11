@@ -1,0 +1,750 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Match Day Workbook</title>
+<meta name="claude:search" content="Interactive English vocabulary workbook in Russian instructions. Type answers by hand, press Check to see green or red fields, or Show answers. Nine lesson steps: sport, personality adjectives, money phrases, relationships, tenses, listening with spoken dialogue, error correction, speaking cards. Looks like a bright sticker-style scoreboard. Also called a language exercise sheet or gap-fill quiz.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Mono:wght@500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky scoreboard bar with step pills; nine coloured steps, each a stack of chunky outlined exercise cards with hard offset shadows. */
+:root{
+  --bg:#E9F3EC; --ink:#0D1E17; --muted:#476055; --card:#FFFFFF; --field:#F1F8F3; --line:#0D1E17; --shadow:#0D1E17;
+  --yellow:#FFD23F; --blue:#59AEFF; --pink:#FF92BC; --lime:#82E27E; --on-st:#0D1E17;
+  --ok-bg:#CDF4DA; --ok-ink:#0B5B33; --ok-line:#12864B;
+  --bad-bg:#FFD8D3; --bad-ink:#8E1B16; --bad-line:#D6362D;
+  --shown-bg:#FFF0B8; --shown-ink:#5B4600;
+  --board-bg:#0D1E17; --board-fg:#FFD23F; --board-dim:#9FB8AA;
+  --f-display:'Bricolage Grotesque','Arial Black',system-ui,sans-serif;
+  --f-body:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-mono:'DM Mono',ui-monospace,Menlo,Consolas,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1713; --ink:#E6F3EA; --muted:#93AEA0; --card:#13231D; --field:#0E1B16; --line:#6E9684; --shadow:#000;
+    --yellow:#F2C230; --blue:#4A9BEB; --pink:#EE7FAB; --lime:#6BCB68;
+    --ok-bg:#123F27; --ok-ink:#8FEBB4; --ok-line:#35B26E;
+    --bad-bg:#4A1B18; --bad-ink:#FFA9A1; --bad-line:#E5584E;
+    --shown-bg:#4A3C0B; --shown-ink:#FFE08A;
+    --board-bg:#000; --board-fg:#F2C230; --board-dim:#7E9A8B;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1713; --ink:#E6F3EA; --muted:#93AEA0; --card:#13231D; --field:#0E1B16; --line:#6E9684; --shadow:#000;
+  --yellow:#F2C230; --blue:#4A9BEB; --pink:#EE7FAB; --lime:#6BCB68;
+  --ok-bg:#123F27; --ok-ink:#8FEBB4; --ok-line:#35B26E;
+  --bad-bg:#4A1B18; --bad-ink:#FFA9A1; --bad-line:#E5584E;
+  --shown-bg:#4A3C0B; --shown-ink:#FFE08A;
+  --board-bg:#000; --board-fg:#F2C230; --board-dim:#7E9A8B;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background-color:var(--bg);
+  background-image:radial-gradient(color-mix(in srgb,var(--ink) 14%,transparent) 1px,transparent 1.5px);
+  background-size:22px 22px;
+  color:var(--ink); font:400 16px/1.5 var(--f-body);
+  padding-block:0 64px;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
+.wrap{max-width:900px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* sticky bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--bg);border-bottom:2px solid var(--line)}
+.bar .wrap{display:flex;flex-direction:column;gap:8px;padding-block:10px}
+.bar-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font:800 22px/1 var(--f-display);letter-spacing:-.01em}
+.brand small{display:block;font:500 11px/1.3 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.board{display:flex;align-items:center;gap:10px;background:var(--board-bg);color:var(--board-fg);border:2px solid var(--line);border-radius:10px;padding:5px 12px;box-shadow:3px 3px 0 var(--shadow);font-family:var(--f-mono)}
+.board span{font-size:10px;letter-spacing:.14em;color:var(--board-dim)}
+.board b{font-size:24px;font-weight:500;min-width:2ch;text-align:center;font-variant-numeric:tabular-nums}
+.board i{font-style:normal;color:var(--board-dim);font-size:20px}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.pill{flex:none;display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);border:2px solid var(--line);border-radius:999px;padding:2px 10px 2px 3px;background:var(--card);font-weight:600;font-size:13px}
+.pill b{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--st);color:var(--on-st);font:800 13px var(--f-display);border:2px solid var(--line)}
+.pill[aria-current="true"]{background:var(--st);color:var(--on-st)}
+.pill[aria-current="true"] b{background:var(--card);color:var(--ink)}
+.pill:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* intro */
+.intro{margin-top:22px;display:grid;gap:6px;border:2px dashed var(--line);border-radius:var(--r);padding:14px 16px;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.intro h1{font:800 clamp(30px,6vw,46px)/1.02 var(--f-display);letter-spacing:-.02em;text-wrap:balance;margin:0}
+.intro p{margin:0;color:var(--muted);max-width:62ch}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.legend span{border:2px solid;border-radius:8px;padding:0 8px;font-weight:600;font-size:14px}
+.lg-ok{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
+.lg-bad{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad-ink)}
+.lg-shown{background:var(--shown-bg);border-color:var(--line);color:var(--shown-ink)}
+
+/* steps */
+.step{margin-top:44px;scroll-margin-top:118px}
+.step-head{display:flex;align-items:center;gap:14px}
+.num{flex:none;display:grid;place-items:center;width:58px;height:58px;border:2px solid var(--line);border-radius:16px;background:var(--st);color:var(--on-st);font:800 32px var(--f-display);box-shadow:4px 4px 0 var(--shadow);transform:rotate(-4deg)}
+.step-head h2{margin:0;font:800 clamp(24px,4.4vw,34px)/1.08 var(--f-display);letter-spacing:-.015em;text-wrap:balance}
+.step-head p{margin:2px 0 0;color:var(--muted)}
+
+/* cards */
+.card{position:relative;margin-top:20px;background:var(--card);border:2px solid var(--line);border-radius:var(--r);box-shadow:5px 5px 0 var(--shadow);padding:18px}
+.card-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.card h3{margin:0;font:700 20px/1.2 var(--f-display);text-wrap:balance}
+.tag{font:500 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;background:var(--st);color:var(--on-st);border:2px solid var(--line);border-radius:999px;padding:5px 10px}
+.instr{margin:8px 0 0;color:var(--muted)}
+.instr b{color:var(--ink)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{font:600 15px var(--f-body);color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:999px;padding:2px 12px;cursor:pointer}
+.chip:hover{background:var(--st);color:var(--on-st)}
+.chip:focus-visible,.btn:focus-visible,.opt:focus-visible,.gap:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.items{list-style:none;counter-reset:i;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.items.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px 18px}
+.items>li{counter-increment:i;display:flex;gap:10px;align-items:baseline;line-height:2.15;min-width:0}
+.items>li::before{content:counter(i);flex:none;font:500 13px var(--f-mono);color:var(--muted);width:1.6em;text-align:right}
+.items>li>.li-body{flex:1;min-width:0}
+.flow{margin-top:14px;display:grid;gap:12px;line-height:2.25;font-size:17px}
+.flow p{margin:0}
+.hint{font:500 13px var(--f-mono);color:var(--muted)}
+.hint::before{content:"("}.hint::after{content:")"}
+.wrong{color:var(--bad-ink);text-decoration:line-through;text-decoration-thickness:2px;line-height:1.5;margin-bottom:4px}
+.wrong::before{content:"✗ ";text-decoration:none;display:inline-block}
+
+.gap{font:600 16px/1.3 var(--f-body);color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:8px;padding:1px 8px;margin:0 3px;min-width:5ch;vertical-align:baseline}
+.gap.wide{display:block;width:100%;margin:0;padding:6px 10px}
+.gap::placeholder{color:var(--muted);font-weight:400}
+[data-state="ok"].gap,[data-state="ok"] .opt[aria-pressed="true"]{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok-ink)}
+[data-state="bad"].gap,[data-state="bad"] .opt[aria-pressed="true"]{background:var(--bad-bg);border-color:var(--bad-line);color:var(--bad-ink)}
+[data-state="shown"].gap,[data-state="shown"] .opt[aria-pressed="true"]{background:var(--shown-bg);color:var(--shown-ink)}
+.opts{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:6px;vertical-align:middle}
+.opt{font:600 14px/1.4 var(--f-body);color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:8px;padding:0 10px;cursor:pointer}
+.opt[aria-pressed="true"]{background:var(--st);color:var(--on-st)}
+textarea{width:100%;font:400 16px/1.5 var(--f-body);color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:10px;padding:8px 10px;resize:vertical}
+.model{margin-top:6px;background:var(--shown-bg);color:var(--shown-ink);border:2px solid var(--line);border-radius:10px;padding:6px 10px;line-height:1.5}
+.q{font-weight:600;line-height:1.5}
+
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:16px}
+.btn{font:700 15px var(--f-body);color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:7px 14px;cursor:pointer;box-shadow:3px 3px 0 var(--shadow);transition:transform .08s,box-shadow .08s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--shadow)}
+.btn:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--shadow)}
+.btn.primary{background:var(--st);color:var(--on-st)}
+.btn.ghost{box-shadow:none;background:transparent}
+.tally{margin-left:auto;font:500 15px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--muted)}
+.card.done .tally{color:var(--ok-ink);font-weight:500}
+.stamp{position:absolute;right:16px;top:-16px;transform:rotate(8deg) scale(0);transform-origin:center;background:var(--lime);color:var(--on-st);border:2px solid var(--line);border-radius:8px;padding:2px 12px;font:800 20px var(--f-display);letter-spacing:.04em;box-shadow:3px 3px 0 var(--shadow);pointer-events:none}
+.card.done .stamp{transform:rotate(8deg) scale(1);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:rotate(-14deg) scale(0)}to{transform:rotate(8deg) scale(1)}}
+
+/* vocab */
+details.vocab{margin-top:20px;border:2px solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:5px 5px 0 var(--shadow)}
+details.vocab summary{cursor:pointer;padding:14px 18px;font:700 18px var(--f-display);list-style:none;display:flex;align-items:center;gap:10px}
+details.vocab summary::-webkit-details-marker{display:none}
+details.vocab summary::after{content:"+";margin-left:auto;font:800 24px var(--f-display)}
+details.vocab[open] summary::after{content:"–"}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px;padding:0 18px 18px}
+.vcard{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;font:700 17px var(--f-body);color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer}
+.vcard:hover{background:var(--st);color:var(--on-st)}
+.vcard small{font:500 13px var(--f-mono);color:inherit;opacity:.8}
+.vcard:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* listening */
+.player{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+.player select{font:600 15px var(--f-body);color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:10px;padding:6px 8px}
+.note{margin:10px 0 0;color:var(--muted);font-size:14px}
+.script{margin:14px 0 0;display:grid;gap:6px}
+.line{display:flex;gap:10px;border:2px solid transparent;border-radius:10px;padding:4px 8px}
+.line b{flex:none;font:500 13px var(--f-mono);width:1.6em;color:var(--muted);padding-top:3px}
+.line.now{background:var(--shown-bg);color:var(--shown-ink);border-color:var(--line)}
+
+/* table */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.filters .btn{padding:3px 12px;font-size:14px;box-shadow:2px 2px 0 var(--shadow)}
+.filters .btn[aria-pressed="true"]{background:var(--st);color:var(--on-st)}
+.trap{margin-top:16px;display:grid;gap:10px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.5fr);background:var(--card);border:2px solid var(--line);border-radius:12px;box-shadow:4px 4px 0 var(--shadow);overflow:hidden}
+.trow>div{padding:10px 14px;min-width:0;overflow-wrap:anywhere}
+.trow>div+div{border-left:2px solid var(--line)}
+.trow .w{background:var(--st);color:var(--on-st);font:800 17px/1.25 var(--f-display)}
+.trow .w small{display:block;font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;opacity:.75;margin-bottom:3px}
+.trow .tr span{display:block}
+.trow .x{color:var(--bad-ink)}
+.trow .v{color:var(--ok-ink);font-weight:600}
+.trow .x::before{content:"✗ "}.trow .v::before{content:"✓ "}
+.trow .lab{display:none;font:500 11px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+@media (max-width:680px){
+  .trow{grid-template-columns:1fr}
+  .trow>div+div{border-left:0;border-top:2px solid var(--line)}
+  .trow .lab{display:block}
+  .pill span{display:none}
+  .pill{padding:2px 3px}
+}
+
+/* speaking */
+.qcard{margin-top:16px;min-height:150px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;background:var(--st);color:var(--on-st);border:2px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:5px 5px 0 var(--shadow)}
+.qcard p{margin:0;font:800 clamp(22px,4vw,30px)/1.15 var(--f-display);text-wrap:balance}
+.qcard small{font:500 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase}
+.qnav{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin-top:16px}
+.role{background:var(--card);border:2px solid var(--line);border-radius:var(--r);box-shadow:5px 5px 0 var(--shadow);padding:16px;display:grid;gap:8px;align-content:start}
+.role h3{margin:0}
+.role p{margin:0}
+.role .who{font:500 13px var(--f-mono);color:var(--muted)}
+.must{display:flex;flex-wrap:wrap;gap:6px}
+.must button{font:600 13px var(--f-body);color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:999px;padding:0 10px;cursor:pointer}
+.must button[aria-pressed="true"]{background:var(--ok-bg);color:var(--ok-ink);border-color:var(--ok-line);text-decoration:line-through}
+.tk{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.tk span{font:600 13px var(--f-body);border:2px solid var(--line);border-radius:999px;padding:0 10px;background:var(--field);color:var(--muted)}
+.tk span.hit{background:var(--lime);color:var(--on-st)}
+.tk span.hit::before{content:"✓ "}
+.count{font:500 14px var(--f-mono);color:var(--muted)}
+
+/* wrap-up */
+.sum{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+.sum li{display:grid;grid-template-columns:minmax(0,1fr) 110px 64px;gap:12px;align-items:center}
+.sum a{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.meter{height:14px;border:2px solid var(--line);border-radius:999px;background:var(--field);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--ok-line);transition:width .35s}
+.sum .n{font:500 14px var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.verdict{margin:16px 0 0;font:800 clamp(22px,4vw,28px)/1.15 var(--f-display);text-wrap:balance}
+.flash{display:block;width:100%;min-height:140px;margin-top:14px;text-align:center;background:var(--field);color:var(--ink);border:2px dashed var(--line);border-radius:var(--r);padding:20px;cursor:pointer;font:700 clamp(20px,4vw,26px)/1.25 var(--f-display)}
+.flash[data-side="back"]{background:var(--st);color:var(--on-st);border-style:solid}
+.flash small{display:block;font:500 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;opacity:.7;margin-bottom:6px}
+.score2{font:500 15px var(--f-mono);color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:14px}
+.two label{display:grid;gap:4px;font-weight:600}
+.two input{font:400 16px var(--f-body);color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:10px;padding:8px 10px}
+.hw{margin-top:20px;border:2px dashed var(--line);border-radius:var(--r);padding:14px 16px}
+.hw h3{margin:0 0 4px;font:700 18px var(--f-display)}
+.hw p{margin:0}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .card.done .stamp{animation:none}
+  .btn,.meter i{transition:none}
+}
+</style>
+
+<div class="bar">
+  <div class="wrap">
+    <div class="bar-top">
+      <div class="brand">Match Day Workbook<small>Sport · Character · Cash · Friends</small></div>
+      <div class="board" role="status" aria-label="Счёт"><span>SCORE</span><b id="sc">0</b><i>:</i><b id="mx">0</b><span>MAX</span></div>
+    </div>
+    <nav class="pills" id="pills" aria-label="Шаги урока"></nav>
+  </div>
+</div>
+
+<main class="wrap">
+  <section class="intro">
+    <h1>Печатай слова сам.</h1>
+    <p>Впиши ответ и нажми «Проверить». Верные поля станут зелёными, неверные красными, и их можно исправить. Enter переходит к следующему полю. Нажми на слово в рамке, чтобы услышать его.</p>
+    <div class="legend"><span class="lg-ok">верно</span><span class="lg-bad">ошибка</span><span class="lg-shown">показан ответ, в счёт не идёт</span></div>
+  </section>
+  <div id="app"></div>
+</main>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var el=function(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+var norm=function(s){return String(s).toLowerCase().replace(/[’‘`´]/g,"'").replace(/'/g,'').replace(/[-–—]/g,' ').replace(/[^a-z0-9\s]/g,'').replace(/\s+/g,' ').trim()};
+var shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a};
+var button=function(txt,cls){var b=el('button',cls||'btn');b.type='button';b.textContent=txt;return b};
+
+/* ---------- speech ---------- */
+var TTS={
+  ok:('speechSynthesis' in window)&&('SpeechSynthesisUtterance' in window),
+  pick:function(i){
+    var v=[];try{v=speechSynthesis.getVoices()||[]}catch(e){}
+    v=v.filter(function(x){return /^en/i.test(x.lang)});
+    var gb=v.filter(function(x){return /en[-_]GB/i.test(x.lang)});
+    var pool=gb.length>1?gb:v;
+    return pool.length?pool[i%pool.length]:null;
+  },
+  say:function(text,o){
+    o=o||{};if(!this.ok)return false;
+    try{
+      var u=new SpeechSynthesisUtterance(text);u.lang='en-GB';
+      var v=this.pick(o.voice||0);if(v){u.voice=v;u.lang=v.lang}
+      u.rate=o.rate||0.9;u.pitch=o.pitch||1;
+      var done=function(){if(o.onend)o.onend()};
+      u.onend=done;u.onerror=done;this.cur=u;
+      speechSynthesis.speak(u);return true;
+    }catch(e){return false}
+  },
+  stop:function(){try{speechSynthesis.cancel()}catch(e){}}
+};
+
+/* ---------- data ---------- */
+var DEFS_SPORT=[
+  ['the leader of a team on the field',['captain']],
+  ['the person who trains a team',['coach']],
+  ['people who love a team and follow it',['fans']],
+  ['the person who controls a football or boxing match',['referee']],
+  ['the person who controls a tennis or cricket match',['umpire']],
+  ['people who watch a match, not always supporting a team',['spectators']],
+  ['a large group of people at an event',['the crowd','crowd']],
+  ['a big building or arena where matches are played',['stadium']],
+  ['a building for indoor sports',['sports hall']],
+  ['the people who take part in the game',['players']],
+  ['a group of players who play together against others',['team']]
+];
+var OPP=[['sociable','unsociable'],['dependent','independent'],['patient','impatient'],['mature','immature'],['reliable','unreliable'],['imaginative','unimaginative'],['honest','dishonest'],['ambitious','unambitious'],['secure','insecure']];
+var DEFS_CHAR=[
+  ['wants to be successful and works hard',['ambitious']],
+  ['always wants to win',['competitive']],
+  ['thinks only about himself or herself',['selfish']],
+  ['never changes his or her mind',['stubborn']],
+  ['likes telling other people what to do',['bossy']],
+  ['is happy one minute and angry the next',['moody']],
+  ['believes in lucky numbers and black cats',['superstitious']],
+  ['gets everything he or she wants, like a child',['spoilt','spoiled']],
+  ['gets hurt easily and feels things strongly',['sensitive']],
+  ['breaks the rules and fights against authority',['rebellious']],
+  ['believes in himself or herself',['self-confident','self confident']],
+  ['is warm and shows love, likes hugging people',['affectionate']],
+  ['feels worried and nervous',['anxious']]
+];
+var defItems=function(a){return a.map(function(p){return p[0]+' → [['+p[1].join('|')+']]'})};
+
+var LISTEN=[
+  {w:'A',t:"Good morning. I'd like to exchange money into euros, please."},
+  {w:'B',t:'Of course. How much?'},
+  {w:'A',t:"Two hundred pounds. What's the exchange rate today?"},
+  {w:'B',t:"The exchange rate is 1.15. So that's 230 euros.",s:"The exchange rate is one point one five. So that's two hundred and thirty euros."},
+  {w:'A',t:'Could you break a fifty-euro note into smaller notes?'},
+  {w:'B',t:"Sure. Here you are. And here's your receipt."},
+  {w:'A',t:'Thanks. Keep the change.'}
+];
+
+var QUESTIONS=[
+  'What sport do you do? Where do you do it?',
+  'Who is your favourite player or team? Why?',
+  'Have you ever got injured? What happened?',
+  'Which is more important: to be competitive or to be sociable?',
+  'How do you warm up and cool down?',
+  'When do you want to give up? What helps you push yourself?',
+  'Describe your best friend with three adjectives.',
+  'How did you get to know your best friend? What do you have in common?',
+  'Have you ever lost touch with a friend? Did you get in touch again?',
+  'Are you a reliable person? Give an example.',
+  'You are abroad and you need euros. What do you say at the exchange office?',
+  'Do you keep the change when you pay? Why or why not?'
+];
+
+var ROLES=[
+  {t:'Обмен денег',who:'A: клиент · B: кассир',d:'Клиент меняет фунты на евро, просит разменять крупную купюру и чек. Кассир называет курс и сумму.',m:['exchange money into euros','the exchange rate is','break a fifty-euro note','how much is that','here’s your receipt','keep the change']},
+  {t:'Репортаж с матча',who:'A: журналист · B: болельщик',d:'Журналист спрашивает, кто играл, кто выиграл, что пошло не так. Болельщик отвечает в прошедшем времени.',m:['beat','drew','was sent off','got injured','the crowd','had already started']},
+  {t:'История отношений',who:'A и B по очереди',d:'Расскажите историю двух людей за 5 или 6 предложений. Каждый добавляет по одному предложению.',m:['got to know','have in common','went out together','broke up','lost touch','got in touch']}
+];
+
+var TRAPS=[
+ {g:'sport',w:'win / beat / draw / lose',u:'win a match, a medal, a cup · beat a team or a person · draw = ничья · lose a game. Формы: win–won–won, beat–beat–beaten, draw–drew–drawn, lose–lost–lost.',x:['We won them 3-0.'],v:['We beat them 3-0.']},
+ {g:'sport',w:'referee / umpire',u:'referee: football, boxing, rugby, basketball. umpire: tennis, cricket, baseball.',x:['the umpire in a football match'],v:['the referee in a football match']},
+ {g:'sport',w:'court · pitch · pool · track · circuit · course · slope',u:'tennis court, football pitch, swimming pool, running track, racing circuit, golf course, ski slope.',x:['a football court'],v:['a football pitch']},
+ {g:'sport',w:'go / do / play',u:'go + занятие на -ing (go swimming). do + занятие без мяча (do yoga). play + игра с мячом (play football).',x:['do swimming','play yoga'],v:['go swimming','do yoga']},
+ {g:'sport',w:'get fit / get injured',u:'get + прилагательное значит «становиться»: get fit, get injured, get tired. injured читается /ˈɪndʒəd/.',x:['I was injure while running.'],v:['I got injured while I was running.']},
+ {g:'sport',w:'score / kick',u:'score a goal, kick the ball. Матч не «забивают»: его выигрывают.',x:['score a match'],v:['win a match, score a goal']},
+ {g:'sport',w:'warm up / cool down / work out',u:'Глагол пишется раздельно. Существительное слитно или через дефис: a warm-up, a workout.',x:['I workout every day.'],v:['I work out every day.']},
+ {g:'sport',w:'send off / knock out',u:'Чаще в пассиве: He was sent off. He was knocked out. Местоимение встаёт между частями.',x:['The referee sent off him.'],v:['The referee sent him off.']},
+ {g:'sport',w:'give up / give in',u:'give up = бросить (give up smoking). give in = сдаться, уступить, без объекта.',x:['give in smoking'],v:['give up smoking']},
+ {g:'char',w:'un- · im- · dis- · in-',u:'un-: sociable, reliable, imaginative, ambitious. im-: patient, mature. dis-: honest. in-: dependent→independent, secure→insecure.',x:['unpatient, disreliable'],v:['impatient, unreliable']},
+ {g:'char',w:'sensible / sensitive',u:'sensible = разумный, здравомыслящий. sensitive = чувствительный, ранимый.',x:['He cries at films. He is very sensible.'],v:['He cries at films. He is very sensitive.']},
+ {g:'char',w:'spoilt',u:'spoilt (UK) и spoiled (US) о ребёнке, которому всё позволяют.',x:['He is a spoil child.'],v:['He is a spoilt child.']},
+ {g:'cash',w:'change',u:'change = сдача, неисчисляемое. Keep the change.',x:['Keep the changes.'],v:['Keep the change.']},
+ {g:'cash',w:'exchange money',u:'exchange money into / for euros. The exchange rate is 1.15.',x:['exchange money to euros'],v:['exchange money into euros']},
+ {g:'cash',w:'How much / each',u:'Цена спрашивается через much. «Каждый» ставится после цены.',x:['How many is that?'],v:['How much is that?','Twenty euros each.']},
+ {g:'cash',w:'note',u:'banknote по-британски note: a fifty-euro note. В США bill.',x:['a fifty-euro paper'],v:['a fifty-euro note']},
+ {g:'rel',w:'get on · break up · lose touch · get in touch',u:'Все четыре идут с with + человек.',x:['get on to her','lose touch to them'],v:['get on with her','lose touch with them','get in touch with me']},
+ {g:'rel',w:'have sth in common',u:'We have a lot in common. С человеком: in common with him.',x:['a lot of common'],v:['a lot in common']},
+ {g:'rel',w:'propose / get married',u:'propose to somebody. get married to somebody, или marry somebody без предлога.',x:['propose with her','marry with him'],v:['propose to her','marry him']},
+ {g:'rel',w:'get to know / become friends',u:'get to know = познакомиться ближе. become friends: friends всегда во множественном числе.',x:['We knew each other at a party.','become friend'],v:['We got to know each other at a party.','become friends']}
+];
+
+var GROUPS=[['all','Все'],['sport','Спорт'],['char','Характер'],['cash','Деньги'],['rel','Отношения']];
+var GNAME={sport:'Спорт',char:'Характер',cash:'Деньги',rel:'Отношения'};
+
+var WORDS=[
+ ['warm up',['warm up','warmed up','warming up','warms up']],['work out',['work out','worked out','working out','works out']],['send off',['send off','sent off','sending off']],
+ ['injured',['injured']],['referee',['referee']],['beat',['beat','beaten']],['drew',['drew','draw','drawn']],['get on',['get on','got on','gets on','getting on']],
+ ['break up',['break up','broke up','broken up','breaks up']],['lose touch',['lose touch','lost touch','loses touch']],['get in touch',['get in touch','got in touch','gets in touch']],
+ ['in common',['in common']],['exchange rate',['exchange rate']],['keep the change',['keep the change']],['receipt',['receipt']],['ambitious',['ambitious']],['reliable',['reliable']],['give up',['give up','gave up','gives up']]
+];
+
+var BLITZ=[];
+DEFS_SPORT.concat(DEFS_CHAR).forEach(function(p){BLITZ.push([p[0],p[1][0]])});
+OPP.forEach(function(p){BLITZ.push(['the opposite of “'+p[0]+'”',p[1]])});
+[['разминаться (2 слова)','warm up'],['тренироваться, качаться','work out'],['удалить с поля','send off'],['нокаутировать','knock out'],['заминка после нагрузки','cool down'],['бросить, сдаться','give up'],['уступить','give in'],['заставлять себя','push yourself'],['потерять связь','lose touch'],['расстаться','break up'],['иметь много общего','have a lot in common'],['сделать предложение','propose'],['разменять купюру','break a note into smaller notes'],['сдачи не надо','keep the change'],['курс обмена','the exchange rate']].forEach(function(p){BLITZ.push(p)});
+
+/* ---------- exercises ---------- */
+var STEPS=[
+ {n:1,c:'--blue',short:'Таблица',title:'Как использовать слова и где ошибаются',sub:'Справочник. Выбери тему и сверяй свои ответы.',blocks:[{custom:'table'}]},
+ {n:2,c:'--yellow',short:'Спорт',title:'Узнаём: спорт',sub:'Слова про людей, места и матчи.',blocks:[
+  {custom:'vocab'},
+  {id:'1.1',kind:'gaps',title:'Кто это? Что это?',instr:'Прочитай определение и впиши слово из рамки.',bank:shuffle(['captain','coach','fans','players','referee','umpire','spectators','the crowd','sports hall','stadium','team']),items:defItems(DEFS_SPORT)},
+  {id:'1.2',kind:'gaps',title:'Где играют?',instr:'Впиши место: court, pitch, pool, track, circuit, course или slope.',bank:shuffle(['court','pitch','pool','track','circuit','course','slope']),items:[
+    'You play tennis on a [[court]].','You play football on a [[pitch]].','You swim in a [[pool]].','You run on a [[track]].','Formula 1 drivers race on a [[circuit]].','You play golf on a [[course]].','You ski down a [[slope]].']}
+ ]},
+ {n:2,c:'--blue',short:'Люди и деньги',title:'Узнаём: характер и деньги',sub:'Прилагательные, противоположности и фразы для обмена валюты.',blocks:[
+  {id:'2.2',kind:'gaps',grid:true,title:'Противоположности',instr:'Впиши слово с противоположным значением.',items:OPP.map(function(p){return p[0]+' → [['+p[1]+']]'})},
+  {id:'2.3',kind:'gaps',title:'Какой он человек?',instr:'Впиши прилагательное, которое подходит к определению.',bank:shuffle(DEFS_CHAR.map(function(p){return p[1][0]})),items:defItems(DEFS_CHAR).map(function(s){return 'Someone who '+s})},
+  {id:'2.4',kind:'choice',title:'Клиент или кассир?',instr:'Кто чаще говорит эту фразу в обменном пункте?',items:[
+    ['Can I have a receipt?',0],['How much is that?',0],["What's the total?",0],['Could you break a fifty-euro note into smaller notes?',0],["I'd like to exchange money into euros.",0],['Keep the change.',0],
+    ["Here's your receipt.",1],['Twenty euros each.',1],['The exchange rate is 1.15.',1],["Here's your change.",1]
+  ].map(function(p){return {t:p[0],opts:['клиент','кассир'],a:p[1]}})}
+ ]},
+ {n:3,c:'--pink',short:'Практика',title:'Практика 1: спорт и времена',sub:'Результаты матчей, три прошедших времени, неправильные глаголы, фразовые глаголы.',blocks:[
+  {id:'3.1',kind:'gaps',title:'Кто победил?',instr:'Впиши beat, won, lost или drew в нужной форме.',bank:['beat','won','lost','drew'],items:[
+    'Poland [[beat]] Spain 2-1 yesterday.','Our team [[won]] the cup last year.','We [[lost]] the final, so we got silver.','The match ended 1-1. The two teams [[drew]].']},
+  {id:'3.2',kind:'gaps',title:'Past simple, continuous или perfect',instr:'Поставь глагол в скобках в правильную форму.',items:[
+    'Our team [[beat]] {{beat}} the champions 2-1. They [[hadn\'t won|had not won]] {{not win}} a match all season.',
+    'The two teams [[drew]] {{draw}} 0-0 last Sunday. Before that, they [[had lost]] {{lose}} three games.',
+    'While the crowd [[was shouting|were shouting]] {{shout}}, the referee [[sent off]] {{send off}} the captain.',
+    'He [[got injured]] {{get injured}} while he [[was warming up]] {{warm up}}.',
+    'She [[had trained]] {{train}} for months before she [[won]] {{win}} the race.',
+    'By the time we arrived, the match [[had already started|had started already]] {{already start}}.']},
+  {id:'3.3',kind:'gaps',grid:true,title:'Три формы глагола',instr:'Впиши past simple и past participle. Для got допустимы обе формы: got и gotten.',items:[
+    'go → [[went]] → [[gone]]','throw → [[threw]] → [[thrown]]','get → [[got]] → [[got|gotten]]','do → [[did]] → [[done]]','draw → [[drew]] → [[drawn]]','beat → [[beat]] → [[beaten]]','win → [[won]] → [[won]]','lose → [[lost]] → [[lost]]','send off → [[sent off]] → [[sent off]]','knock out → [[knocked out]] → [[knocked out]]','score → [[scored]] → [[scored]]','train → [[trained]] → [[trained]]']},
+  {id:'3.4',kind:'gaps',title:'Фразовые глаголы в спорте',instr:'Впиши подходящий глагол из рамки в нужной форме.',bank:shuffle(['warm up','work out','send off','knock out','cool down','give up','give in','push yourself']),items:[
+    'Always [[warm up]] before you run, or you may get injured.','I [[work out]] at the gym three times a week.','The player was [[sent off]] for a dangerous tackle.','The boxer was [[knocked out]] in the third round.','After the race, walk slowly to [[cool down]].',
+    'Don\'t [[give up]]! You can still win.','After a long argument, the coach finally [[gave in]] and let him play.','To get fit, you have to [[push yourself]].']}
+ ]},
+ {n:4,c:'--lime',short:'Деньги',title:'Практика 2: деньги',sub:'Фразы для обмена валюты, которые нужно вписать руками.',blocks:[
+  {id:'4.3',kind:'gaps',title:'Деньги: впиши слово',instr:'Допиши пропущенное слово во фразе.',items:[
+    'A: How [[much]] is that?  B: Twenty euros [[each]].',
+    'A: Could you [[break]] a fifty-euro note into smaller [[notes]]?',
+    'A: Thank you very much. [[Keep]] the [[change]].',
+    'A: I\'d like to [[exchange]] money [[into|for]] euros.',
+    'A: What\'s the exchange [[rate]] today?  B: The exchange rate [[is]] 1.15.',
+    'A: Can I [[have]] a receipt, please?  B: Of course. Here\'s your [[receipt]].',
+    'A: What\'s the [[total]]?  B: It\'s 46 euros.']}
+ ]},
+ {n:5,c:'--yellow',short:'Контекст',title:'Контекст: история Анны и Тома',sub:'Слова про отношения в живом тексте.',blocks:[
+  {id:'5.1',kind:'gaps',flow:true,title:'Дополни историю',instr:'Вставь фразы из рамки в нужной форме. «In common» менять не нужно.',bank:shuffle(['get to know','in common','become friends','go out together','break up','lose touch','get in touch','get on','propose','get married','be together']),items:[
+    'Anna and Tom [[got to know]] each other at a sports hall. They had a lot [[in common]]: both did yoga and loved swimming. They [[became friends]] very quickly and [[went out together]] for two years.',
+    'Then Tom lost his job and became moody and stubborn, so they [[broke up]]. They [[lost touch]] for a year, but then Anna [[got in touch]] with him. Now they [[get on]] well again.',
+    'Last week Tom [[proposed]]. They will [[get married]] in June, and they want to [[be together]] forever.']},
+  {id:'5.2',kind:'open',title:'Вопросы к тексту',instr:'Ответь своими словами по-английски. Потом сравни с образцом.',items:[
+    ['What did Anna and Tom have in common?','They both did yoga and loved swimming.'],
+    ['What went wrong between them?','Tom lost his job, became moody and stubborn, and they broke up.'],
+    ['Do you think Anna was right to get in touch? Why?','I think she was right. After a year they were calmer, so they could get on well again.']]}
+ ]},
+ {n:7,c:'--pink',short:'Ошибки',title:'Исправляем ошибки',sub:'Сначала выбор, потом полные предложения.',blocks:[
+  {id:'7.1',kind:'choice',title:'Выбери верное слово',instr:'Нажми на правильный вариант.',items:[
+    ['We ___ the champions 3-0.',['beat','won'],0],['I ___ yoga twice a week.',['go','do'],1],['She ___ swimming every Sunday.',['goes','does'],0],['The ___ stopped the tennis match.',['referee','umpire'],1],
+    ['He cries at sad films. He is really ___.',['sensible','sensitive'],1],['Keep the ___!',['change','changes'],0],['We lost touch ___ each other.',['with','to'],0],['Tom proposed ___ Anna.',['to','with'],0]
+  ].map(function(p){return {t:p[0],opts:p[1],a:p[2]}})},
+  {id:'7.2',kind:'fix',title:'Найди ошибку и перепиши предложение',instr:'Впиши всё предложение целиком с исправлением. Точки и запятые на проверку не влияют.',items:[
+    ['Our team won them 3-0.',['Our team beat them 3-0.','We beat them 3-0.']],
+    ['He is very honest, he\'s always lying.',['He is very dishonest, he\'s always lying.','He is very dishonest, he is always lying.','He\'s very dishonest, he\'s always lying.','He is very dishonest, he always lies.']],
+    ['She goes yoga every morning.',['She does yoga every morning.']],
+    ['I get on well to my brother.',['I get on well with my brother.']],
+    ['The player was send off yesterday.',['The player was sent off yesterday.']],
+    ['We lost touch to each other years ago.',['We lost touch with each other years ago.']],
+    ['Last week I get injured when I played football.',['Last week I got injured when I played football.','Last week I got injured when I was playing football.']],
+    ['The umpire in the football match was angry.',['The referee in the football match was angry.']],
+    ['We have a lot of common.',['We have a lot in common.']],
+    ['Keep the changes.',['Keep the change.']],
+    ['We played football on a court.',['We played football on a pitch.']],
+    ['Tom is very reliable, you can\'t trust him.',['Tom is very unreliable, you can\'t trust him.','Tom is very unreliable, you cannot trust him.']]]}
+ ]},
+ {n:9,c:'--yellow',short:'Итоги',title:'Подводим итоги',sub:'Счёт, блиц и домашнее задание.',blocks:[{custom:'wrap'}]}
+];
+
+/* ---------- engine ---------- */
+var REG=[];var gid=0;var sumRefs=[];
+
+function gapUnit(ans,wide){
+  var inp=el('input','gap'+(wide?' wide':''));
+  inp.type='text';inp.id='g'+(++gid);inp.autocomplete='off';inp.autocapitalize='none';inp.spellcheck=false;
+  inp.setAttribute('autocorrect','off');inp.setAttribute('aria-label','Ответ');
+  if(wide)inp.placeholder='Напиши правильное предложение';
+  else inp.style.width=Math.max(5,Math.max.apply(null,ans.map(function(a){return a.length}))+3)+'ch';
+  var A=ans.map(norm);
+  var u={el:inp,
+    get state(){return inp.dataset.state||''},
+    check:function(){
+      if(!inp.value.trim()){delete inp.dataset.state;return false}
+      var ok=A.indexOf(norm(inp.value))>-1;inp.dataset.state=ok?'ok':'bad';return ok},
+    show:function(){inp.value=ans[0];inp.dataset.state='shown'},
+    reset:function(){inp.value='';delete inp.dataset.state}};
+  inp.addEventListener('input',function(){if(inp.dataset.state){delete inp.dataset.state;refresh()}});
+  return u;
+}
+function choiceUnit(opts,a){
+  var wrap=el('span','opts');wrap.setAttribute('role','group');var sel=-1;var btns=[];
+  function select(i){sel=i;btns.forEach(function(b,j){b.setAttribute('aria-pressed',String(i===j))})}
+  opts.forEach(function(o,i){
+    var b=el('button','opt');b.type='button';b.textContent=o;b.setAttribute('aria-pressed','false');
+    b.addEventListener('click',function(){select(i);if(wrap.dataset.state){delete wrap.dataset.state;refresh()}});
+    wrap.append(b);btns.push(b);
+  });
+  return {el:wrap,
+    get state(){return wrap.dataset.state||''},
+    check:function(){if(sel<0){delete wrap.dataset.state;return false}var ok=sel===a;wrap.dataset.state=ok?'ok':'bad';return ok},
+    show:function(){select(a);wrap.dataset.state='shown'},
+    reset:function(){select(-1);delete wrap.dataset.state}};
+}
+function fill(host,text,units){
+  var re=/\[\[(.+?)\]\]|\{\{(.+?)\}\}/g,last=0,m;
+  while((m=re.exec(text))){
+    if(m.index>last)host.append(text.slice(last,m.index));
+    if(m[1]){var u=gapUnit(m[1].split('|'));host.append(u.el);units.push(u)}
+    else host.append(el('span','hint',m[2]));
+    last=re.lastIndex;
+  }
+  if(last<text.length)host.append(text.slice(last));
+}
+
+function build(def){
+  var units=[],models=[],areas=[];
+  var card=el('article','card');card.id='ex-'+def.id.replace('.','-');
+  var head=el('header','card-head');head.append(el('span','tag','Задание '+def.id),el('h3','',def.title));card.append(head);
+  var stamp=el('div','stamp','GOAL!');stamp.setAttribute('aria-hidden','true');card.append(stamp);
+  if(def.instr)card.append(el('p','instr',def.instr));
+  if(def.bank){
+    var bank=el('div','bank');
+    def.bank.forEach(function(w){var c=button(w,'chip');c.title='Нажми, чтобы услышать';c.addEventListener('click',function(){TTS.stop();TTS.say(w,{rate:.8})});bank.append(c)});
+    card.append(bank);
+  }
+  var list=el(def.flow?'div':'ol',def.flow?'flow':'items'+(def.grid?' grid':''));
+  def.items.forEach(function(it){
+    var li=el(def.flow?'p':'li');var body=def.flow?li:el('div','li-body');
+    if(def.kind==='gaps'){fill(body,it,units)}
+    else if(def.kind==='fix'){
+      body.append(el('div','wrong',''));body.firstChild.textContent=it[0];
+      var u=gapUnit(it[1],true);units.push(u);body.append(u.el);
+    }else if(def.kind==='choice'){
+      var s=el('span','q');s.textContent=it.t;var cu=choiceUnit(it.opts,it.a);units.push(cu);body.append(s,cu.el);
+    }else if(def.kind==='open'){
+      var q=el('div','q');q.textContent=it[0];var ta=el('textarea');ta.rows=2;ta.id='o'+(++gid);ta.setAttribute('aria-label','Твой ответ');
+      var md=el('div','model');md.hidden=true;md.textContent='Образец: '+it[1];
+      areas.push(ta);models.push(md);body.append(q,ta,md);
+    }
+    if(!def.flow){li.append(body)}
+    list.append(li);
+  });
+  card.append(list);
+
+  var tools=el('div','tools');var tally=el('span','tally','');
+  var bCheck=null;
+  if(def.kind!=='open'){bCheck=button('Проверить','btn primary');tools.append(bCheck)}
+  var bShow=button(def.kind==='open'?'Показать образцы':'Показать ответы');
+  var bReset=button('Сбросить','btn ghost');
+  tools.append(bShow,bReset);if(def.kind!=='open')tools.append(tally);
+  card.append(tools);
+
+  var ex={def:def,card:card,units:units,tally:tally};
+  function check(){units.forEach(function(u){u.check()});refresh()}
+  if(bCheck)bCheck.addEventListener('click',check);
+  bShow.addEventListener('click',function(){units.forEach(function(u){if(u.state!=='ok')u.show()});models.forEach(function(m){m.hidden=false});refresh()});
+  bReset.addEventListener('click',function(){units.forEach(function(u){u.reset()});models.forEach(function(m){m.hidden=true});areas.forEach(function(a){a.value=''});refresh()});
+  card.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('gap')){
+      e.preventDefault();var all=[].slice.call(card.querySelectorAll('.gap'));var i=all.indexOf(e.target);
+      if(i<all.length-1)all[i+1].focus();else check();
+    }
+  });
+  if(units.length)REG.push(ex);
+  return card;
+}
+
+/* ---------- custom blocks ---------- */
+function vocab(){
+  var d=el('details','vocab');var s=el('summary','','Карточки слов с транскрипцией');d.append(s);
+  var g=el('div','vgrid');
+  [['captain','/ˈkæptɪn/'],['coach','/kəʊtʃ/'],['fans','/fænz/'],['players','/ˈpleɪəz/'],['referee','/ˌrefəˈriː/'],['umpire','/ˈʌmpaɪə(r)/'],['spectators','/spekˈteɪtəz/'],['the crowd','/kraʊd/'],['sports hall','/ˈspɔːts hɔːl/'],['stadium','/ˈsteɪdiəm/'],['team','/tiːm/'],['injured','/ˈɪndʒəd/']].forEach(function(w){
+    var b=el('button','vcard');b.type='button';b.append(document.createTextNode('▶ '+w[0]));var sm=el('small','');sm.textContent=w[1];b.append(sm);
+    b.addEventListener('click',function(){TTS.stop();TTS.say(w[0],{rate:.75})});g.append(b);
+  });
+  d.append(g);return d;
+}
+
+function player(){
+  var card=el('article','card');
+  var head=el('header','card-head');head.append(el('span','tag','Аудио'),el('h3','','Диалог в обменном пункте'));card.append(head);
+  card.append(el('p','instr','Нажми «Слушать». Текст скрыт, пока не откроешь его. Слушай два раза и отвечай в заданиях ниже.'));
+  var p=el('div','player');
+  var bPlay=button('▶ Слушать','btn primary'),bStop=button('■ Стоп');
+  var sel=el('select');sel.id='rate';sel.setAttribute('aria-label','Скорость');
+  [['0.75','медленно'],['0.95','обычно'],['1.1','быстро']].forEach(function(o,i){var op=el('option');op.value=o[0];op.textContent=o[1];if(i===1)op.selected=true;sel.append(op)});
+  var bText=button('Показать текст','btn ghost');
+  p.append(bPlay,bStop,sel,bText);card.append(p);
+  var note=el('p','note','');
+  if(!TTS.ok)note.textContent='В этом браузере нет озвучки. Открой текст и прочитай диалог вслух с учеником.';
+  else note.textContent='Озвучку делает ваш браузер. Если звука нет, проверьте громкость или прочитайте текст вслух.';
+  card.append(note);
+  var sc=el('div','script');sc.hidden=true;var rows=[];
+  LISTEN.forEach(function(l){var r=el('div','line');var w=el('b');w.textContent=l.w;var t=el('span');t.textContent=l.t;r.append(w,t);sc.append(r);rows.push(r)});
+  card.append(sc);
+  var running=false;
+  function mark(i){rows.forEach(function(r,j){r.classList.toggle('now',j===i)})}
+  function stop(){running=false;TTS.stop();mark(-1)}
+  function play(i){
+    if(!running||i>=LISTEN.length){running=false;mark(-1);return}
+    mark(i);var l=LISTEN[i];
+    var ok=TTS.say(l.s||l.t,{voice:l.w==='A'?0:1,pitch:l.w==='A'?1.05:0.85,rate:parseFloat(sel.value),onend:function(){setTimeout(function(){play(i+1)},250)}});
+    if(!ok){running=false;mark(-1);note.textContent='Озвучка недоступна. Открой текст и прочитай диалог вслух.'}
+  }
+  bPlay.addEventListener('click',function(){TTS.stop();running=true;play(0)});
+  bStop.addEventListener('click',stop);
+  bText.addEventListener('click',function(){sc.hidden=!sc.hidden;bText.textContent=sc.hidden?'Показать текст':'Скрыть текст'});
+  return card;
+}
+
+function table(){
+  var host=el('div');
+  var f=el('div','filters');f.setAttribute('role','group');f.setAttribute('aria-label','Фильтр по теме');
+  var list=el('div','trap');var rows=[];
+  GROUPS.forEach(function(g,i){
+    var b=button(g[1]);b.setAttribute('aria-pressed',String(i===0));
+    b.addEventListener('click',function(){
+      [].forEach.call(f.children,function(c){c.setAttribute('aria-pressed','false')});b.setAttribute('aria-pressed','true');
+      rows.forEach(function(r){r.el.hidden=!(g[0]==='all'||r.g===g[0])});
+    });f.append(b);
+  });
+  TRAPS.forEach(function(t){
+    var r=el('div','trow');
+    var c1=el('div','w');var sm=el('small');sm.textContent=GNAME[t.g];c1.append(sm,document.createTextNode(t.w));
+    var c2=el('div','');var l2=el('div','lab','Как использовать');var tx=el('div');tx.textContent=t.u;c2.append(l2,tx);
+    var c3=el('div','tr');c3.append(el('div','lab','Ловушка'));
+    t.x.forEach(function(s){var e=el('span','x');e.textContent=s;c3.append(e)});
+    t.v.forEach(function(s){var e=el('span','v');e.textContent=s;c3.append(e)});
+    r.append(c1,c2,c3);list.append(r);rows.push({el:r,g:t.g});
+  });
+  host.append(f,list);return host;
+}
+
+function speaking(){
+  var card=el('article','card');
+  var head=el('header','card-head');head.append(el('span','tag','Пары'),el('h3','','Вопросы для разговора'));card.append(head);
+  card.append(el('p','instr','Нажми «Следующий вопрос». Отвечайте по очереди, минимум три предложения.'));
+  var deck=shuffle(QUESTIONS),i=0;
+  var q=el('div','qcard');var txt=el('p');var cnt=el('small');q.append(cnt,txt);
+  function show(){txt.textContent=deck[i];cnt.textContent='Вопрос '+(i+1)+' из '+deck.length}
+  var nav=el('div','qnav');var prev=button('← Назад'),next=button('Следующий вопрос →','btn primary'),mix=button('Перемешать','btn ghost');
+  prev.addEventListener('click',function(){i=(i-1+deck.length)%deck.length;show()});
+  next.addEventListener('click',function(){i=(i+1)%deck.length;show()});
+  mix.addEventListener('click',function(){deck=shuffle(QUESTIONS);i=0;show()});
+  nav.append(prev,next,mix);card.append(q,nav);show();return card;
+}
+
+function roles(){
+  var host=el('div','roles');
+  ROLES.forEach(function(r){
+    var c=el('article','role');var h=el('h3');h.textContent=r.t;var w=el('div','who');w.textContent=r.who;var d=el('p');d.textContent=r.d;
+    var m=el('div','must');
+    r.m.forEach(function(p){var b=el('button');b.type='button';b.textContent=p;b.setAttribute('aria-pressed','false');b.title='Отметь, когда использовал';b.addEventListener('click',function(){b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'))});m.append(b)});
+    c.append(h,w,d,m);host.append(c);
+  });
+  return host;
+}
+
+function tracker(){
+  var card=el('article','card');
+  var head=el('header','card-head');head.append(el('span','tag','Письмо'),el('h3','','Напиши историю и собери слова'));card.append(head);
+  card.append(el('p','instr','Напиши 6 или 7 предложений про матч или про дружбу. Слова загораются, когда ты их используешь.'));
+  var tk=el('div','tk');var spans=WORDS.map(function(w){var s=el('span');s.textContent=w[0];tk.append(s);return s});
+  var ta=el('textarea');ta.id='story';ta.rows=6;ta.setAttribute('aria-label','Твой текст');ta.placeholder='Last Sunday our team played a big match...';
+  var c=el('div','count','');
+  function upd(){
+    var t=' '+ta.value.toLowerCase().replace(/[^a-z\s'-]/g,' ')+' ';var n=0;
+    WORDS.forEach(function(w,i){var hit=w[1].some(function(f){return t.indexOf(' '+f+' ')>-1});spans[i].classList.toggle('hit',hit);if(hit)n++});
+    c.textContent='Использовано слов: '+n+' из '+WORDS.length;
+  }
+  ta.addEventListener('input',upd);upd();
+  card.append(tk,ta,c);return card;
+}
+
+function wrap(){
+  var host=el('div');
+  var card=el('article','card');
+  var head=el('header','card-head');head.append(el('span','tag','Счёт'),el('h3','','Результаты по заданиям'));card.append(head);
+  var ul=el('ul','sum');
+  REG.forEach(function(ex){
+    var li=el('li');var a=el('a');a.href='#'+ex.card.id;a.textContent=ex.def.id+'  '+ex.def.title;
+    var m=el('div','meter');var bar=el('i');m.append(bar);var n=el('span','n','0 / '+ex.units.length);
+    li.append(a,m,n);ul.append(li);sumRefs.push({ex:ex,bar:bar,n:n});
+  });
+  var verdict=el('p','verdict','');verdict.id='verdict';
+  card.append(ul,verdict);host.append(card);
+
+  var fc=el('article','card');
+  var h2=el('header','card-head');h2.append(el('span','tag','Блиц'),el('h3','','Угадай слово'));fc.append(h2);
+  fc.append(el('p','instr','Прочитай подсказку, скажи слово вслух и нажми на карточку. Потом честно отметь: знаю или ещё путаю.'));
+  var deck=shuffle(BLITZ),k=0,knew=0,mixed=0;
+  var card2=el('button','flash');card2.type='button';
+  var tools=el('div','tools');var yes=button('Знаю','btn primary'),no=button('Ещё путаю'),sc=el('span','tally','');
+  tools.append(yes,no,sc);
+  function front(){card2.dataset.side='front';card2.innerHTML='';var s=el('small','','подсказка');var t=el('div');t.textContent=deck[k][0];card2.append(s,t)}
+  function back(){card2.dataset.side='back';card2.innerHTML='';var s=el('small','','ответ');var t=el('div');t.textContent=deck[k][1];card2.append(s,t)}
+  function nextCard(){k=(k+1)%deck.length;if(k===0)deck=shuffle(BLITZ);front();sc.textContent='знаю '+knew+' · путаю '+mixed}
+  card2.addEventListener('click',function(){if(card2.dataset.side==='front'){back();TTS.stop();var a=deck[k][1];if(/^[a-z' -]+$/i.test(a))TTS.say(a,{rate:.85})}else nextCard()});
+  yes.addEventListener('click',function(){knew++;nextCard()});no.addEventListener('click',function(){mixed++;nextCard()});
+  fc.append(card2,tools);front();sc.textContent='знаю 0 · путаю 0';
+  host.append(fc);
+
+  var rf=el('article','card');
+  var h3=el('header','card-head');h3.append(el('span','tag','Рефлексия'),el('h3','','Что я запомнил'));rf.append(h3);
+  var two=el('div','two');
+  two.innerHTML='<label for="rf1">3 слова, которые я точно запомнил<input id="rf1" type="text" autocomplete="off"></label><label for="rf2">1 слово, которое я ещё путаю<input id="rf2" type="text" autocomplete="off"></label>';
+  rf.append(two);host.append(rf);
+
+  var hw=el('div','hw');
+  hw.innerHTML='<h3>Домашнее задание</h3><p>Напиши 8 или 10 предложений о любимом виде спорта и о друге. Используй минимум 5 слов из этого урока. Подчеркни их.</p>';
+  host.append(hw);
+  return host;
+}
+
+var CUSTOM={vocab:vocab,player:player,table:table,speaking:speaking,roles:roles,tracker:tracker,wrap:wrap};
+
+/* ---------- refresh ---------- */
+var scEl=$('#sc'),mxEl=$('#mx');
+function refresh(){
+  var ok=0,tot=0;
+  REG.forEach(function(ex){
+    var o=ex.units.filter(function(u){return u.state==='ok'}).length;
+    ex.tally.textContent=o+' / '+ex.units.length;
+    ex.card.classList.toggle('done',o===ex.units.length);
+    ok+=o;tot+=ex.units.length;
+  });
+  scEl.textContent=ok;mxEl.textContent=tot;
+  sumRefs.forEach(function(r){
+    var o=r.ex.units.filter(function(u){return u.state==='ok'}).length;
+    r.bar.style.width=(r.ex.units.length?Math.round(o/r.ex.units.length*100):0)+'%';
+    r.n.textContent=o+' / '+r.ex.units.length;
+  });
+  var v=$('#verdict');
+  if(v){
+    var p=tot?ok/tot:0;
+    v.textContent=ok===0?'Счёт 0:'+tot+'. Пора выходить на поле.':p>=.9?'Победа! '+ok+' из '+tot+'. Отличный матч.':p>=.6?ok+' из '+tot+'. Хороший результат, осталось подтянуть защиту.':ok+' из '+tot+'. Второй тайм впереди.';
+  }
+}
+
+/* ---------- mount ---------- */
+var app=$('#app'),pills=$('#pills');
+STEPS.forEach(function(s,si){
+  s.n=si+1;var k=0;s.blocks.forEach(function(b){if(!b.custom)b.id=s.n+'.'+(++k)});
+  var sec=el('section','step');sec.id='s'+s.n;sec.style.setProperty('--st','var('+s.c+')');
+  var h=el('div','step-head');var num=el('div','num');num.textContent=s.n;
+  var tx=el('div');var h2=el('h2');h2.textContent=s.title;var sp=el('p');sp.textContent=s.sub;tx.append(h2,sp);h.append(num,tx);sec.append(h);
+  s.blocks.forEach(function(b){sec.append(b.custom?CUSTOM[b.custom]():build(b))});
+  app.append(sec);
+  var a=el('a','pill');a.href='#s'+s.n;a.style.setProperty('--st','var('+s.c+')');
+  var nb=el('b');nb.textContent=s.n;var lb=el('span');lb.textContent=s.short;a.append(nb,lb);pills.append(a);
+});
+refresh();
+
+var secs=[].slice.call(document.querySelectorAll('.step')),links=[].slice.call(pills.children),tick=false;
+function onScroll(){
+  if(tick)return;tick=true;
+  requestAnimationFrame(function(){
+    tick=false;var cur=0;
+    secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=150)cur=i});
+    links.forEach(function(l,i){if(i===cur)l.setAttribute('aria-current','true');else l.removeAttribute('aria-current')});
+  });
+}
+window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+})();
+</script>
+
+</body></html>
