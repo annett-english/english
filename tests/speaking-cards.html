@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Speaking Cards A2</title>
+<meta name="claude:search" content="Interactive speaking cards for A2 English learners. Shows 50 open discussion questions by topic: present perfect, verbs with infinitive, bucket list, travel, life events, money, crime. Flip through, shuffle and filter by topic. Like a conversation card deck.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--text:#222;--muted:#6b6b6b;--accent:#d9572b;--chip:#e9e3d9;--hint:#fff3dc;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b1a;--card:#2a2826;--text:#f1ece4;--muted:#a8a29a;--accent:#ff8a5c;--chip:#3a3733;--hint:#3b3224;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c1b1a;--card:#2a2826;--text:#f1ece4;--muted:#a8a29a;--accent:#ff8a5c;--chip:#3a3733;--hint:#3b3224;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:16px;min-height:100vh}
+main{max-width:640px;margin:0 auto}
+h1{font-size:22px;margin:4px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chip{border:0;background:var(--chip);color:var(--text);padding:7px 12px;border-radius:999px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--accent);color:#fff}
+.card{background:var(--card);border-radius:20px;padding:24px;min-height:320px;display:flex;flex-direction:column;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.top{display:flex;justify-content:space-between;color:var(--muted);font-size:13px}
+.tag{color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.q{font-size:26px;line-height:1.3;font-weight:600;margin:auto 0;padding:20px 0}
+.hint{background:var(--hint);border-radius:12px;padding:10px 14px;font-size:15px;display:none}
+.hint.show{display:block}
+.row{display:flex;gap:8px;margin-top:16px}
+button.b{flex:1;border:0;border-radius:12px;padding:13px;font-size:16px;cursor:pointer;background:var(--chip);color:var(--text)}
+button.main{background:var(--accent);color:#fff}
+.tip{color:var(--muted);font-size:12px;text-align:center;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>🗣️ Speaking Cards · A2</h1>
+<div class="chips" id="chips"></div>
+<div class="card">
+  <div class="top"><span class="tag" id="tag"></span><span id="count"></span></div>
+  <div class="q" id="q"></div>
+  <div class="hint" id="hint"></div>
+</div>
+<div class="row">
+  <button class="b" id="prev">← Back</button>
+  <button class="b" id="hbtn">💡 Hint</button>
+  <button class="b main" id="next">Next →</button>
+</div>
+<div class="row"><button class="b" id="shuf">🔀 Shuffle</button></div>
+<div class="tip">Tip: use ← → keys. Give reasons and examples, not just yes/no!</div>
+</main>
+<script>
+const C=[
+["Present perfect","Have you ever downloaded an app and deleted it the same day? What was it and why?","download · delete · I have downloaded…"],
+["Present perfect","What was the last email you sent? Who was it to and what was it about?","send an email · I have sent…"],
+["Present perfect","What photos or videos have you taken this week? Which one is your favourite and why?","take a photo · make a video"],
+["Present perfect","Have you ever got lost when you used a map app? What happened?","get directions · get lost"],
+["Present perfect","What is the best book you have ever read? Why do you recommend it?","read a book · I have read…"],
+["Present perfect","How many steps have you walked today? How do you feel about fitness apps?","count your steps · healthy"],
+["Present perfect","Which playlist have you listened to most this month? What does it say about you?","listen to a playlist · mood"],
+["Present perfect","Tell me about a time you booked a flight online. Did you have any problems?","book a flight · problem · cheap"],
+["Present perfect","What health information have you looked for online? Do you trust it? Why or why not?","information about your health"],
+["Present perfect","Which news headline has surprised you recently? What do you think about it?","read the news headlines"],
+["Present perfect","What game have you played the most in your life? Why do you like it?","play a game · win · lose"],
+["Verb + to","What have you decided to do this year? Are you doing it?","decide to + verb"],
+["Verb + to","What have you learned to do in the last five years? How did you learn?","learn to + verb"],
+["Verb + to","Tell me about a time you forgot to do something important. What happened?","forget to + verb"],
+["Verb + to","What do you hope to do in the next ten years?","hope to + verb"],
+["Verb + to","What do you want to do this weekend? Describe your perfect Saturday.","want to + verb"],
+["Verb + to","What do you always remember to do before you leave home? What do you sometimes forget?","remember to + verb"],
+["Verb + to","What do you plan to do on your next holiday? Give details.","plan to + verb"],
+["Verb + to","What new food or activity have you tried to do? Did you like it?","try to + verb"],
+["Verb + to","What do you need to do to feel happy and healthy?","need to + verb"],
+["Verb + to","Have you ever promised to do something and then couldn't do it? What happened?","promise to + verb"],
+["Bucket list","What is number one on your bucket list? Why is it important to you?","bucket list · dream"],
+["Bucket list","Which place do you want to see before you are 50? What are you going to do there?","be going to"],
+["Bucket list","Is there something scary on your bucket list? How are you going to do it?","scary · brave · try"],
+["Bucket list","Who would you like to do the things on your list with? Why?","with my friend / family"],
+["Travel","You are going to book accommodation. Hotel, hostel or flat? Explain your choice.","book accommodation · stay in a hotel · rent a flat"],
+["Travel","Do you prefer to go by train, bus or plane? Tell me about a trip you remember.","go by train / bus / plane"],
+["Travel","Are you going to rent a car on your next trip? What are the good and bad points?","rent a car · expensive · freedom"],
+["Travel","What do you usually eat when you eat out on holiday? Describe the best meal you've had abroad.","eat out · local restaurants"],
+["Travel","Which museums or art galleries are you going to visit one day? Why?","visit museums and art galleries"],
+["Travel","What souvenirs do you buy when you travel? Who do you buy them for?","buy souvenirs · family"],
+["Travel","Tell me about a holiday when you had a really good time. What made it special?","have a good time · meet new people"],
+["Travel","Do you read hotel reviews before you book? Have you ever left a review? What did you write?","leave a review of the hotel"],
+["Travel","What adventure are you going to have next? Describe your dream adventure.","have an adventure · mountains"],
+["Travel","What course would you like to do abroad? How can it help you?","do courses · learn · abroad"],
+["Travel","What do you make sure you have with you before a trip? Why?","make sure · passport · phone"],
+["Quantity","How much free time do you have? What do you do with a little free time?","a little · much · free time"],
+["Quantity","How many friends do you have? Do you see a few of them every week?","a few · many · friends"],
+["Life events","Are you going to become famous? What for? Would you like it? Why or why not?","become famous · be famous for"],
+["Life events","You get a lot of money tomorrow. What are you going to do with it?","get a lot of money"],
+["Life events","Are you going to get a new job or move house in the next few years? Explain.","get a new job · move house"],
+["Life events","Tell me about a time you were lucky or had a nice surprise. What happened?","be lucky · have a surprise"],
+["Life events","What do you think is important in life: to fall in love, get married, or meet somebody new?","fall in love · get married · meet somebody new"],
+["Money","When do you give a tip? How much? What do you think about this tradition?","tip · restaurant · service"],
+["Money","What is a good salary in your country? How do people earn money there?","salary · earn money"],
+["Money","Which bills and rent do you pay every month? How do you save money?","pay bills · pay rent"],
+["Money","Do you have insurance? What kind of insurance is important for people?","insurance · travel · health · car"],
+["Crime story","Imagine a story: a dead person, a victim, five suspects. Who is the murderer and why?","dead · murder · victim · suspects"],
+["Crime story","Describe a famous detective or inspector. What does he or she look like? Does he have a moustache?","inspector · moustache · describe"],
+["Crime story","Do you like detective stories and films? Tell me about your favourite. Who dies in it?","die · murder · suspect"]
+];
+const topics=["All",...new Set(C.map(c=>c[0]))];
+let list=C.slice(),i=0,filter="All";
+const $=id=>document.getElementById(id);
+function render(){
+  const c=list[i];
+  $("tag").textContent=c[0];$("q").textContent=c[1];$("hint").textContent="💡 "+c[2];
+  $("hint").classList.remove("show");
+  $("count").textContent=(i+1)+" / "+list.length+(filter==="All"?"":" · "+C.length+" total");
+}
+function chips(){
+  $("chips").innerHTML="";
+  topics.forEach(t=>{
+    const b=document.createElement("button");
+    b.className="chip"+(t===filter?" on":"");b.textContent=t;
+    b.onclick=()=>{filter=t;list=C.filter(c=>t==="All"||c[0]===t);i=0;chips();render()};
+    $("chips").appendChild(b);
+  });
+}
+const go=d=>{i=(i+d+list.length)%list.length;render()};
+$("next").onclick=()=>go(1);$("prev").onclick=()=>go(-1);
+$("hbtn").onclick=()=>$("hint").classList.toggle("show");
+$("shuf").onclick=()=>{for(let k=list.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[list[k],list[j]]=[list[j],list[k]]}i=0;render()};
+document.addEventListener("keydown",e=>{if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});
+chips();render();
+</script>
+</body>
+</html>
