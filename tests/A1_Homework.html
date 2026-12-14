@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A1 Homework</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#22184a;font:17px/1.5 Nunito,system-ui,sans-serif;background:linear-gradient(160deg,#7b2ff7,#f72585 45%,#ff9e00) fixed}
+main{max-width:720px;margin:0 auto;padding:16px}
+header{color:#fff;text-align:center;padding:14px 0}
+h1{margin:0;font-size:2rem}
+section{background:#fff;border-radius:24px;padding:18px 16px;margin:16px 0;border-top:12px solid var(--c);box-shadow:0 10px 24px #0003}
+h2{margin:0 0 4px;font-size:1.25rem}
+.step{display:inline-block;background:var(--c);color:#fff;border-radius:999px;padding:2px 12px;font-weight:800;font-size:.85rem;margin-bottom:8px}
+.hint{margin:0 0 12px;color:#665e85}
+.q{margin:12px 0;padding:8px 10px;border-radius:14px;background:#f6f3ff;border:2px solid transparent}
+.q.ok{border-color:#12a150;background:#e5f9ed}
+.q.no{border-color:#e5383b;background:#ffecec}
+input,select,textarea{font:inherit;color:inherit;border:2px solid #cfc5f0;border-radius:12px;padding:6px 10px;background:#fff;max-width:100%}
+textarea{width:100%;min-height:64px}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:9px 18px;background:var(--c,#7b2ff7);color:#fff;cursor:pointer;margin:4px 4px 0 0}
+button.opt{background:#fff;color:#22184a;border:2px solid #cfc5f0;font-weight:600}
+button.opt.sel{background:#22184a;color:#fff;border-color:#22184a}
+.res{font-weight:800;margin-left:6px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem}
+th,td{border:2px solid #e4dcff;padding:6px 8px;text-align:left}
+th{background:var(--c);color:#fff}
+td input{width:100%;min-width:105px}
+.story{line-height:2.6}
+</style>
+</head>
+<body>
+<main>
+<header><h1>🚀 Homework A1</h1><div>Comparatives · Superlatives · Town · Food · Nature</div></header>
+<section style="--c:#22184a"><label>Your name: <input id="name" autocomplete="off"></label></section>
+<div id="hw"></div>
+<section style="--c:#7b2ff7">
+<h2>Готово? 🎉</h2>
+<p class="hint">Скопируйте ответы и отправьте учителю.</p>
+<button id="copy">📋 Копировать ответы</button><span class="res" id="copied" aria-live="polite"></span>
+<textarea id="out" readonly hidden></textarea>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+const norm=s=>s.toLowerCase().replace(/[.!?,]/g,"").replace(/\s+/g," ").trim();
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const scores={},written=[];
+function say(t,rate){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=rate;speechSynthesis.speak(u)}
+
+function section(n,color,kind,title,hint){
+  const s=el("section",{},el("span",{className:"step",textContent:n+" · "+kind}),el("h2",{textContent:title}),el("p",{className:"hint",textContent:hint}));
+  s.style.setProperty("--c",color);$("hw").append(s);return s}
+
+/* graded fields: each entry = {box, get(), answers[]} */
+function checker(s,n,fields){
+  const res=el("span",{className:"res"});res.setAttribute("aria-live","polite");
+  s.append(el("button",{textContent:"✅ Проверить",onclick:()=>{
+    let k=0;fields.forEach(f=>{const ok=f.answers.map(norm).includes(norm(f.get()));k+=ok;f.box.classList.remove("ok","no");f.box.classList.add(ok?"ok":"no")});
+    scores[n]=k+"/"+fields.length;res.textContent=k+" / "+fields.length+(k===fields.length?" 🌟":" — исправьте красные")}}),res)}
+function choice(parent,label,options,answer,extra){
+  let val="";const box=el("div",{className:"q"},el("div",{textContent:label}));
+  if(extra)box.append(...extra);
+  shuffle(options).forEach(o=>box.append(el("button",{type:"button",className:"opt",textContent:o,onclick:e=>{
+    val=o;box.querySelectorAll(".opt").forEach(b=>b.classList.toggle("sel",b===e.currentTarget))}})));
+  parent.append(box);return{box,get:()=>val,answers:[answer]}}
+function input(label){const i=el("input",{autocomplete:"off",autocapitalize:"off",spellcheck:false});i.setAttribute("aria-label",label);return i}
+function typed(parent,label,answers){
+  const i=input(label),box=el("div",{className:"q"},el("div",{textContent:label}),i);parent.append(box);
+  return{box,get:()=>i.value,answers}}
+
+/* 1 recognition: opposites */
+let s=section(1,"#f72585","Узнавание","Find the opposite","Выберите противоположное слово.");
+const pairs=[["big","small"],["cheap","expensive"],["clean","dirty"],["full","empty"],["strong","weak"],["dangerous","safe"]];
+const rights=pairs.map(p=>p[1]);
+checker(s,1,pairs.map(([w,a])=>{
+  const sel=el("select",{},el("option",{value:"",textContent:"— выберите —"}),...shuffle(rights).map(o=>el("option",{textContent:o})));
+  sel.setAttribute("aria-label",w);
+  const box=el("div",{className:"q"},el("b",{textContent:w+" ↔ "}),sel);s.append(box);
+  return{box,get:()=>sel.value,answers:[a]}}));
+
+/* 2 recognition: words */
+s=section(2,"#ff6d00","Узнавание","What is it?","Посмотрите на картинку или описание и выберите слово.");
+checker(s,2,[
+  choice(s,"🌉 You walk on it to cross a river.",["a bridge","a square","a cave"],"a bridge"),
+  choice(s,"🚉 Trains stop here.",["a town hall","a railway station","a field"],"a railway station"),
+  choice(s,"🏛️ The people who manage the town work here.",["a library","a town hall","a museum"],"a town hall"),
+  choice(s,"🕳️ A big dark hole in a mountain.",["a cave","a lake","a hill"],"a cave"),
+  choice(s,"🍫 You buy a ___ of chocolate.",["bar","bottle","loaf"],"bar"),
+  choice(s,"🥤 I want to drink. I am ___.",["bored","thirsty","hungry"],"thirsty")]);
+
+/* 3 practice: listening */
+s=section(3,"#e0a100","Отработка · аудирование","Listen and choose 🎧","Нажмите 🔊, послушайте и выберите то, что услышали. Можно слушать несколько раз.");
+checker(s,3,[
+  ["A bus is slower than a train.",["A bus is slower than a train.","A bus is lower than a train.","A train is slower than a bus."]],
+  ["This is the cheapest shop in town.",["This is the cheapest shop in town.","This is the cheapest ship in town.","This is a cheap shop in town."]],
+  ["My bag is heavier than your bag.",["My bag is heavier than your bag.","Your bag is heavier than my bag.","My bag is as heavy as your bag."]],
+  ["The bridge is older than the town hall.",["The bridge is older than the town hall.","The bridge is colder than the town hall.","The town hall is older than the bridge."]],
+  ["It is the highest mountain here.",["It is the highest mountain here.","It is a high mountain here.","It is the hottest mountain here."]]
+].map(([text,opts],k)=>{
+  const shown=el("div",{className:"hint",hidden:true,textContent:text});
+  return choice(s,"Sentence "+(k+1),opts,text,[
+    el("button",{type:"button",textContent:"🔊 Слушать",onclick:()=>window.speechSynthesis?say(text,.85):shown.hidden=false}),
+    el("button",{type:"button",textContent:"🐢 Медленно",onclick:()=>window.speechSynthesis?say(text,.55):shown.hidden=false}),
+    shown,el("br",{})])}));
+
+/* 4 context */
+s=section(4,"#12a150","Контекст","My town","Прочитайте текст и впишите слова из рамки: bigger · than · the oldest · most · quieter · best");
+const story=el("div",{className:"q story"});s.append(story);
+const parts=["My town is small. London is ",["bigger"]," than my town. But my town is ",["quieter"]," than London. It is cleaner ",["than"]," a big city. The town hall is ",["the oldest"]," building here. The square is the ",["most"]," beautiful place. And the café in the square has the ",["best"]," chocolate!"];
+const gapFields=[];
+parts.forEach(p=>{
+  if(typeof p==="string"){story.append(p);return}
+  const i=input("Gap "+(gapFields.length+1));i.size=10;story.append(i);
+  gapFields.push({box:i,get:()=>i.value,answers:p})});
+checker(s,4,gapFields);
+
+/* 5 table */
+s=section(5,"#0096c7","Таблица: что и как","How to compare","Сначала посмотрите правило, потом заполните пустые клетки.");
+const table=(head,rows)=>{const t=el("table",{},el("tr",{},...head.map(h=>el("th",{textContent:h}))),...rows.map(r=>el("tr",{},...r.map(c=>el("td",{},c)))));s.append(el("div",{className:"wrap"},t,el("br",{})))};
+table(["Какое слово","Как","Пример"],[
+  ["короткое","+ er / the + est","cold → colder → the coldest"],
+  ["на -e","+ r / st","safe → safer → the safest"],
+  ["гласная + согласная","удвоить букву","hot → hotter → the hottest"],
+  ["на -y","y → i","easy → easier → the easiest"],
+  ["длинное","more / the most","expensive → more expensive"],
+  ["особое","запомнить","good → better → the best"]]);
+const cells=[];
+const cell=(label,answers)=>{const i=input(label);cells.push({box:i,get:()=>i.value,answers});return i};
+table(["Adjective","Comparative","Superlative"],[
+  ["tall",cell("tall comparative",["taller"]),cell("tall superlative",["the tallest","tallest"])],
+  ["big",cell("big comparative",["bigger"]),cell("big superlative",["the biggest","biggest"])],
+  ["dirty",cell("dirty comparative",["dirtier"]),cell("dirty superlative",["the dirtiest","dirtiest"])],
+  ["beautiful",cell("beautiful comparative",["more beautiful"]),cell("beautiful superlative",["the most beautiful","most beautiful"])],
+  ["bad",cell("bad comparative",["worse"]),cell("bad superlative",["the worst","worst"])]]);
+checker(s,5,cells);
+
+/* 6 practice: correct mistakes */
+s=section(6,"#3a56d4","Отработка","Correct the mistakes","Напишите предложение правильно.");
+checker(s,6,[
+  ["A dog is more big than a cat.",["A dog is bigger than a cat"]],
+  ["Tom is taller then Ann.",["Tom is taller than Ann"]],
+  ["She is the goodest student.",["She is the best student"]],
+  ["It is most expensive hotel.",["It is the most expensive hotel"]],
+  ["A plane is faster as a train.",["A plane is faster than a train"]]
+].map(([q,a])=>{const f=typed(s,q,a);f.box.lastChild.style.width="100%";return f}));
+
+/* 7-8 production */
+function production(n,color,title,hint,questions){
+  const s=section(n,color,"Продакшн",title,hint);
+  questions.forEach(q=>{
+    const t=el("textarea",{});t.setAttribute("aria-label",q);
+    try{t.value=localStorage.getItem("a1hw:"+q)||""}catch(e){}
+    t.oninput=()=>{try{localStorage.setItem("a1hw:"+q,t.value)}catch(e){}};
+    s.append(el("div",{className:"q"},el("div",{textContent:q}),t));written.push([n,q,t])})}
+production(7,"#9d4edd","Answer the questions ✍️","Ответьте полными предложениями.",[
+  "What is the most beautiful place in your town?",
+  "Which is better: tea or coffee? Why?",
+  "Who is the tallest person in your family?",
+  "What is the most difficult thing in English for you?",
+  "Which is more interesting: a mystery or a biography?"]);
+production(8,"#d6007a","Compare! 🆚","Напишите 2–3 предложения в каждом поле.",[
+  "Compare a city 🏙️ and a village 🏡. (cleaner, quieter, bigger…)",
+  "Compare a dog 🐶 and an elephant 🐘.",
+  "Write about your favourite food. Is it cheaper or tastier than other food?"]);
+
+production(9,"#00897b","My dream town 🏰","Представьте город своей мечты и напишите о нём.",[
+  "What is in your dream town? (a square, a bridge, a park, a town hall…)",
+  "Why is it better than your town now? (bigger, cleaner, safer, quieter…)",
+  "What is the most beautiful place there? What do you do there?"]);
+
+/* 10 mini test */
+s=section(10,"#e5383b","Мини-тест","Final test ⭐","8 вопросов. Не подсматривайте!");
+checker(s,10,[
+  ["1. An elephant is ___ than a horse.",["bigger","biggest","more big"],"bigger"],
+  ["2. It is ___ day of my life!",["the best","the goodest","better"],"the best"],
+  ["3. Gold is ___ than bread.",["more expensive","expensiver","the most expensive"],"more expensive"],
+  ["4. The opposite of “empty” is…",["full","heavy","low"],"full"],
+  ["5. July is the ___ month here.",["hottest","hotest","hotter"],"hottest"],
+  ["6. My sister is younger ___ me.",["than","then","that"],"than"],
+  ["7. Cows eat grass in the ___.",["field","cave","square"],"field"],
+  ["8. I have nothing to do. I am ___.",["bored","thirsty","full"],"bored"]
+].map(([q,o,a])=>choice(s,q,o,a)));
+
+$("copy").onclick=async()=>{
+  const lines=["Homework A1","Name: "+$("name").value,"","Scores:"];
+  [1,2,3,4,5,6,10].forEach(n=>lines.push("Task "+n+": "+(scores[n]||"not checked")));
+  lines.push("");
+  written.forEach(([n,q,t])=>lines.push("Task "+n+". "+q,t.value.trim()||"—",""));
+  const text=lines.join("\n");
+  try{await navigator.clipboard.writeText(text);$("copied").textContent="Скопировано ✔"}
+  catch(e){const o=$("out");o.hidden=false;o.value=text;o.style.minHeight="240px";o.select();$("copied").textContent="Выделите и скопируйте текст ниже"}
+};
+</script>
+</body>
+</html>
