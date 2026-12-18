@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Jeopardy B1</title>
+<meta name="claude:search" content="Jeopardy quiz game for B1 English learners. Teams pick tiles worth 100 to 500 points: translation and explanation questions at 100-300, speaking questions at 400-500. Topics: natural disasters, make or do, appearance, clothes verbs, shopping and refunds, grammar.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f1ea;--card:#1d3b8b;--card2:#2a4fb8;--tx:#fff;--ink:#222;--gold:#ffcc33;--panel:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161c;--card:#233a7d;--card2:#2d4a9c;--ink:#eee;--panel:#232733}}
+:root[data-theme="dark"]{--bg:#14161c;--card:#233a7d;--card2:#2d4a9c;--ink:#eee;--panel:#232733}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,sans-serif;padding:10px}
+h1{text-align:center;margin:6px 0 10px;font-size:1.4rem}
+.teams{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.team{background:var(--panel);border:2px solid var(--card);border-radius:10px;padding:6px 10px;text-align:center;min-width:110px}
+.team input{width:100%;border:0;background:transparent;color:var(--ink);text-align:center;font-weight:700;font-size:.95rem}
+.team .s{font-size:1.5rem;font-weight:800}
+.team button{margin:0 2px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:1000px;margin:auto}
+.cat{background:var(--card2);color:var(--tx);font-weight:700;text-align:center;padding:8px 2px;border-radius:6px;font-size:.78rem;display:flex;align-items:center;justify-content:center;min-height:56px}
+.tile{background:var(--card);color:var(--gold);font-weight:800;font-size:1.25rem;border:0;border-radius:6px;padding:16px 0;cursor:pointer}
+.tile:hover{background:var(--card2)}
+.tile.done{visibility:hidden}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;padding:14px;z-index:5}
+.modal.on{display:flex}
+.box{background:var(--panel);border-radius:14px;max-width:640px;width:100%;padding:20px;text-align:center}
+.tag{font-size:.8rem;opacity:.7;text-transform:uppercase;letter-spacing:.05em}
+.q{font-size:1.4rem;margin:14px 0;font-weight:600}
+.a{font-size:1.2rem;color:#1a8a4a;font-weight:700;min-height:1.6em;margin:10px 0}
+button.b{background:var(--card);color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:.95rem;cursor:pointer;margin:3px}
+button.b.o{background:#777}
+.team button{border:1px solid #999;background:transparent;color:var(--ink);border-radius:6px;cursor:pointer}
+#win{display:flex;flex-wrap:wrap;justify-content:center;margin-top:8px}
+@media(max-width:600px){.cat{font-size:.62rem}.tile{font-size:1rem;padding:12px 0}}
+</style>
+</head>
+<body>
+<h1>🎲 Jeopardy B1</h1>
+<div class="teams" id="teams"></div>
+<div class="board" id="board"></div>
+<div class="modal" id="m"><div class="box">
+<div class="tag" id="tag"></div>
+<div class="q" id="q"></div>
+<div class="a" id="a"></div>
+<button class="b o" onclick="reveal()">Show answer</button>
+<div id="win"></div>
+<button class="b o" onclick="closeM()">Close</button>
+</div></div>
+<script>
+const D=[
+["🌪 Disasters",[
+["Translate into English: лесной пожар, наводнение, метель","wildfire, flood, blizzard"],
+["Translate into Russian: dust storm, drought, volcanic eruption","пылевая буря, засуха, извержение вулкана"],
+["Explain: what usually causes a tsunami, and how is it different from a flood?","Usually an underwater earthquake or eruption moves the sea and makes huge waves; a flood is too much water (rain, river) covering dry land."],
+["A wildfire is coming towards your town. What will you take and what will you do? (use First Conditional)","Open answer. If a wildfire comes, I will take… / I’ll call… / I’ll leave."],
+["Which natural disasters can happen in your country? Are they more frequent now than before? Why?","Open answer. Use Present Perfect: have become more frequent, climate change…"]]],
+["✏️ Make or Do",[
+["Complete: She ___ her best, but she still ___ a mistake in the test.","did … made"],
+["Translate into English: нанести ущерб / причинить серьёзный ущерб","do damage / cause serious damage"],
+["Explain the meaning and make a sentence: make sure, make an excuse, do your best.","make sure = check / be certain; make an excuse = give a false reason; do your best = try as hard as you can."],
+["Do you make decisions quickly or slowly? Tell about a difficult decision you made recently.","Open answer. Past Simple, make a decision."],
+["Which housework do you do and which do you hate? Have you ever made an excuse to avoid it?","Open answer. do the housework, make an excuse."]]],
+["💇 Looks",[
+["Translate into English: прыщ, шрам, ямочки на щеках","spot / pimple, scar, dimples"],
+["Translate into English: смуглая кожа, оливковый цвет лица, круги под глазами","dark complexion, olive complexion, dark circles"],
+["Explain what you do when you: pluck, curl, braid. Then complete: I’ve ___ my hair for two years. (grow)","pluck = pull out hairs (eyebrows); curl = make hair wavy with a curler; braid = weave 3 strands. Answer: grown."],
+["Describe a person without naming them (at least 4 features: complexion, hair, face, build). Your partner guesses.","Open answer. fair complexion, freckles, slim, wrinkles…"],
+["Does appearance matter when we meet someone? What do you do to look good (hair, nails, style)?","Open answer. Opinion language + style / wash / dry / straighten."]]],
+["👗 Clothes",[
+["Choose: She ___ her baby every morning. (wears / carries / dresses)","dresses"],
+["Translate into English: Он собирается на вечеринку. Я надеваю пальто, когда выхожу.","He is getting dressed for the party. I put on a coat when I go out."],
+["Explain the difference: “dress” (verb) / “dress” (noun) and “get dressed” / “put on”.","Verb = put clothes on a person; noun = a piece of clothing. get dressed = whole process; put on = one item."],
+["Describe the strangest outfit you have ever seen. Who was wearing it and where?","Open answer. Past Continuous: was wearing…"],
+["Do clothes show personality? Should schools have uniforms? Give reasons.","Open answer. Opinions + because / however."]]],
+["🛍 Shopping",[
+["Correct the mistake: “Can I take back it?”","Can I take it back? (pronoun goes in the middle)"],
+["Complete: The parcel was damaged ___ the courier. / I’d like to exchange this ___ a larger size.","by … for"],
+["Explain: what does “I was charged twice for the same thing” mean? What do you ask for?","You paid two times; ask for a refund of the extra payment."],
+["Role-play: the item is damaged. You want a full refund; the shop offers a partial refund or an exchange. Negotiate.","Open dialogue. Could I get a full refund? / I’d prefer… / It was damaged during delivery."],
+["Role-play: call customer service. You were charged €100 instead of €10 for delivery. Explain and get a solution.","Open dialogue. I was charged… for the delivery / I’d like a refund."]]],
+["📚 Grammar",[
+["Correct the mistake: “If I will see him, I tell him.”","If I see him, I will tell him."],
+["Complete: I ___ (wait) for the bus when I ___ (see) an accident.","was waiting … saw"],
+["Explain the difference: “I lost my keys” and “I’ve lost my keys”.","Past Simple = finished past event; Present Perfect = result is important now (I still don’t have them)."],
+["Chain game: start with “If it snows tomorrow, …” and each person continues with the result as a new “If…”.","Open answer. First Conditional chain."],
+["Tell about something that was happening when something unexpected occurred. What have you done since?","Open answer. Past Continuous + Past Simple + Present Perfect."]]]
+];
+const P=[100,200,300,400,500];
+let teams=[{n:"Team 1",s:0},{n:"Team 2",s:0},{n:"Team 3",s:0}],cur=null,pts=0;
+function drawTeams(){
+ const t=document.getElementById("teams");t.innerHTML="";
+ teams.forEach((x,i)=>{const d=document.createElement("div");d.className="team";
+  d.innerHTML=`<input value="${x.n}" onchange="teams[${i}].n=this.value"><div class="s">${x.s}</div><button onclick="add(${i},-100)">−100</button><button onclick="add(${i},100)">+100</button>`;
+  t.appendChild(d)})}
+function add(i,v){teams[i].s+=v;drawTeams()}
+function drawBoard(){
+ const b=document.getElementById("board");
+ D.forEach(c=>{const d=document.createElement("div");d.className="cat";d.textContent=c[0];b.appendChild(d)});
+ for(let r=0;r<5;r++)D.forEach((c,ci)=>{const t=document.createElement("button");t.className="tile";t.textContent=P[r];
+  t.onclick=()=>openQ(ci,r,t);b.appendChild(t)})}
+function openQ(c,r,t){
+ cur=t;pts=P[r];t.classList.add("done");
+ document.getElementById("tag").textContent=D[c][0]+" · "+pts+" · "+(r<3?"translate / explain":"speaking");
+ document.getElementById("q").textContent=D[c][1][r][0];
+ document.getElementById("a").textContent="";document.getElementById("a").dataset.v=D[c][1][r][1];
+ const w=document.getElementById("win");w.innerHTML="";
+ teams.forEach((x,i)=>{const b=document.createElement("button");b.className="b";b.textContent="✔ "+x.n;b.onclick=()=>{add(i,pts);closeM()};w.appendChild(b)});
+ document.getElementById("m").classList.add("on")}
+function reveal(){const a=document.getElementById("a");a.textContent=a.dataset.v}
+function closeM(){document.getElementById("m").classList.remove("on")}
+drawTeams();drawBoard();
+</script>
+</body>
+</html>
