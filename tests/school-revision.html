@@ -1,0 +1,50 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>School Subjects: мой дневник</title>
+<meta name="claude:search" content="Interactive English worksheet about school subjects and school activities for Russian-speaking learners. Listen to words, type answers, check them and copy your own sentences. Looks like a bright school notebook.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef4ff;--line:#cfdcf5;--card:#fff;--ink:#1d2350;--a:#5b3df5;--y:#ffd84d;--ok:#0b8a55;--no:#d3285a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#141830;--line:#242a4c;--card:#1e2341;--ink:#eef0ff;--a:#a594ff;--y:#6b5600;--ok:#4ee0a0;--no:#ff7b9f}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#141830;--line:#242a4c;--card:#1e2341;--ink:#eef0ff;--a:#a594ff;--y:#6b5600;--ok:#4ee0a0;--no:#ff7b9f}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg) linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 28px;color:var(--ink);font:16px/1.6 Nunito,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}h1,h2{font-family:Unbounded,sans-serif;line-height:1.3}h1{font-size:1.7rem}h2{font-size:1.05rem;margin:0 0 8px}h2 span{background:var(--y);padding:2px 10px;border-radius:40% 60% 55% 45%;margin-right:8px}
+section{background:var(--card);border:2px solid var(--ink);border-radius:6px 18px;box-shadow:5px 5px 0 var(--a);padding:16px;margin:0 0 26px}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--a);border-radius:8px;padding:4px 10px}button{cursor:pointer;font-weight:700;margin:3px}
+input,textarea,select{width:100%}textarea{min-height:56px}.it{margin:12px 0}.ok{border-color:var(--ok);border-width:3px}.no{border-color:var(--no);border-width:3px}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}.words button{text-align:left;margin:0;font-weight:400}small{display:block;opacity:.8}
+.ans{color:var(--ok);font-weight:700}.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--a);padding:4px 8px;text-align:left}
+</style></head><body><main>
+<h1>🎒 School Subjects: повторение (B1+)</h1>
+<section><p>Повторяем слова и рассказываем о школе.</p><button id="test">🔊 Проверить звук</button><small id="voice"></small></section>
+<div id="ex"></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+function el(t,p,x){const e=document.createElement(t);if(x!=null)e.textContent=x;p.append(e);return e}
+let voice;function pick(){if(!window.speechSynthesis){$('#voice').textContent='Браузер не поддерживает озвучку. Открой в Chrome или Safari.';return}
+const v=speechSynthesis.getVoices();voice=v.find(x=>x.name==='Google US English')||v.find(x=>x.name.startsWith('Samantha'))||v.find(x=>x.lang==='en-US')||v.find(x=>x.lang.startsWith('en'));
+$('#voice').textContent=voice?'Голос: '+voice.name:'Английский голос пока не найден'}
+function say(t){if(!window.speechSynthesis)return pick();if(!voice)pick();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/^read /,'red '));u.lang='en-US';if(voice)u.voice=voice;u.rate=.85;speechSynthesis.speak(u)}
+pick();if(window.speechSynthesis)speechSynthesis.onvoiceschanged=pick;$('#test').onclick=()=>say('Hello! Welcome to our lesson.');
+const subj=['Art','Biology','Chemistry','Geography','History','IT','Literature','Music','Physics'];
+const E=[
+{t:'Повтор: переведи на английский',h:'Используй used to или had to, как в скобках.',q:[['Мы раньше смешивали химические вещества. (used to)','we used to mix chemicals'],['Нам приходилось писать сочинения. (had to)','we had to write essays'],['Я раньше делал(а) модели. (used to)','i used to make models'],['Нам приходилось учить формулы. (had to)','we had to learn formulas'],['Она раньше писала простые программы. (used to)','she used to code simple programs'],['Мы раньше изучали растения и животных. (used to)','we used to study plants and animals'],['Ему приходилось анализировать рассказы. (had to)','he had to analyse stories|he had to analyze stories']]},
+{t:'Повтор на слух 🎧',h:'Послушай и напиши предложение.',listen:1,q:['We were reading novels and poems.','Did you use to create presentations?','I had to calculate numbers quickly.','They used to create sculptures.','We weren’t allowed to use computers.','He was studying forces and energy.'].map(x=>['',x])},
+{t:'Продакшн: интервью о школе',open:1,h:'Ответь 2–3 предложениями.',q:[['What did you use to enjoy doing at school?','I used to enjoy drawing and painting because it was relaxing.'],['What did you have to learn by heart?','We had to learn formulas, and I found it hard.'],['What were you allowed to do in Chemistry?','We were allowed to mix chemicals when the teacher was watching.'],['Tell me about a project you made.','I made a model of a volcano with my friends.'],['Which subject was the most useful? Why?','IT was the most useful because we learned to use computers.'],['Describe a moment you remember well.','We were doing an experiment when the bell rang.']]}];
+const score={},opens=[];
+const norm=s=>s.toLowerCase().replace(/'/g,'’').replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim();
+function copy(text,msg,box){box.hidden=false;box.value=text;const manual=()=>{box.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}msg.textContent=ok?'Скопировано ✓':'Текст выделен: нажми «Копировать» или Ctrl+C.'};
+if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>msg.textContent='Скопировано ✓',manual);else manual()}
+const report=list=>list.map(o=>o.q+'\n'+(o.f.value.trim()||'(нет ответа)')).join('\n\n');
+E.forEach((x,n)=>{const s=el('section',$('#ex')),h=el('h2',s);el('span',h,n+1);h.append(x.t);
+if(x.table){const t=el('table',el('div',s));t.parentNode.className='wrap';x.table.forEach((r,i)=>{const tr=el('tr',t);r.forEach(c=>el(i?'td':'th',tr,c))})}
+if(x.h)el('p',s,x.h);const mine=[];
+x.q.forEach(([q,a],i)=>{const d=el('div',s);d.className='it';el('label',d,(i+1)+'. '+q);if(x.listen){const b=el('button',d,'🔊 Слушать');b.onclick=()=>say(a.split('|')[0])}
+let f;if(x.sel){f=el('select',d);['— выбери —',...x.sel].forEach(o=>el('option',f,o))}else f=el(x.open?'textarea':'input',d);
+f.setAttribute('aria-label','Ответ '+(n+1)+'.'+(i+1));try{f.value=localStorage.getItem('rev'+n+'-'+i)||f.value}catch(e){}f.oninput=f.onchange=()=>{f.classList.remove('ok','no');try{localStorage.setItem('rev'+n+'-'+i,f.value)}catch(e){}};
+const k=el('div',d,(x.open?'Пример: ':'Ответ: ')+a.split('|').join(' / '));k.className='ans';k.hidden=true;mine.push({q,a,f,k});if(x.open)opens.push({q,f})});
+if(!x.open){const c=el('button',s,'✅ Проверить'),r=el('b',s);c.onclick=()=>{let g=0;mine.forEach(o=>{const ok=o.a.split('|').some(v=>norm(v)===norm(o.f.value));g+=ok;o.f.classList.remove('ok','no');o.f.classList.add(ok?'ok':'no')});score[n]=[g,mine.length];r.textContent=' '+g+' из '+mine.length}}
+const sh=el('button',s,x.open?'👀 Примеры':'👀 Ответы');sh.onclick=()=>mine.forEach(o=>o.k.hidden=!o.k.hidden);
+if(x.open){const b=el('button',s,'📋 Скопировать'),m=el('small',s),box=el('textarea',s);box.hidden=true;b.onclick=()=>copy(report(mine),m,box)}});
+
+</script></body></html>
