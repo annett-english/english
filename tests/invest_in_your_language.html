@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invest in your language</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff0f5;--card:#fff;--ink:#4a2b45;--acc:#b83b74;--on:#fff;--tom:#b4432f;--line:#f7bfd6;--mint:#dcf5ea;--lemon:#fff4c7;--lilac:#eee5ff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#2a1b2b;--card:#3b2840;--ink:#ffeef6;--acc:#ff9dc6;--on:#371226;--tom:#ffab91;--line:#74486a;--mint:#234239;--lemon:#4a4126;--lilac:#3a315a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:16px}
+h1,h2{font-family:Fredoka,"Trebuchet MS",sans-serif;font-weight:400;line-height:1.15}
+h1{font-size:2.1rem;margin:8px 0}
+.topic{border-block:4px double var(--acc);padding:4px 0;margin-bottom:12px}
+.bar{position:sticky;top:0;z-index:5;background:var(--acc);color:var(--on);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:700}
+.bar button{background:var(--card);color:var(--ink)}
+button{font:700 1rem Nunito,system-ui,sans-serif;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--acc);background:var(--acc);color:var(--on);cursor:pointer}
+button.alt{background:transparent;color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible{outline:3px solid var(--tom)}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px;perspective:1200px}
+.card{display:grid;transform-style:preserve-3d;transition:transform .5s}
+.face{grid-area:1/1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face p{margin:0}
+.back{transform:rotateY(180deg);visibility:hidden}
+.flip{transform:rotateY(180deg)}
+.flip .back{visibility:visible}
+.flip .front{visibility:hidden}
+.s{font:1.25rem/1.4 Fredoka,"Trebuchet MS",sans-serif;flex:1}
+.row{display:flex;gap:8px;margin-top:auto}
+.row button{flex:1}
+.res{font-weight:700;color:var(--acc)}
+.res.no{color:var(--tom)}
+small{font-size:.9rem}
+ul{list-style:none;padding:0}
+#list li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px dashed var(--line);padding:6px 0}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+body{background-image:radial-gradient(var(--line) 2px,transparent 2px);background-size:26px 26px}
+h1{text-align:center;font-size:2.3rem;color:var(--acc)}
+h1::before{content:"🍓 "}h1::after{content:" 🧁"}
+main>h2,main>ol,#list{background:var(--card);border-radius:18px;padding:10px 16px}
+main>ol{padding-left:36px}
+.topic{background:var(--lemon);border:3px dashed var(--acc);border-radius:24px;padding:4px 16px}
+.bar{border-radius:0 0 22px 22px}
+.bar>span::before{content:"🐷 ";font-size:1.4rem}
+button{border-radius:999px;box-shadow:0 3px 0 var(--line)}
+button:active:not(:disabled){transform:translateY(2px);box-shadow:none}
+.face{border:3px solid var(--line);border-radius:26px;text-align:center}
+.card:nth-child(3n+1) .front{background:var(--mint)}
+.card:nth-child(3n+2) .front{background:var(--lemon)}
+.card:nth-child(3n) .front{background:var(--lilac)}
+.icon{font-size:2.4rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Invest in your language</h1>
+<section class="topic">
+<h2>Talk about it: dinner for two</h2>
+<ol>
+<li>What food do you like in a restaurant? What starters, main courses and desserts do you order?</li>
+<li>Think about your last special dinner. When was it? What did you eat and drink?</li>
+<li>What is there in your fridge now? Is there any meat, fish or juice?</li>
+</ol>
+</section>
+<h2>How to play</h2>
+<ol>
+<li>Work in pairs. Read the sentence.</li>
+<li>Is it <b>correct</b> or <b>wrong</b>? If it is wrong, say the correct sentence. Then tap your answer.</li>
+<li>Correct sentence + right answer: you can <b>buy</b> the phrases.</li>
+<li>Wrong sentence + you fix it: you get the phrases <b>free</b>.</li>
+<li>Wrong answer or wrong fix: the phrases are locked.</li>
+<li>At the end, use your phrases to answer the questions at the top.</li>
+</ol>
+</main>
+<div class="bar"><span aria-live="polite">Money: <span id="money"></span><br><small id="count"></small></span><button id="reset">Start again</button></div>
+<main>
+<div id="cards"></div>
+<h2>Your phrases</h2>
+<ul id="list"></ul>
+</main>
+<script>
+// [sentence, correct version (only if wrong), phrases, meaning]
+const D=[
+["On 8 March we had dinner for two.","",["on 8 March","dinner for two"],"dinner for two = a meal for two people"],
+["The waiter bring us the bill with the service charge yesterday.","The waiter brought us the bill with the service charge yesterday.",["the waiter","the bill","the service charge"],"waiter = he brings your food; bill = paper with the price; service charge = extra money for service"],
+["She has a bag of food and a box of things.","",["a bag of food","a box of things"],"bag = soft, you carry it; box = it has hard sides"],
+["Are there any prawns in the starters?","",["any prawns","starters"],"prawns = small sea animals; starters = the first food in a meal"],
+["I’d like a loaf of chocolate and a cup of coffee.","I’d like a bar of chocolate and a cup of coffee.",["a bar of chocolate","a cup of coffee"],"bar = a long, hard piece; a loaf is for bread"],
+["She is buying a jar of jam, a packet of rice and a bottle of water.","",["a jar of jam","a packet of rice","a bottle of water"],"jar = glass container; packet = small paper or plastic bag"],
+["We need a tin of tomatoes and a carton of juice.","",["a tin of tomatoes","a carton of juice"],"tin = metal container; carton = thick paper container"],
+["There isn’t some chilli on my plate.","There isn’t any chilli on my plate.",["any chilli","on my plate"],"chilli = a hot red or green vegetable; we use “any” in negatives"],
+["He is eating noodles and shrimps with chopsticks.","",["noodles","shrimps","with chopsticks"],"noodles = long thin pasta; shrimps = small prawns; chopsticks = two sticks for eating"],
+["Do you want some beef or pork?","",["some beef","pork"],"beef = meat from a cow; pork = meat from a pig"],
+["We had desserts in June the twenty first.","We had desserts on June the twenty first.",["desserts","on June the twenty first"],"desserts = sweet food after a meal; use “on” with dates"],
+["The main courses are salmon and lamb with herbs.","",["main courses","salmon","lamb with herbs"],"main course = the big dish; salmon = a fish; lamb = meat from a young sheep; herbs = green leaves for flavour"],
+["I ate zucchini and eggplant on June 21.","",["zucchini","eggplant","on June 21"],"zucchini = courgette (a long green vegetable); eggplant = aubergine (a purple vegetable)"],
+["Can I have a piece of cake and a glass of juice, please?","",["a piece of cake","a glass of juice"],"piece = one part; glass = you drink from it"],
+["He don’t put sugar on his cereal.","He doesn’t put sugar on his cereal.",["sugar","cereal"],"sugar = it makes food sweet; cereal = breakfast food, you eat it with milk"],
+["He is cutting a loaf of bread with a knife.","",["a loaf of bread","with a knife"],"loaf = one whole bread; knife = you cut with it"],
+["We had a bowl of soup and a slice of cheese on the eighth of March.","",["a bowl of soup","a slice of cheese","on the eighth of March"],"bowl = a deep round dish; slice = a thin piece"],
+["I am drinking sparkling water, not a can of Coke.","",["sparkling water","a can of Coke"],"sparkling water = water with bubbles; can = metal drink container"],
+["Did you put a napkin, a fork and a spoon on the table?","",["a napkin","a fork","a spoon"],"napkin = you clean your mouth with it; fork and spoon = you eat with them"],
+["Our side dishes are lettuce and peas with salt and pepper.","",["side dishes","lettuce and peas","salt and pepper"],"side dishes = small extra food; lettuce = green salad leaves; peas = small round green vegetables"]
+];
+const ICON=['🕯️','🧾','🎒','🍤','🍫','🫙','🥫','🌶️','🍜','🥩','🍰','🐟','🥒','🍰','🥣','🍞','🍲','🥤','🍴','🥗'];
+let price=[],n=0;D.forEach(d=>price.push(d[1]?140+10*Math.floor(Math.random()*3):140+10*(n++%3)));
+let S,order;
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e};
+const btn=(x,f,c)=>{const b=el('button',c,x);b.onclick=f;return b};
+const money=()=>1000-S.reduce((a,s,i)=>a+(s.own==='buy'?price[i]:0),0);
+function start(){S=D.map(()=>({}));order=D.map((d,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+$('cards').replaceChildren(...order.map((i,k)=>{const c=el('div','card');c.id='c'+i;const f=el('div','face front'),r=el('div','row');
+r.append(btn('Correct',()=>answer(i,false)),btn('Wrong',()=>answer(i,true),'alt'));
+f.append(el('small','',`Card ${k+1} · $${price[i]}`),el('div','icon',ICON[i]),el('p','s',D[i][0]),r);c.append(f,el('div','face back'));return c}));update()}
+function answer(i,saysWrong){const s=S[i],wrong=!!D[i][1];s.state=saysWrong!==wrong?'locked':wrong?'check':'shop';$('c'+i).classList.add('flip');update()}
+function update(){const m=money();
+D.forEach((d,i)=>{const s=S[i];if(!s.state)return;const b=$('c'+i).lastChild,r=el('div','row');
+let msg={locked:'Not right. These phrases are locked.',check:'Yes, it was wrong. Did you say the correct sentence?',shop:'Yes, it is correct!'}[s.state];
+if(s.state==='free')msg='Yay! The phrases are free. 🎉';
+if(s.own==='buy')msg='Bought! 🛍️';
+if(s.state==='check')r.append(btn('Yes, we did',()=>{s.state='free';s.own='free';update()}),btn('No',()=>{s.state='locked';update()},'alt'));
+if(s.state==='shop'&&!s.own){const x=btn(m>=price[i]?`Buy for $${price[i]}`:'Not enough money',()=>{s.own='buy';update()});x.disabled=m<price[i];r.append(x)}
+if(s.state==='free'&&!s.own)r.append(btn('Add again for free',()=>{s.own='free';update()}));
+b.replaceChildren(el('p','res'+(s.state==='locked'?' no':''),msg),el('p','s',d[1]||d[0]),el('p','',d[2].join(', ')),el('small','',d[3]),r)});
+$('money').textContent='$'+m;
+const items=[];order.forEach(i=>{if(!S[i].own)return;const li=el('li'),t=el('span','',D[i][2].join(', ')+(S[i].own==='free'?' (free)':` ($${price[i]})`));
+li.append(t,btn('Remove',()=>{delete S[i].own;update()},'alt'));items.push(li)});
+$('count').textContent='Cards in your list: '+items.length;
+$('list').replaceChildren(...(items.length?items:[el('li','','No phrases yet. Buy or win your first card.')]))}
+$('reset').onclick=e=>{const b=e.target;if(b.textContent==='Tap again to reset'){b.textContent='Start again';start()}else{b.textContent='Tap again to reset';setTimeout(()=>b.textContent='Start again',3000)}};
+start();
+</script>
+</body>
+</html>
