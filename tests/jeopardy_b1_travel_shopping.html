@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B1 Jeopardy: Airport and Shopping</title>
+<meta name="claude:search" content="A B1 English Jeopardy classroom game about airports, shops, services, and Present Perfect versus Past Simple. Teams pick a tile, translate, explain or discuss, reveal a sample answer and keep score. Styled like an airport departure board.">
+<style>
+:root{box-sizing:border-box;--bg:#e9eef3;--card:#fff;--ink:#14233a;--board:#14233a;--amber:#ffc83d;--mute:#5a6b82;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1626;--card:#182a46;--ink:#eef3fa;--board:#1d3355;--mute:#a7b6cc;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1626;--card:#182a46;--ink:#eef3fa;--board:#1d3355;--mute:#a7b6cc;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:16px}
+h1{margin:0 0 4px;font-size:1.7rem}
+p{margin:0 0 12px}
+.scroll{overflow-x:auto}
+#board{display:grid;grid-template-columns:repeat(5,minmax(100px,1fr));gap:6px}
+.cat{font-weight:700;text-align:center;align-self:end;padding:6px 2px}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;padding:8px 14px;background:var(--board);color:#fff}
+button:focus-visible{outline:3px solid #e07b00;outline-offset:2px}
+.tile{font:700 1.7rem ui-monospace,Consolas,monospace;color:var(--amber);padding:18px 0}
+.tile.used{opacity:.25}
+#teams{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.team{background:var(--card);padding:10px;border-radius:8px;flex:1;min-width:150px;text-align:center}
+.team input{width:100%;text-align:center;background:none;border:0;color:var(--ink);font:700 1rem system-ui}
+.score{display:block;font:700 2rem ui-monospace,monospace}
+dialog{width:min(640px,94vw);border:0;border-top:10px solid var(--amber);border-radius:10px;background:var(--card);color:var(--ink);padding:22px}
+dialog::backdrop{background:#000a}
+#q{font-size:1.4rem;white-space:pre-line}
+#a{white-space:pre-line;border-left:4px solid var(--amber);padding-left:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>✈️ B1 Jeopardy: Airport &amp; Shopping 🛍️</h1>
+<p>Choose a category and points. 100–300: translate, explain, complete. 400–500: speak (2–5 sentences or a dialogue).</p>
+<div class="scroll"><div id="board"></div></div>
+<div id="teams"></div>
+<div class="row"><button id="add">Add team</button></div>
+</main>
+<dialog id="d">
+<p id="h"></p><p id="q"></p><p id="a" hidden></p>
+<div class="row"><button id="show">Show answer</button><button id="close">Close</button></div>
+<div class="row" id="give"></div>
+</dialog>
+<script>
+const G=[
+["✈️ Airport",[
+["Translate:\n1) сесть на самолёт\n2) получить посадочный талон","1) board the plane\n2) get a boarding pass"],
+["Explain in English:\n“check in for your flight” and “drop off your bag”","Check in: tell the airline you are here (online or at the desk) and get a boarding pass.\nDrop off your bag: give your suitcase to the airline at the desk."],
+["Put in order:\nboard the plane / go through security / check in / collect your baggage / go through passport control","check in → go through security → go through passport control → board the plane → collect your baggage"],
+["It’s your friend’s first flight. Explain what to do from arriving at the airport to getting on the plane. Use first, then, after that, finally.","First, check in and drop off your bag. Then go through security. After that, show your passport at passport control. Finally, board the plane."],
+["Role-play: check-in desk.\nThe passenger has a heavy suitcase and wants a window seat. Make at least 6 lines.","– Can I see your passport, please?\n– Here you are. Could I have a window seat?\n– Sure. Please put your bag on the scales.\n– Is it too heavy?\n– Yes, it’s 3 kilos over.\n– I’ll move some things to my hand luggage."]]],
+["🧳 Baggage",[
+["Translate:\n1) весы\n2) взять тележку\n3) запрещённые предметы","1) scales\n2) take a trolley\n3) prohibited items"],
+["What is “permitted weight allowance”?","The maximum weight of luggage you can take on a flight."],
+["Translate:\nНа таможне я показал паспорт и забрал свой багаж. Нужна ли мне тележка?","At customs I showed my passport and picked up my baggage. Do I need a trolley?\n(Accept “collected”.)"],
+["Which items are prohibited in hand luggage? Name three and say why.","Knives and scissors with long blades can hurt people. Big bottles of liquid aren’t allowed at many airports. Fireworks can explode."],
+["You bought a tablet and a robot vacuum cleaner abroad. Your bag is over the allowance. What will you do? Why?","I’ll put the tablet in my hand luggage. I’ll check the battery rules for the robot vacuum cleaner. If it’s still too heavy, I’ll pay extra."]]],
+["🛍️ Shops",[
+["Translate:\n1) мясная лавка\n2) овощная лавка\n3) булочная","1) butcher’s\n2) greengrocer’s\n3) baker’s / bakery"],
+["Where can you buy:\nturkey, buns, medicine, a newspaper?","turkey: butcher’s\nbuns: baker’s\nmedicine: pharmacy / chemist’s\nnewspaper: newsagent’s"],
+["Explain the difference:\n1) shop / store\n2) department store / shopping centre","1) “Store” is the usual American word.\n2) A department store is one big shop with different sections. A shopping centre is a building with many separate shops."],
+["Do you prefer shopping online or in shops? Give two reasons. Then ask another team one question.","I prefer shops because I can try things on and I don’t have to wait for delivery. How often do you shop online?"],
+["Role-play: in a clothes shop or an electronics shop.\nAsk about size or features, price, and make a decision.","– Can I help you?\n– I’m looking for a tablet.\n– This one has a great screen.\n– How much is it?\n– 200 euros.\n– I’ll take it."]]],
+["💇 Services",[
+["Translate:\n1) химчистка\n2) парикмахерская\n3) выпечка","1) dry cleaner’s\n2) hairdresser’s\n3) pastries"],
+["Explain in English:\n“trim” and “hairstyle”","Trim: to cut a little hair to make it neat.\nHairstyle: the way your hair is cut or arranged."],
+["Translate:\nПодровняйте, пожалуйста, волосы прямо.","Could you trim my hair straight, please?"],
+["Answer:\nWho cuts your hair? How often do you go? Have you ever had a bad haircut?","My friend cuts my hair. I go every two months. Yes, I have. Last year it was much too short!"],
+["Role-play: at the hairdresser’s.\nExplain what you want. The hairdresser asks two questions and suggests a new hairstyle.","– What would you like today?\n– Just a trim, please.\n– How much shall I cut off?\n– About two centimetres.\n– Why don’t you try a fringe?\n– Good idea!"]]],
+["⏳ Tenses",[
+["Present Perfect or Past Simple?\n1) I ___ (lose) my boarding pass yesterday.\n2) I ___ already ___ (check) in.","1) lost\n2) have already checked"],
+["Complete with since or for:\n1) ___ 2020\n2) ___ three hours\n3) ___ Monday","1) since (a starting point)\n2) for (a period)\n3) since"],
+["Correct the mistakes:\n1) Have you gone through customs yet? – Yes, I have gone ten minutes ago.\n2) The plane yet hasn’t landed.","1) Yes, I went ten minutes ago.\n2) The plane hasn’t landed yet."],
+["Ask another team 3 questions:\n“Have you ever…?” about travel. Then ask “When / Where…?”","Have you ever missed a flight? – Yes, I have. – When did it happen? – It happened in May."],
+["You are at the airport. Say what you have already done, what you haven’t done yet and what you have just done. Then say one thing you did yesterday.","I’ve already checked in. I haven’t boarded the plane yet. I’ve just gone through security. Yesterday I packed my suitcase."]]]];
+const $=id=>document.getElementById(id);
+let teams=[["Team 1",0],["Team 2",0]],val=0;
+function el(t,c,x){const e=document.createElement(t);e.className=c;e.textContent=x;return e}
+G.forEach(c=>$("board").append(el("div","cat",c[0])));
+for(let r=0;r<5;r++)G.forEach(c=>{const b=el("button","tile",(r+1)*100);b.onclick=()=>{
+val=(r+1)*100;$("h").textContent=c[0]+", "+val;$("q").textContent=c[1][r][0];$("a").textContent=c[1][r][1];$("a").hidden=true;
+b.classList.add("used");give();$("d").showModal()};$("board").append(b)});
+function draw(){$("teams").replaceChildren(...teams.map(t=>{const d=el("div","team",""),n=document.createElement("input");n.value=t[0];n.setAttribute("aria-label","Team name");n.oninput=()=>t[0]=n.value;
+const m=el("button","","−100"),p=el("button","","+100");m.onclick=()=>{t[1]-=100;draw()};p.onclick=()=>{t[1]+=100;draw()};d.append(n,el("span","score",t[1]),m," ",p);return d}))}
+function give(){$("give").replaceChildren(...teams.map(t=>{const b=el("button","","+"+val+" "+t[0]);b.onclick=()=>{t[1]+=val;draw();$("d").close()};return b}))}
+$("show").onclick=()=>$("a").hidden=false;
+$("close").onclick=()=>$("d").close();
+$("add").onclick=()=>{if(teams.length<6){teams.push(["Team "+(teams.length+1),0]);draw()}};
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>B1 Vocabulary Jeopardy</title>
+<meta name="claude:search" content="A B1 English vocabulary Jeopardy quiz game for Russian speakers. Teams pick a clue, translate, explain or discuss it, reveal the answer and score points. A blue game board with yellow values.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1fb;--ink:#14205c;--tile:#2536a8;--val:#ffd447;--card:#fff;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0c1238;--ink:#eef1ff;--card:#182260;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0c1238;--ink:#eef1ff;--card:#182260;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.45 Rubik,system-ui,sans-serif}
+h1{margin:0 0 12px;font-size:1.7rem;font-weight:800}
+.wrap{overflow-x:auto}
+#board{display:grid;grid-template-columns:repeat(5,minmax(104px,1fr));gap:6px;min-width:545px}
+.cat{font-weight:600;text-align:center;align-self:end;padding:4px}
+button{font:inherit;cursor:pointer;border:0;border-radius:6px;background:var(--tile);color:#fff;padding:8px 14px}
+button:focus-visible{outline:3px solid var(--val)}
+.t{height:74px;font-size:1.7rem;font-weight:800;color:var(--val)}
+.t.used{opacity:.25}
+#teams{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.team{background:var(--card);border-radius:8px;padding:10px;text-align:center;min-width:150px}
+.team input{font:inherit;width:130px;text-align:center;border:0;background:none;color:inherit}
+.team b{display:block;font-size:1.8rem}
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:14px}
+#box{background:var(--card);border-radius:12px;padding:22px;width:100%;max-width:640px;max-height:90%;overflow:auto}
+#q{font-size:1.5rem;font-weight:600;white-space:pre-line}
+#a{white-space:pre-line;border-top:2px solid var(--val);padding-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+</style>
+</head>
+<body>
+<h1>B1 Vocabulary Jeopardy</h1>
+<div class="wrap"><div id="board"></div></div>
+<div id="teams"></div>
+<div class="row"><button id="add">Add a team</button></div>
+<p>100–300: translate, explain, grammar. 400–500: speak. Tap a value to open the clue.</p>
+<div id="modal" role="dialog" aria-modal="true"><div id="box">
+<div id="h"></div><p id="q"></p><p id="a" hidden></p>
+<div class="row"><button id="show">Show answer</button><button id="close">Back to board</button></div>
+<div class="row" id="score"></div>
+</div></div>
+<script>
+const C=[
+["Opposites",[
+["Translate into English and give the opposite:\nдешёвый","cheap ↔ expensive (дорогой)"],
+["Say the opposites:\nclean, full, fast","dirty, empty, slow"],
+["Tall or high?\n1) She is very ___.\n2) The village is ___ in the mountains.","1) tall (люди, здания, деревья)\n2) high (высота над уровнем моря, уровень)"],
+["Ask your partner 3 questions using: easy, difficult, quiet. Your partner answers in full sentences.","Sample: Is English grammar difficult for you? What is easy for you to cook? Do you live in a quiet neighbourhood?"],
+["Compare life in a big city and in a small village. Use at least 4 adjectives and give your opinion.","Sample: A city is big and fast, but it can be expensive and dirty. A village is quiet and clean. I prefer…"]]],
+["Home & phrases",[
+["Translate:\nМожешь включить свет?","Can you turn on the light?"],
+["Explain in English:\nstuffy","A stuffy room has no fresh air. You want to open the window."],
+["Too: translate both.\n1) Мне тоже нравится этот фильм.\n2) Этот кофе слишком горячий.","1) I like this film too.\n2) This coffee is too hot."],
+["What do you do at home to save electricity? Name 3 things.","Sample: I turn off the lights and the TV. I don’t leave my charger plugged in."],
+["Describe your flat or your dream flat in 5 sentences. Use: small / big, quite, empty, quiet, favorite.","Sample: I live in a small flat. It’s quite empty. My favorite room is…"]]],
+["Food & drink",[
+["Translate into English:\nговядина, баранина, свинина","beef, lamb, pork"],
+["Give the British word:\nzucchini, eggplant, shrimp","courgette, aubergine, prawn"],
+["Guess the word:\n1) a pink fish\n2) water with bubbles\n3) long, thin food from Italy or Asia","1) salmon\n2) sparkling water\n3) noodles"],
+["What do you usually have for breakfast? Do you drink strong or weak tea or coffee?","Sample: I usually have cereal. I drink strong coffee in the morning, but I prefer weak tea."],
+["Role-play: order a meal in a restaurant. Use 3 of these: lettuce, herbs, peas, chilli, lamb, sparkling water.","Sample: Could I have the lamb with peas and herbs, please? No chilli. And some sparkling water."]]],
+["Health",[
+["Translate:\nУ меня болит голова. (2 ways)","I have a headache. / My head hurts."],
+["Hurt or hurts?\n1) My teeth ___.\n2) My back ___.\n3) My feet ___.","1) hurt\n2) hurts\n3) hurt"],
+["Correct the mistake:\n“I have a neckache and my eyes hurts.”","My neck hurts and my eyes hurt.\n(neck не используется с -ache)"],
+["Role-play: you are at the doctor’s. Describe 3 problems. Your partner gives advice.","Sample: I have a stomach ache, my ear hurts and my legs hurt. – You should rest and drink water."],
+["“It depends.” How do you feel when you are ill? Do you go to the doctor or stay at home? Explain what it depends on.","Sample: It depends on how bad it is. If I only have a headache, I stay at home…"]]],
+["Things",[
+["Translate:\nзарядка, кошелёк, ключ","a charger, a wallet (a purse – BrE), a key"],
+["A or an?\n___ umbrella, ___ car, ___ identity card, ___ newspaper","an umbrella, a car, an identity card, a newspaper"],
+["Explain the difference:\nheadphones / earphones\na diary / a calendar","Headphones go over your head; earphones (earbuds) go in your ears. In a diary you write notes or plans; a calendar shows days and dates."],
+["What’s in your bag? Name 5 things and say why you need them.","Sample: I have glasses, tissues, a pen, my keys and a bank card. I use the card to buy things."],
+["You can take only 3 things on a trip: a laptop, sunglasses, a notebook, a charger, an umbrella, a wallet. Choose and persuade your team.","Sample: I want to single out a few things. First, a wallet, because… It depends on the weather."]]]];
+const $=i=>document.getElementById(i);
+const teams=[{n:"Team 1",s:0},{n:"Team 2",s:0}];
+let tile,val;
+function make(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+C.forEach(c=>$("board").append(make("div",c[0],"cat")));
+for(let r=0;r<5;r++)C.forEach(c=>{
+const b=make("button",(r+1)*100,"t");
+b.onclick=()=>{tile=b;val=(r+1)*100;$("h").textContent=c[0]+", "+val;$("q").textContent=c[1][r][0];$("a").textContent=c[1][r][1];$("a").hidden=true;scores();$("modal").style.display="flex";$("show").focus()};
+$("board").append(b)});
+function draw(){$("teams").replaceChildren(...teams.map(t=>{
+const d=make("div","","team"),i=make("input","");i.value=t.n;i.setAttribute("aria-label","Team name");i.oninput=()=>t.n=i.value;
+d.append(i,make("b",t.s));return d}))}
+function scores(){$("score").replaceChildren(...teams.flatMap(t=>[1,-1].map(k=>{
+const b=make("button",t.n+(k>0?" +":" −")+val);b.onclick=()=>{t.s+=k*val;draw()};return b})))}
+function shut(){$("modal").style.display="none";tile.classList.add("used")}
+$("show").onclick=()=>$("a").hidden=false;
+$("close").onclick=shut;
+document.onkeydown=e=>{if(e.key==="Escape"&&$("modal").style.display==="flex")shut()};
+$("add").onclick=()=>{if(teams.length<4){teams.push({n:"Team "+(teams.length+1),s:0});draw()}};
+draw();
+</script>
+</body>
+</html>
