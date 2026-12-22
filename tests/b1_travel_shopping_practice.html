@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boarding Pass to B1</title>
+<style>
+:root{--bg:#cdeaf7;--card:#fff;--ink:#1b2a4a;--pop:#d9366f;--sun:#ffd23f;--ok:#c9f2d3;--no:#ffd6d6;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#10192e;--card:#1c2945;--ink:#eef2ff;--ok:#1d5a38;--no:#6e2b37;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Trebuchet MS",system-ui,sans-serif}
+main{max-width:860px;margin:auto;padding:16px}h1{font-size:2rem;margin:8px 0}
+section{background:var(--card);border-radius:18px;margin:20px 0;padding:18px;border-left:14px dashed var(--sun)}
+h2{margin:0 0 8px;font-size:1.25rem}
+button{font:inherit;font-weight:700;border:2px solid var(--ink);border-radius:30px;background:var(--sun);color:#1b2a4a;padding:4px 14px;cursor:pointer;box-shadow:2px 3px 0 var(--ink);margin:3px}
+button:active{transform:translate(2px,3px);box-shadow:none}
+input,textarea{font:inherit;color:var(--ink);background:transparent;border:2px solid #8aa0c8;border-radius:8px;padding:3px 8px;max-width:100%}
+textarea{width:100%;min-height:80px}
+input.ok{background:var(--ok)}input.no{background:var(--no)}
+.w{display:grid;grid-template-columns:auto 1fr 1fr;gap:2px 10px;align-items:center;border-bottom:1px dotted #8aa0c8;padding:4px 0}
+.w i{font-style:normal;opacity:.75}.w.heard{background:var(--ok)}
+.ans{color:var(--pop);font-weight:700}
+.bank{border:2px dashed var(--pop);border-radius:10px;padding:6px 12px}
+li{margin:10px 0}
+@media(max-width:520px){.w{grid-template-columns:auto 1fr}.w span:last-child{grid-column:2}}
+</style>
+</head>
+<body>
+<main>
+<h1>✈️ Boarding Pass to B1 🛍️</h1>
+<section>
+<h2>🎧 Warm-up: слушай и повторяй</h2>
+<p>Нажми ▶, послушай и повтори вслух. Прослушано: <b id="count">0</b>. <label><input type="checkbox" id="slow"> медленнее</label></p>
+<p id="voice" role="status"></p>
+<div id="vocab"></div>
+<p><b>Grammar:</b> Present Perfect (have/has + V3): опыт и результат сейчас (yet, already, just, since, for). Past Simple: законченное время (yesterday, ago, last week).</p>
+</section>
+<div id="ex"></div>
+<section>
+<h2>📋 Твои ответы учителю</h2>
+<p>Имя: <input id="name"></p>
+<button id="copy">Скопировать ответы (задания 7–8)</button> <span id="msg" role="status"></span>
+<textarea id="out" hidden></textarea>
+</section>
+</main>
+<script>
+const V=`collect / pick up your baggage|kəˈlekt, pɪk ʌp jər ˈbæɡɪdʒ|получить багаж
+board the plane|bɔːrd ðə pleɪn|сесть на самолёт
+go through customs|ɡoʊ θruː ˈkʌstəmz|пройти таможню
+get a boarding pass|ɡet ə ˈbɔːrdɪŋ pæs|получить посадочный талон
+show your passport|ʃoʊ jər ˈpæspɔːrt|показать паспорт
+drop off your bag|drɑːp ɔːf jər bæɡ|сдать багаж
+go through security check|ɡoʊ θruː sɪˈkjʊrəti tʃek|пройти досмотр
+check in for your flight|tʃek ɪn fər jər flaɪt|зарегистрироваться на рейс
+go through passport control|ɡoʊ θruː ˈpæspɔːrt kənˈtroʊl|пройти паспортный контроль
+take a trolley|teɪk ə ˈtrɑːli|взять тележку
+scales|skeɪlz|весы
+permitted weight allowance|pərˈmɪtɪd weɪt əˈlaʊəns|разрешённая норма веса
+prohibited items|proʊˈhɪbɪtɪd ˈaɪtəmz|запрещённые предметы
+shop / store|ʃɑːp, stɔːr|магазин
+bookshop|ˈbʊkʃɑːp|книжный
+shoe shop|ˈʃuː ʃɑːp|обувной
+electronics shop|ɪˌlekˈtrɑːnɪks ʃɑːp|магазин электроники
+pharmacy / chemist's|ˈfɑːrməsi, ˈkemɪsts|аптека
+robot vacuum cleaner|ˈroʊbɑːt ˈvækjuːm ˌkliːnər|робот-пылесос
+tablet|ˈtæblət|планшет
+greengrocer's|ˈɡriːnˌɡroʊsərz|овощная лавка
+cafe|kæˈfeɪ|кафе
+turkey|ˈtɜːrki|индейка
+butcher's|ˈbʊtʃərz|мясная лавка
+dry cleaner's|ˌdraɪ ˈkliːnərz|химчистка
+clothes shop|ˈkloʊðz ʃɑːp|магазин одежды
+stationer's / newsagent's|ˈsteɪʃənərz, ˈnuːzˌeɪdʒənts|канцтовары / газетный киоск
+sports shop|ˈspɔːrts ʃɑːp|спортивный магазин
+baker's / bakery|ˈbeɪkərz, ˈbeɪkəri|булочная
+pastries|ˈpeɪstriz|выпечка
+buns|bʌnz|булочки
+department store|dɪˈpɑːrtmənt stɔːr|универмаг
+hairdresser's|ˈherˌdresərz|парикмахерская
+supermarket|ˈsuːpərˌmɑːrkɪt|супермаркет
+shopping centre|ˈʃɑːpɪŋ ˌsentər|торговый центр
+hairstyle / hair|ˈherstaɪl, her|причёска / волосы
+trim straight|trɪm streɪt|подровнять прямо
+Who cuts your hair?|huː kʌts jər her|Кто тебя стрижёт?`.split("\n").map(l=>l.split("|"));
+const E=[
+["1. Listen and write ✍️","Послушай и напечатай.",["scales","department store","pastries","boarding pass","dry cleaner's","turkey","prohibited items"].map(w=>({s:w,q:"___",a:[w]}))],
+["2. По-английски, пожалуйста","Напиши перевод.",[["тележка","trolley"],["аптека","pharmacy|chemist's|chemist"],["планшет","tablet"],["булочки","buns"],["пройти таможню","go through customs"],["сдать багаж","drop off your bag|drop off your baggage|drop off your luggage"],["овощная лавка","greengrocer's|greengrocers"]].map(x=>({q:x[0]+": ___",a:[x[1]]}))],
+["3. Where can you…? 🏬","Напиши название места.",[["buy sausages and steak","butcher's|butchers"],["get a haircut","hairdresser's|hairdressers"],["buy a newspaper","newsagent's|newsagents"],["buy fresh bread","baker's|bakery|bakers"],["buy trainers for the gym","sports shop|shoe shop"],["buy a novel","bookshop|bookstore"],["find many shops in one building","shopping centre|shopping center|mall"]].map(x=>({q:"Where can you "+x[0]+"? At the ___",a:[x[1]]}))],
+["4. Missing verbs 🧩","Вставь глагол или фразовый глагол.",[["___ the plane","board"],["___ your passport","show"],["___ for your flight","check in"],["___ your baggage after landing","collect|pick up"],["___ through security check","go"],["___ a trolley","take|get"]].map(x=>({q:x[0],a:[x[1]]}))],
+["5. At the hairdresser's and more 💇","Используй слова из рамки, каждое один раз.",[["My hair is too long. Could you just ___ it, please?","trim"],["I want a new ___ for summer.","hairstyle"],["Cut it ___ at the back, please.","straight"],["Your bag is over the weight ___.","allowance"],["She bought a robot ___ cleaner.","vacuum"],["Who ___ your hair?","cuts"]].map(x=>({q:x[0],a:[x[1]]})),true],
+["6. Present Perfect or Past Simple? ⏳","Раскрой скобки или вставь since / for / yet.",[["I ___ (lose) my ticket yesterday.",["lost"]],["We ___ already ___ (check) in.",["have","checked"]],["She ___ just ___ (buy) a tablet.",["has","bought"]],["___ you ever ___ (miss) a flight?",["Have","missed"]],["I ___ (go) to the pharmacy two hours ago.",["went"]],["He has worked at the bakery ___ 2022.",["since"]],["We have waited ___ forty minutes.",["for"]],["The plane hasn't landed ___.",["yet"]]].map(x=>({q:x[0],a:x[1]}))]
+];
+const P=[
+["7. Your answers 💬","Ответь 2–3 предложениями.",[["Have you ever had a problem at an airport? What happened?","Yes, I have. Last summer my suitcase arrived a day late."],["Do you prefer a supermarket or small shops? Why?","I prefer small shops because the food is fresh and people are friendly."],["Who cuts your hair? When did you last go there?","My aunt cuts my hair. I went to her three weeks ago."],["What have you already bought this week? What haven't you bought yet?","I've already bought some fruit. I haven't bought a present yet."]]],
+["8. Role-play on paper 🎭","Напиши диалог из 6 реплик.",[["Check-in desk: your bag is too heavy.","– Please put your bag on the scales.\n– Is it OK?\n– I'm afraid it's two kilos over.\n– Can I move some things to my hand luggage?\n– Of course.\n– Thank you!"],["Electronics shop: you want a tablet.","– Can I help you?\n– I'm looking for a tablet.\n– How about this one?\n– How much is it?\n– It's 200 dollars.\n– Great, I'll take it."]]]
+];
+const $=id=>document.getElementById(id);
+function el(t,x,c){const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e}
+function btn(x,f){const b=el("button",x);b.type="button";b.onclick=f;return b}
+function mix(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+const synth=window.speechSynthesis;let voice=null;
+function pick(){if(!synth)return;const v=synth.getVoices();
+voice=v.find(x=>/Google US English/i.test(x.name))||v.find(x=>/Samantha/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null;
+$("voice").textContent=voice?"Голос: "+voice.name:"Английский голос пока не найден."}
+function say(t){if(!synth){$("voice").textContent="Этот браузер не поддерживает озвучку. Открой файл в Chrome или Safari.";return}
+if(!voice)pick();synth.cancel();const u=new SpeechSynthesisUtterance(t.replace(/ \/ /g,", "));u.lang="en-US";if(voice)u.voice=voice;u.rate=$("slow").checked?.65:.9;
+u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))$("voice").textContent="Не получилось воспроизвести звук. Проверь громкость и попробуй ещё раз."};synth.speak(u)}
+if(synth){pick();synth.onvoiceschanged=pick}else $("voice").textContent="Озвучка в этом браузере недоступна.";
+let heard=0;
+V.forEach(([w,ipa,ru])=>{const r=el("div",null,"w"),b=btn("▶",()=>{say(w);if(!r.classList.contains("heard")){r.classList.add("heard");$("count").textContent=++heard+" из "+V.length}});b.setAttribute("aria-label","Listen: "+w);
+const s=el("span");s.append(el("b",w),el("br"),el("i","/"+ipa+"/"));r.append(b,s,el("span",ru));$("vocab").append(r)});
+const norm=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/haven't/g,"have not").replace(/hasn't/g,"has not").replace(/'ve\b/g," have").replace(/[.,!?]/g,"").replace(/\s+/g," ").trim().replace(/^(a|an|the) /,"");
+const good=(v,a)=>a.split("|").some(x=>norm(x)===norm(v)||(x==="has"&&norm(v)==="'s"));
+function card(title,task){const s=el("section");s.append(el("h2",title),el("p",task));$("ex").append(s);return s}
+E.forEach(([t,task,items,bank])=>{const s=card(t,task),ol=el("ol"),all=[],res=el("b");res.setAttribute("role","status");
+if(bank)s.append(el("p",mix(items.map(i=>i.a[0])).join("  •  "),"bank"));
+mix(items).forEach(it=>{const li=el("li"),key=el("span",null,"ans");key.hidden=true;key.textContent=" ✔ "+it.a.map(a=>a.split("|").join(" или ")).join(", ");
+if(it.s)li.append(btn("▶ Listen",()=>say(it.s)));
+it.q.split("___").forEach((part,i)=>{if(i){const a=it.a[i-1],n=el("input");n.size=Math.max(10,a.split("|")[0].length+2);n.autocomplete="off";n.spellcheck=false;n.setAttribute("aria-label","answer");n.oninput=()=>n.className="";all.push([n,a]);li.append(n)}li.append(part)});
+li.append(key);ol.append(li)});
+s.append(ol,btn("Проверить",()=>{let k=0;all.forEach(([n,a])=>{const ok=good(n.value,a);n.className=ok?"ok":"no";k+=ok});res.textContent=" "+k+" / "+all.length+(k===all.length?" 🎉":"")}),
+btn("Показать ответы",()=>s.querySelectorAll(".ans").forEach(x=>x.hidden=!x.hidden)),
+btn("Заново",()=>{all.forEach(([n])=>{n.value="";n.className=""});res.textContent="";s.querySelectorAll(".ans").forEach(x=>x.hidden=true)}),res)});
+const prod=[];
+P.forEach(([t,task,items])=>{const s=card(t,task);items.forEach(([q,m])=>{const box=el("p",q),ta=el("textarea"),ex=el("p","Пример (возможны другие ответы):\n"+m,"ans");ex.style.whiteSpace="pre-line";ex.hidden=true;ta.setAttribute("aria-label",q);prod.push([q,ta]);s.append(box,ta,btn("Показать пример",()=>ex.hidden=!ex.hidden),ex)})});
+$("copy").onclick=async()=>{if(!prod.some(p=>p[1].value.trim())){$("msg").textContent="Сначала напиши хотя бы один ответ.";return}
+const text="Student: "+($("name").value||"—")+"\n\n"+prod.map(([q,t],i)=>(i+1)+". "+q+"\n"+(t.value.trim()||"(нет ответа)")).join("\n\n"),o=$("out");
+let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch(e){o.hidden=false;o.value=text;o.select();try{ok=document.execCommand("copy")}catch(_){}}
+$("msg").textContent=ok?"Скопировано! Вставь в чат учителю.":"Выдели текст ниже и скопируй вручную."};
+</script>
+</body>
+</html>
