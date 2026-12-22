@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Days and months, A1</title>
+<meta name="claude:search" content="An English A1 worksheet about days of the week and months. Students listen to words, type answers, check them and copy their own writing. Bright wall-calendar design with Russian instructions.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#dfe6ff;--card:#fff;--ink:#1b1d3a;--blue:#2340d9;--on:#fff;--sun:#ffcf33;--red:#d9362b;--ok:#087a50;--soft:#f0f3ff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#14152b;--card:#20223f;--ink:#f1f2ff;--blue:#8fa2ff;--on:#14152b;--sun:#8a6a00;--red:#ff8278;--ok:#5fdca8;--soft:#2b2e52}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#14152b;--card:#20223f;--ink:#f1f2ff;--blue:#8fa2ff;--on:#14152b;--sun:#8a6a00;--red:#ff8278;--ok:#5fdca8;--soft:#2b2e52}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 14px 50px}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.25;margin:0 0 10px}
+h1{font-size:clamp(1.6rem,7vw,2.8rem)}h2{font-size:1.3rem;margin-top:34px}h3{font-size:1rem}
+section{background:var(--card);border-radius:8px 8px 22px 22px;border-top:14px solid var(--blue);padding:28px 16px 18px;margin:16px 0;position:relative}
+section::before{content:"";position:absolute;top:-9px;left:24px;right:24px;height:22px;background:radial-gradient(circle,var(--bg) 6px,var(--ink) 7px,transparent 8px) 0 0/44px 22px repeat-x}
+.words{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}
+.word{border:2px solid var(--ink);border-radius:10px;background:var(--card);color:inherit;font:inherit;padding:8px;cursor:pointer;text-align:left}
+.word b{display:block;font-size:1.1rem}.word small{display:block}.word.we{background:var(--sun)}
+.word.heard{box-shadow:inset 0 -6px var(--ok)}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{border:0;border-radius:30px;background:var(--blue);color:var(--on);font-weight:800;padding:8px 16px;cursor:pointer;margin:4px 6px 0 0}
+.btn.alt{background:var(--soft);color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--blue)}
+.row>span{flex:1 1 240px}
+input,textarea,select{background:var(--soft);border:2px solid transparent;border-radius:8px;padding:7px 10px;max-width:100%}
+.row input{width:190px}
+textarea{width:100%;min-height:60px}
+input.good{border-color:var(--ok)}input.bad{border-color:var(--red)}
+.note{flex-basis:100%;font-weight:700}.note:empty{display:none}
+.score{font-weight:800;margin-left:6px}
+</style>
+</head>
+<body><main>
+<h1>Days of the week and months</h1>
+<p>Сначала послушай слова и повтори их вслух. Потом печатай ответы сам(а). Дни и месяцы в английском пишутся с большой буквы.</p>
+<label>Голос <select id="voice"></select></label>
+<label><input type="checkbox" id="slow"> медленнее</label>
+<p id="audio" role="status"></p>
+
+<h2>Слова: нажми и послушай</h2>
+<section><h3>Дни недели</h3><div class="words" id="days"></div></section>
+<section><h3>Месяцы</h3><div class="words" id="months"></div></section>
+<p id="heard" class="score"></p>
+<div id="ex"></div>
+
+<h2>Теперь о себе</h2>
+<p>Здесь нет одного правильного ответа. Пиши полными предложениями, затем скопируй и отправь учителю.</p>
+<section id="prod"><label>Твоё имя <input id="name"></label></section>
+<button class="btn" id="copy">Скопировать мои ответы</button>
+<p id="copied" role="status"></p>
+<textarea id="out" hidden readonly aria-label="Ответы для копирования"></textarea>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const el=(tag,props,parent)=>{const e=Object.assign(document.createElement(tag),props);if(parent)parent.append(e);return e};
+const DAYS=[['Monday','ˈmʌndeɪ','понедельник'],['Tuesday','ˈtuːzdeɪ','вторник'],['Wednesday','ˈwenzdeɪ','среда'],['Thursday','ˈθɜːrzdeɪ','четверг'],['Friday','ˈfraɪdeɪ','пятница'],['Saturday','ˈsætərdeɪ','суббота'],['Sunday','ˈsʌndeɪ','воскресенье']];
+const MONTHS=[['January','ˈdʒænjueri','январь'],['February','ˈfebrueri','февраль'],['March','mɑːrtʃ','март'],['April','ˈeɪprəl','апрель'],['May','meɪ','май'],['June','dʒuːn','июнь'],['July','dʒuˈlaɪ','июль'],['August','ˈɔːɡəst','август'],['September','sepˈtembər','сентябрь'],['October','ɑːkˈtoʊbər','октябрь'],['November','noʊˈvembər','ноябрь'],['December','dɪˈsembər','декабрь']];
+
+const synth=window.speechSynthesis;let voices=[];
+function loadVoices(){
+  if(!synth)return;
+  const keep=$('voice').value;
+  voices=synth.getVoices().filter(v=>/^en/i.test(v.lang));
+  const rank=v=>/google us english/i.test(v.name)?0:/samantha/i.test(v.name)?1:/natural/i.test(v.name)&&/en[-_]US/i.test(v.lang)?2:/en[-_]US/i.test(v.lang)?3:4;
+  voices.sort((a,b)=>rank(a)-rank(b));
+  $('voice').replaceChildren(...voices.map(v=>el('option',{value:v.name,textContent:v.name})));
+  if(voices.some(v=>v.name===keep))$('voice').value=keep;
+}
+function say(text){
+  if(!synth){$('audio').textContent='Этот браузер не умеет озвучивать. Открой страницу в Chrome или Safari.';return}
+  synth.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='en-US';u.voice=voices.find(v=>v.name===$('voice').value)||null;
+  u.rate=$('slow').checked?0.6:0.9;
+  u.onstart=()=>$('audio').textContent='';
+  u.onerror=e=>{if(!/interrupted|canceled/.test(e.error))$('audio').textContent='Звук не запустился. Проверь громкость или выбери другой голос.'};
+  synth.speak(u);
+}
+loadVoices();if(synth)synth.onvoiceschanged=loadVoices;
+
+const heard=new Set();
+const count=()=>$('heard').textContent=`Прослушано слов: ${heard.size} из 19`;
+for(const [box,list] of [['days',DAYS],['months',MONTHS]])list.forEach(([w,ipa,ru])=>{
+  const b=el('button',{className:'word'+(/^S(a|u)/.test(w)?' we':''),innerHTML:`<b>🔊 ${w}</b><small>[${ipa}]</small><small>${ru}</small>`},$(box));
+  b.onclick=()=>{say(w);heard.add(w);b.classList.add('heard');count()};
+});
+count();
+
+// [вопрос, ответ]; у диктанта вопрос пустой
+const dict=s=>s.split(' ').map(w=>['',w]);
+const EX=[
+['Дни 1. Listen and write',dict('Thursday Monday Saturday Tuesday Sunday Friday Wednesday')],
+['Дни 2. Напиши по-английски',[['среда','Wednesday'],['воскресенье','Sunday'],['вторник','Tuesday'],['пятница','Friday'],['понедельник','Monday'],['четверг','Thursday'],['суббота','Saturday']]],
+['Дни 3. Complete the sentences',[['Today is Monday. Tomorrow is …','Tuesday'],['Today is Friday. Yesterday was …','Thursday'],['The day after Friday is …','Saturday'],['The day before Thursday is …','Wednesday'],['Saturday and … are the weekend.','Sunday'],['The first school day of the week is …','Monday'],['The last school day of the week is …','Friday']]],
+['Дни 4. Собери слово из букв',[['y · a · r · F · d · i','Friday'],['n · e · d · s · a · W · e · y · d','Wednesday'],['n · y · a · M · d · o','Monday'],['t · r · a · S · d · u · a · y','Saturday'],['r · u · h · s · T · y · a · d','Thursday'],['s · u · T · y · a · e · d','Tuesday']]],
+['Месяцы 1. Which month is it?',[['Halloween 🎃','October'],['Valentine’s Day 💘','February'],['Christmas 🎄','December'],['April Fools’ Day 🤡 is on the 1st of …','April'],['School starts in Poland and Russia 🎒','September'],['New Year’s Day 🎆','January'],['The first month of summer ☀️','June'],['Women’s Day 🌷 is on the 8th of …','March']]],
+['Месяцы 2. What’s missing?',[['April, …, June','May'],['October, …, December','November'],['June, …, August','July'],['January, …, March','February'],['August, …, October','September'],['March, …, May','April'],['July, …, September','August']]],
+['Месяцы 3. Listen and write',dict('August January November March July May')]
+];
+const norm=s=>s.trim().replace(/[.!]$/,'').toLowerCase();
+EX.forEach(([title,items],n)=>{
+  if(n==0)el('h2',{textContent:'Дни недели'},$('ex'));
+  if(n==4)el('h2',{textContent:'Месяцы'},$('ex'));
+  const s=el('section',{},$('ex'));el('h3',{textContent:title},s);
+  const rows=items.map(([q,a],i)=>{
+    const r=el('div',{className:'row'},s),label=el('span',{textContent:`${i+1}. ${q}`},r);
+    if(!q){const p=el('button',{className:'btn alt',textContent:'🔊 Слушать'},label);p.onclick=()=>say(a)}
+    const inp=el('input',{autocomplete:'off',spellcheck:false,ariaLabel:`${title}, ${i+1}`},r);
+    inp.setAttribute('autocapitalize','off');
+    const note=el('div',{className:'note'},r);
+    inp.oninput=()=>{inp.className='';note.textContent='';score.textContent=''};
+    return{inp,note,a};
+  });
+  const btn=(t,c,f)=>{el('button',{className:'btn '+c,textContent:t},s).onclick=f};
+  btn('Проверить','',()=>{
+    let ok=0;
+    rows.forEach(({inp,note,a})=>{
+      const v=inp.value.trim(),good=norm(v)===a.toLowerCase();
+      ok+=good;inp.className=good?'good':'bad';
+      note.textContent=good?(v[0]===a[0]?'✓ Верно':'✓ Верно, но пиши с большой буквы'):v?'✗ Попробуй ещё раз':'✗ Нет ответа';
+    });
+    score.textContent=`${ok} из ${rows.length}`;
+  });
+  btn('Показать ответы','alt',()=>rows.forEach(r=>r.note.textContent='Ответ: '+r.a));
+  btn('Начать заново','alt',()=>rows.forEach(r=>{r.inp.value='';r.inp.oninput()}));
+  const score=el('span',{className:'score'},s);score.setAttribute('role','status');
+});
+
+const Q=['What day is it today?','What is your favourite day? Why?','What do you do on Saturdays?','When is your birthday? (month)','What is your favourite month? Why?','Write about your week: On Monday I …'];
+const areas=Q.map((q,i)=>{const l=el('label',{textContent:`${i+1}. ${q}`},$('prod'));l.style.display='block';l.style.marginTop='12px';return el('textarea',{},l)});
+const fields=[$('name'),...areas];
+try{const d=JSON.parse(localStorage.getItem('dm-draft'))||[];fields.forEach((f,i)=>f.value=d[i]||'')}catch(e){}
+fields.forEach(f=>f.addEventListener('input',()=>{$('copied').textContent='';try{localStorage.setItem('dm-draft',JSON.stringify(fields.map(x=>x.value)))}catch(e){}}));
+$('copy').onclick=async()=>{
+  const out=$('out');
+  if(!areas.some(a=>a.value.trim())){$('copied').textContent='Сначала напиши хотя бы один ответ.';return}
+  const text=`Name: ${$('name').value.trim()||'—'}\n\n`+Q.map((q,i)=>`${i+1}. ${q}\n${areas[i].value.trim()||'—'}`).join('\n\n');
+  out.value=text;out.hidden=false;out.style.minHeight='220px';
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}catch(e){out.select();try{ok=document.execCommand('copy')}catch(_){}}
+  $('copied').textContent=ok?'Скопировано! Вставь в сообщение учителю.':'Не получилось скопировать автоматически: выдели текст ниже и скопируй вручную.';
+};
+</script>
+</body>
+</html>
