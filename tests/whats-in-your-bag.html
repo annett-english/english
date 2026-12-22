@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What’s in your bag? A1</title>
+<meta name="claude:search" content="Interactive A1 English lesson about everyday objects, plurals, possessives, present simple and present continuous. Learners listen to words, type answers, check them and copy their open answers. Word cards look like luggage tags.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Nunito:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#dff3ee;--card:#fff;--ink:#17264d;--pop:#ff5a3c;--tag:#ffd645;--ok:#087f4f;--no:#c4273f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a33;--card:#1b2847;--ink:#eef3ff;--ok:#5ee0a4;--no:#ff8c9d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#101a33;--card:#1b2847;--ink:#eef3ff;--ok:#5ee0a4;--no:#ff8c9d;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:800px;margin:auto;padding:16px}
+h1,h2{font-family:Unbounded,system-ui,sans-serif;line-height:1.2}
+h1{font-size:clamp(28px,8vw,52px);margin:24px 0 8px}
+h2{font-size:20px;margin:0 0 8px}
+section{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:18px;margin:22px 0;box-shadow:6px 6px 0 var(--pop)}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{background:var(--tag);color:#17264d;border:2px solid #17264d;border-radius:6px 14px 14px 6px;padding:6px 12px 6px 26px;position:relative;text-align:left;font:inherit;line-height:1.3;cursor:pointer}
+.tag:before{content:"";position:absolute;left:8px;top:calc(50% - 5px);width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid #17264d}
+.tag b{display:block;font-weight:900}.tag small{display:block}
+button.b{font:900 15px Nunito,sans-serif;background:var(--ink);color:var(--card);border:0;border-radius:99px;padding:10px 18px;margin:8px 6px 0 0;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pop);outline-offset:2px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:7px 10px;max-width:100%}
+textarea{width:100%;min-height:64px}
+.q{margin:12px 0}.q input{width:100%}
+.good input,input.good{border-color:var(--ok);border-width:3px}
+.bad input,input.bad{border-color:var(--no);border-width:3px}
+.ans{color:var(--ok);font-weight:900}.res{font-weight:900}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:460px}
+td,th{border:1px solid var(--ink);padding:6px;text-align:left}td input{width:100%}
+.bank{background:var(--bg);border-radius:10px;padding:8px 12px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>What’s in your bag? 🎒</h1>
+<p>Уровень A1: вещи, множественное число, my / your / his, Present Simple и Present Continuous.</p>
+
+<section>
+<h2>Слова: нажми и послушай</h2>
+<p>Задание: прослушай каждое слово и повтори вслух 2 раза.</p>
+<label>Голос <select id="voice"></select></label>
+<label><input type="checkbox" id="slow"> медленно</label>
+<div class="tags" id="words"></div>
+<h2 style="margin-top:18px">Singular и plural</h2>
+<div class="tags" id="plur"></div>
+<p>Обычно +s: a key → keys. После ch, s, x +es: a watch → watches. Согласная + y → ies: a diary → diaries.<br><b>Glasses, sunglasses, scissors, headphones, earphones</b> — во множественном числе: My glasses <b>are</b> new.</p>
+<h2>Чьё это?</h2>
+<div class="tags" id="poss"></div>
+</section>
+
+<div id="ex"></div>
+
+<section>
+<h2>9. Итоги</h2>
+<p id="total" class="res" aria-live="polite"></p>
+<label><input type="checkbox"> Я называю вещи из сумки</label><br>
+<label><input type="checkbox"> Я знаю women, men, children, people</label><br>
+<label><input type="checkbox"> Я различаю I read и I am reading</label>
+<p><input id="name" placeholder="Твоё имя" aria-label="Твоё имя"></p>
+<button class="b" id="test">🔊 Проверить звук</button>
+<button class="b" id="copy">Скопировать мои ответы (7–8)</button>
+<p id="msg" aria-live="polite"></p>
+<textarea id="out" aria-label="Мои ответы" hidden></textarea>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,h,c)=>{const e=document.createElement(t);e.innerHTML=h||'';if(c)e.className=c;return e};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* audio */
+let voices=[];
+function loadVoices(){
+ if(!window.speechSynthesis)return;
+ voices=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));
+ const rank=v=>/Google US English/i.test(v.name)?0:/Samantha|Саманта/i.test(v.name)?1:/en[-_]US/.test(v.lang)?2:3;
+ voices.sort((a,b)=>rank(a)-rank(b));
+ $('#voice').replaceChildren(...voices.map((v,i)=>new Option(v.name,i)));
+}
+loadVoices();
+if(window.speechSynthesis)speechSynthesis.onvoiceschanged=loadVoices;
+function say(t){
+ if(!window.speechSynthesis){alertMsg('Этот браузер не поддерживает озвучку. Открой страницу в Chrome или Safari.');return}
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t),v=voices[$('#voice').value||0];
+ u.lang='en-US';if(v)u.voice=v;u.rate=$('#slow').checked?.65:.9;
+ speechSynthesis.speak(u);
+}
+function alertMsg(t){$('#msg').textContent=t}
+
+function tags(id,str){str.split(';').forEach(s=>{const[w,ipa,ru]=s.split('|');const b=el('button',`<b>🔊 ${w}</b><small>${ipa}</small><small>${ru}</small>`,'tag');b.onclick=()=>say(w.replace(/→/g,','));$('#'+id).append(b)})}
+tags('words','a pen|/pen/|ручка;a lamp|/læmp/|лампа;a ticket|/ˈtɪkɪt/|билет;a bank card|/ˈbæŋk kɑːrd/|банковская карта;a mask|/mæsk/|маска;a calendar|/ˈkælɪndər/|календарь;a piece of paper|/ə ˌpiːs əv ˈpeɪpər/|лист бумаги;a notebook|/ˈnoʊtbʊk/|блокнот, тетрадь;earphones|/ˈɪrfoʊnz/|наушники-вкладыши;a watch|/wɑːtʃ/|наручные часы;a dictionary|/ˈdɪkʃəneri/|словарь;headphones|/ˈhedfoʊnz/|большие наушники;a purse|/pɜːrs/|сумочка, кошелёк;scissors|/ˈsɪzərz/|ножницы;a tablet|/ˈtæblət/|планшет;a bag|/bæɡ/|сумка;a photo|/ˈfoʊtoʊ/|фото;an umbrella|/ʌmˈbrelə/|зонт;a phone|/foʊn/|телефон;a key|/kiː/|ключ;an identity card|/aɪˈdentəti kɑːrd/|удостоверение личности;a pencil|/ˈpensəl/|карандаш;a laptop|/ˈlæptɑːp/|ноутбук;a magazine|/ˌmæɡəˈziːn/|журнал;a wallet|/ˈwɑːlɪt/|бумажник;glasses|/ˈɡlæsɪz/|очки;a coin|/kɔɪn/|монета;sunglasses|/ˈsʌnɡlæsɪz/|солнечные очки;a newspaper|/ˈnuːzpeɪpər/|газета;a charger|/ˈtʃɑːrdʒər/|зарядка;a file|/faɪl/|папка, файл;a diary|/ˈdaɪəri/|дневник, ежедневник;a tissue|/ˈtɪʃuː/|бумажный платочек');
+tags('plur','woman → women|/ˈwʊmən/ → /ˈwɪmɪn/|женщина → женщины;man → men|/mæn/ → /men/|мужчина → мужчины;child → children|/tʃaɪld/ → /ˈtʃɪldrən/|ребёнок → дети;person → people|/ˈpɜːrsən/ → /ˈpiːpəl/|человек → люди');
+tags('poss','my phone|/maɪ foʊn/|мой телефон;your phone|/jʊr foʊn/|твой, ваш;his phone|/hɪz foʊn/|его;her phone|/hɜːr foʊn/|её;our phone|/ˈaʊər foʊn/|наш;their phone|/ðer foʊn/|их');
+
+/* exercises 1-6 */
+const scored=[];
+function exercise(title,task,fill){
+ const s=el('section',`<h2>${title}</h2><p>${task}</p>`),items=[],box=el('div');
+ s.append(box);
+ const inp=(ans,parent,label)=>{const i=el('input');i.autocomplete='off';i.autocapitalize='off';i.spellcheck=false;i.setAttribute('aria-label',label);const a=el('span','','ans');parent.append(i,a);items.push({i,a,ans:ans.split('|')});return i};
+ fill(box,inp);
+ const res=el('p','','res'),norm=t=>t.toLowerCase().replace(/[’‘]/g,"'").replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim();
+ const check=el('button','Проверить','b'),show=el('button','Показать ответы','b'),reset=el('button','Заново','b');
+ const rec={ok:0,n:items.length};scored.push(rec);
+ check.onclick=()=>{rec.ok=0;items.forEach(x=>{const ok=x.ans.some(a=>norm(a)===norm(x.i.value));x.i.className=ok?'good':'bad';rec.ok+=ok});res.textContent=`Верно ${rec.ok} из ${rec.n}`;total()};
+ show.onclick=()=>items.forEach(x=>x.a.textContent=' ✔ '+x.ans[0]);
+ reset.onclick=()=>{items.forEach(x=>{x.i.value=x.i.className=x.a.textContent=''});rec.ok=0;res.textContent='';total()};
+ s.append(check,show,reset,res);$('#ex').append(s);
+}
+function total(){$('#total').textContent=`Упражнения 1–6: ${scored.reduce((a,r)=>a+r.ok,0)} из ${scored.reduce((a,r)=>a+r.n,0)}`}
+const list=(rows,before)=>(box,inp)=>mix(rows).forEach(([p,a])=>{const d=el('div',`<div>${p}</div>`,'q');box.append(d);if(before)before(d,a);inp(a,d,d.textContent)});
+
+exercise('1. Узнай слово','Выбери из трёх вариантов и напиши слово с a / an, где нужно.',
+ list([['☂️ зонт','an umbrella'],['👛 бумажник','a wallet'],['✂️ ножницы','scissors'],['🔌 зарядка','a charger'],['🔑 ключ','a key'],['📰 газета','a newspaper'],['🤧 бумажный платочек','a tissue'],['🪙 монета','a coin']],(d,a)=>{
+  const pool=['a mask','a file','a lamp','a tablet','a purse','glasses','a pencil','a calendar'];
+  d.append(el('div',mix([a,...mix(pool).slice(0,2)]).join(' / '),'bank'))}));
+
+exercise('2. Один → много','Напиши множественное число (без артикля).',
+ list([['one watch → two …','watches'],['one diary → three …','diaries'],['one child → four …','children'],['one woman → two …','women'],['one person → five …','people'],['one photo → ten …','photos'],['one dictionary → two …','dictionaries'],['one man → three …','men']]));
+
+exercise('3. Послушай и напиши ✍️','Нажми 🔊 и напиши всё, что услышишь.',(box,inp)=>mix(['a magazine','sunglasses','a ticket','my laptop','her notebook','three children','their keys','a piece of paper']).forEach((t,n)=>{
+ const d=el('div','','q'),b=el('button','🔊 '+(n+1),'b');b.onclick=()=>say(t);d.append(b);box.append(d);
+ inp(t==='three children'?t+'|3 children':t,d,'Запись '+(n+1))}));
+
+exercise('4. Аэропорт ✈️','Прочитай историю и впиши пропущенные слова.',(box,inp)=>{
+ box.append(el('p',mix(['ticket','umbrella','charger','headphones','her','their','is reading','writes','children']).join(', '),'bank'));
+ const p=el('p');p.style.lineHeight='3';box.append(p);
+ 'Anna is at the airport. She has a [ticket] to London. It often rains there, so she has an [umbrella] in [her] bag. Her phone battery is 2%, so she needs a [charger]. She has big [headphones|earphones] on her head. Right now she [is reading|\'s reading] a magazine. Every evening she [writes] in her diary. Two [children] are near her. [Their] bags are red.'.split(/\[(.*?)\]/).forEach((t,i)=>{if(i%2){const f=inp(t,p,'Пропуск '+(i+1)/2);f.style.width='9em'}else p.append(t)})});
+
+exercise('5. Таблица: что и когда','Посмотри на правило и заполни таблицу.',(box,inp)=>{
+ box.append(el('div','<table><tr><th></th><th>Present Simple</th><th>Present Continuous</th></tr><tr><td>Когда</td><td>обычно, часто, каждый день</td><td>прямо сейчас</td></tr><tr><td>Как</td><td>I read. He reads.</td><td>am / is / are + глагол-ing</td></tr><tr><td>Слова</td><td>usually, often, every day</td><td>now, right now, Look!</td></tr></table>','scroll'));
+ const w=el('div','<table><tr><th>Кто</th><th>Чей</th><th>every day (read)</th><th>now (read)</th></tr></table>','scroll');w.style.marginTop='12px';box.append(w);
+ mix([['I','my','read','am reading|\'m reading'],['he','his','reads','is reading|\'s reading'],['she','her','reads','is reading|\'s reading'],['we','our','read','are reading|\'re reading'],['they','their','read','are reading|\'re reading'],['you','your','read','are reading|\'re reading']]).forEach(([who,...a])=>{
+  const r=w.firstChild.insertRow();r.insertCell().textContent=who;a.forEach((x,i)=>inp(x,r.insertCell(),who+', колонка '+(i+2)))})});
+
+exercise('6. Найди и исправь ошибку 🕵️','Напиши всё предложение правильно.',
+ list([['She have a new phone.','She has a new phone|She has got a new phone'],['I can see two womans.','I can see two women'],['Look! He is read a newspaper.','Look! He is reading a newspaper|Look! He\'s reading a newspaper'],['I have a umbrella.','I have an umbrella'],['They usually are listening to music.','They usually listen to music'],['This is she bag.','This is her bag'],['My glasses is on the table.','My glasses are on the table'],['The childs are playing now.','The children are playing now']]));
+
+/* production 7-8 */
+const open=[];
+function production(title,task,qs){
+ const s=el('section',`<h2>${title}</h2><p>${task}</p>`);
+ qs.forEach(q=>{const l=el('label',q,'q'),t=el('textarea');l.style.display='block';l.append(t);s.append(l);open.push([title,q,t])});
+ $('#ex').append(s);
+}
+production('7. Ответь на вопросы 💬','Отвечай полными предложениями.',['What is in your bag today?','What do you usually take to work or school?','Do you read newspapers or magazines?','What are you wearing now? Are you wearing a watch or glasses?','What is your friend or family member doing now?','How many people are there in your family?']);
+production('8. Твоя история 📝','Напиши по 4–5 предложений.',['My bag: I have… It is my… I usually…','Look around! What are people doing now? (The man is… The women are…)']);
+total();
+
+$('#test').onclick=()=>{alertMsg('Сейчас должна прозвучать фраза. Если тихо, проверь громкость и выбери другой голос.');say('Hello! What is in your bag?')};
+$('#copy').onclick=async()=>{
+ const empty=open.filter(o=>!o[2].value.trim()).length;
+ const text='Name: '+($('#name').value||'—')+'\n\n'+open.map(([h,q,t])=>`${h}\n${q}\n→ ${t.value.trim()||'(нет ответа)'}`).join('\n\n');
+ const out=$('#out');out.hidden=false;out.value=text;out.style.minHeight='200px';
+ let ok=false;
+ try{await navigator.clipboard.writeText(text);ok=true}catch(e){out.select();try{ok=document.execCommand('copy')}catch(_){}}
+ alertMsg((ok?'Скопировано ✅ Отправь учителю.':'Не получилось скопировать: выдели текст ниже и скопируй вручную.')+(empty?` Пустых ответов: ${empty}.`:''));
+};
+</script>
+</body>
+</html>
