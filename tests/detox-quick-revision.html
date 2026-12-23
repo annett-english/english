@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detox: quick revision</title>
+<style>
+body{margin:0;background:#4b22d6;color:#1b0b45;font:17px/1.6 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1{color:#d9ff3f;font-size:clamp(34px,9vw,64px);line-height:1;margin:20px 0}
+section{background:#d9ff3f;border-radius:24px;padding:20px;margin:20px 0}
+section:nth-of-type(2){background:#ff8ac6}
+section:nth-of-type(3){background:#55e6ff}
+h2{margin:0 0 8px}
+li{margin:12px 0}
+input,textarea{font:inherit;border:3px solid #1b0b45;border-radius:10px;padding:5px 9px;background:#fff;color:#1b0b45;max-width:100%;box-sizing:border-box}
+textarea{width:100%;min-height:140px}
+.ok{background:#8ff0a4}.no{background:#ffb3a7}
+button{font:700 16px system-ui,sans-serif;background:#1b0b45;color:#fff;border:0;border-radius:99px;padding:9px 18px;margin:4px 4px 4px 0;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Unplug &amp; revise</h1>
+<div id="app"></div>
+</main>
+<script>
+const $=h=>{const s=document.createElement('section');s.innerHTML=h;app.appendChild(s);return s};
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/n't\b/g,' not').replace(/[.,!?]/g,'').replace(/\s+/g,' ').trim();
+function ex(title,intro,data){const s=$(`<h2>${title}</h2><p>${intro}</p><ol></ol><button>Проверить</button><button>Показать ответы</button><button>Сбросить</button> <b></b>`);
+const items=mix(data.split('\n')).map(line=>{const [q,a]=line.split(' ~ '),li=document.createElement('li');li.innerHTML=q.replace('___','<input size="16" aria-label="answer">')+' <b></b>';s.querySelector('ol').appendChild(li);return{i:li.querySelector('input'),k:li.querySelector('b'),a:a.split('/')}});
+const [c,sh,rs]=s.querySelectorAll('button'),out=s.lastElementChild;
+c.onclick=()=>{let n=0;items.forEach(x=>{const ok=x.a.some(a=>norm(a)===norm(x.i.value));n+=ok;x.i.className=ok?'ok':'no'});out.textContent=n+' / '+items.length};
+sh.onclick=()=>items.forEach(x=>x.k.textContent='✔ '+x.a.join(' / '));
+rs.onclick=()=>{items.forEach(x=>{x.i.value=x.i.className=x.k.textContent=''});out.textContent=''}}
+
+ex('1. Words','Впишите слово или выражение.',`My phone is dying. Can I borrow your ___? ~ charger
+There's no free ___ behind the bed, so I can't plug the lamp in. ~ socket
+We've lost the ___, so we can't change the channel. ~ remote control/remote
+The internet is down again. Try restarting the ___. ~ router
+I keep getting ___ by notifications when I study. ~ distracted
+He plays games all night. I think he's ___ to them. ~ addicted
+British plugs don't fit here, so pack an ___. ~ adaptor/adapter
+The music is too quiet. Turn it ___! ~ up`);
+ex('2. Modals','Впишите: must, mustn’t, don’t have to, should, have to, be able to, managed to, allowed to.',`You ___ tell anyone my password. It's a secret! ~ mustn't
+It's Sunday, so I ___ set an alarm. ~ don't have to
+You look tired. You ___ go offline for an evening. ~ should
+I really ___ call Grandma, I promised myself. ~ must
+Our boss says we ___ answer emails by noon. It's the company rule. ~ have to
+Are students ___ use phones in your school? ~ allowed to
+With a new router we'll ___ work upstairs. ~ be able to
+The file was huge, but I finally ___ send it. ~ managed to`);
+const p=$(`<h2>3. Your turn</h2><p>Вы провели выходные без интернета. Напишите другу сообщение (100–120 слов): что было нельзя и что не нужно было делать, что получилось и что вы ему посоветуете. Используйте минимум 4 слова из упражнения 1 и 4 модальных выражения.</p><textarea aria-label="Your message"></textarea><p>Words: <b id="n">0</b></p><button>Скопировать мой ответ</button> <b id="st"></b>`);
+const t=p.querySelector('textarea'),st=p.querySelector('#st');
+t.oninput=()=>p.querySelector('#n').textContent=(t.value.match(/\S+/g)||[]).length;
+p.querySelector('button').onclick=async()=>{if(!t.value.trim()){st.textContent='Сначала напишите ответ.';return}
+try{await navigator.clipboard.writeText(t.value);st.textContent='Скопировано!'}catch(e){t.select();st.textContent=document.execCommand('copy')?'Скопировано!':'Скопируйте выделенный текст вручную.'}};
+</script>
+</body>
+</html>
