@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tense Mixtape A2–B1</title>
+<meta name="claude:search" content="Interactive English grammar practice for A2–B1 students on present, past and present perfect tenses. Students type answers, listen to sentences, check themselves and copy their free writing. Colourful cassette mixtape design.">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#d9f3ee;--card:#fff;--ink:#21154a;--pink:#ff5fa2;--sun:#ffd23f;--sky:#7ad7ff;--ok:#c6f7c3;--no:#ffd0d0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1b1140;--card:#2b1d5c;--ink:#fff6df;--ok:#1f6b45;--no:#8a2b4a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1b1140;--card:#2b1d5c;--ink:#fff6df;--ok:#1f6b45;--no:#8a2b4a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.7 Nunito,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 14px 60px}
+h1,h2{font-family:Unbounded,sans-serif;line-height:1.2;margin:0}
+h1{font-size:clamp(28px,7vw,48px)}h2{font-size:19px}
+.tape{background:var(--pink);color:#21154a;border:3px solid #21154a;border-radius:22px;padding:22px;box-shadow:8px 8px 0 #21154a}
+.reels{display:flex;justify-content:center;gap:70px;background:var(--sun);border:3px solid #21154a;border-radius:50px;padding:10px;margin-top:16px}
+.reels i{width:48px;height:48px;border-radius:50%;border:9px dashed #21154a}
+.play .reels i{animation:spin 2s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.play .reels i{animation:none}}
+section{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:18px;margin-top:28px;box-shadow:6px 6px 0 var(--pink)}
+ol{padding-left:22px}li{margin-bottom:14px}
+input,textarea,select{font:700 16px Nunito,sans-serif;color:var(--ink);background:var(--card);border:2px solid var(--ink);border-radius:8px;padding:3px 8px;max-width:100%}
+input{width:13em}input.long{width:100%}
+textarea{width:100%;min-height:80px;display:block}
+.ok{background:var(--ok)}.no{background:var(--no)}
+button{font:800 15px Nunito,sans-serif;background:var(--sun);color:#21154a;border:2px solid #21154a;border-radius:30px;padding:7px 16px;cursor:pointer;box-shadow:3px 3px 0 #21154a;margin:4px 8px 4px 0}
+button:active{transform:translate(3px,3px);box-shadow:none}
+button.say{background:var(--sky)}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.key{display:block;font-weight:800;border-left:5px solid var(--sun);padding-left:8px}
+.score{font-weight:800}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header class="tape">
+<h1>Tense Mixtape</h1>
+<div>Present Simple and Continuous, Past Simple and Continuous, Present Perfect. Level A2–B1.</div>
+<div class="reels"><i></i><i></i></div>
+</header>
+<section>
+<h2>Sound check</h2>
+<p>Choose a voice and test it before the listening task.</p>
+<select id="voice" aria-label="Voice"></select>
+<button class="say" data-say="Hello! Can you hear me clearly?">▶ Test audio</button>
+<p id="audioMsg" role="status"></p>
+</section>
+<div id="app"></div>
+<section>
+<h2>7. Your turn</h2>
+<p>Write 2–3 sentences for each. There is no single right answer. Then copy your work and send it to your teacher.</p>
+<label>Your name: <input id="name"></label>
+<ol id="prod"></ol>
+<button id="copy">Copy my answers</button>
+<p id="copyMsg" role="status"></p>
+<textarea id="out" hidden readonly aria-label="Your answers to copy"></textarea>
+</section>
+</main>
+<script>
+// [prompt with ___, accepted answers, sentence to speak]
+const EX=[
+{t:"1. Open the brackets",d:"Type the correct form of the verb.",q:[
+["Yesterday I ___ (not / go) to school.",["didn't go"]],
+["Shh! The baby ___ (sleep).",["is sleeping","'s sleeping"]],
+["My dad usually ___ (drink) tea in the morning.",["drinks"]],
+["We ___ (never / be) to Japan.",["have never been","'ve never been"]],
+["I ___ (have) a shower when you called.",["was having"]],
+["She ___ (just / finish) her homework.",["has just finished","'s just finished"]]]},
+{t:"2. Listen and type",d:"Play each sentence and type the missing words.",q:[
+["Look! It ___ outside.",["is snowing","'s snowing"],"Look! It is snowing outside."],
+["I ___ my keys twice this week.",["have lost","'ve lost"],"I have lost my keys twice this week."],
+["They ___ football at five o'clock yesterday.",["were playing"],"They were playing football at five o'clock yesterday."],
+["The museum ___ at ten every day.",["opens"],"The museum opens at ten every day."],
+["We ___ a new sofa last Saturday.",["bought"],"We bought a new sofa last Saturday."],
+["Tom ___ all the cookies.",["has already eaten","'s already eaten"],"Tom has already eaten all the cookies."]]},
+{t:"3. Fix the mistake",d:"Type only the correct form of the underlined words.",q:[
+["I <u>have seen</u> him yesterday. ___",["saw"]],
+["She <u>don't like</u> spicy food. ___",["doesn't like"]],
+["Look! He <u>dances</u> on the table! ___",["is dancing","'s dancing"]],
+["I <u>know</u> Anna since 2020. ___",["have known","'ve known"]],
+["At 8 pm last night we <u>watch</u> a film. ___",["were watching"]],
+["Oh no, he <u>has broke</u> his phone! ___",["has broken","'s broken"]]]},
+{t:"4. A short story",d:"Complete the message.",q:[
+["Hi! I usually ___ (take) the bus to work,",["take"]],
+["but today I ___ (walk) because the weather is lovely.",["am walking","'m walking"]],
+["Yesterday I ___ (meet) an old friend.",["met"]],
+["I ___ (wait) for a coffee when she came in.",["was waiting"]],
+["We ___ (not / see) each other since school!",["haven't seen"]],
+["So we ___ (talk) for two hours.",["talked"]]]},
+{t:"5. Questions and negatives",d:"Write the full sentence.",long:1,q:[
+["How long / you / live / here? ___",["How long have you lived here?","How long have you been living here?"]],
+["What / you / do / right now? ___",["What are you doing right now?"]],
+["Where / you / go / last summer? ___",["Where did you go last summer?"]],
+["she / usually / get up / early? ___",["Does she usually get up early?"]],
+["What / they / do / when the lights went out? ___",["What were they doing when the lights went out?"]],
+["he / not / call / me yet ___",["He hasn't called me yet."]]]},
+{t:"6. Rephrase",d:"Keep the same meaning. Use the word in brackets.",q:[
+["I started learning English three years ago.<br>I ___ English for three years. (have)",["have learned","have learnt","have been learning","have studied","have been studying","'ve learned","'ve learnt","'ve been learning","'ve studied","'ve been studying"]],
+["I was in the middle of cooking when the phone rang.<br>I ___ when the phone rang. (was)",["was cooking"]],
+["This is my first visit to London.<br>I ___ to London before. (never)",["have never been","'ve never been"]],
+["Ann is in the middle of a phone call.<br>Ann ___ on the phone right now. (is)",["is talking","is speaking"]],
+["The last time I saw Mark was in May.<br>I ___ Mark since May. (seen)",["haven't seen","have not seen"]],
+["Running is my morning habit.<br>I usually ___ in the morning. (run)",["run","go running"]],
+["My keys are lost. I can't find them.<br>I ___ my keys. (have)",["have lost","'ve lost"]]]}];
+
+const PROD=["What do you usually do on Saturdays?","Look around. What is happening right now?","What did you do last weekend?","What were you doing at 9 pm yesterday?","Name some things you have done this year.","Tell a short story: something unusual happened while you were doing something."];
+
+const norm=s=>s.toLowerCase().replace(/[’‘`´]/g,"'").replace(/n't\b/g," not").replace(/'ve\b/g," have").replace(/'m\b/g," am").replace(/'re\b/g," are").replace(/[.,!?]/g," ").replace(/\s+/g," ").trim();
+const isRight=(v,a)=>a.some(x=>norm(x)===norm(v));
+const $=s=>document.querySelector(s);
+
+$("#app").innerHTML=EX.map((e,i)=>`<section data-i="${i}"><h2>${e.t}</h2><p>${e.d}</p><ol>${e.q.map((q,j)=>`<li>${q[2]?`<button class="say" data-say="${q[2]}">▶ Play</button><button class="say" data-say="${q[2]}" data-slow="1">Slow</button><br>`:""}${q[0].replace("___",`${e.long?"<br>":""}<input class="${e.long?"long":""}" aria-label="Exercise ${i+1}, answer ${j+1}" autocomplete="off" autocapitalize="off" spellcheck="false">`)}<span class="key" hidden>${q[1][0]}${q[2]?" — "+q[2]:""}</span></li>`).join("")}</ol><button data-act="check">Check</button><button data-act="show">Show answers</button><button data-act="reset">Try again</button> <span class="score" role="status"></span></section>`).join("");
+$("#prod").innerHTML=PROD.map(p=>`<li>${p}<textarea aria-label="${p}"></textarea></li>`).join("");
+
+const synth=window.speechSynthesis;
+let voices=[];
+function loadVoices(){
+  if(!synth)return;
+  const sel=$("#voice"),old=sel.value;
+  voices=synth.getVoices().filter(v=>/^en/i.test(v.lang));
+  const rank=v=>/google us english/i.test(v.name)?0:/samantha/i.test(v.name)?1:/en[-_]US/i.test(v.lang)?2:3;
+  voices.sort((a,b)=>rank(a)-rank(b));
+  sel.innerHTML=voices.map(v=>`<option>${v.name}</option>`).join("")||"<option>Default English voice</option>";
+  if(voices.some(v=>v.name===old))sel.value=old;
+}
+loadVoices();
+if(synth)synth.onvoiceschanged=loadVoices;
+else $("#audioMsg").textContent="This browser can't play audio. Open the page in Chrome or Safari.";
+function say(text,slow){
+  if(!synth)return;
+  synth.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US";u.rate=slow?.65:.95;
+  const v=voices.find(v=>v.name===$("#voice").value);if(v)u.voice=v;
+  u.onstart=()=>{document.body.classList.add("play");$("#audioMsg").textContent=""};
+  u.onend=()=>document.body.classList.remove("play");
+  u.onerror=e=>{document.body.classList.remove("play");if(e.error!=="interrupted"&&e.error!=="canceled")$("#audioMsg").textContent="Audio didn't play. Choose another voice or open the page in Chrome or Safari."};
+  synth.speak(u);
+}
+
+function buildText(){
+  const areas=[...document.querySelectorAll("#prod textarea")];
+  return "Tense Mixtape: "+($("#name").value||"(no name)")+"\n\n"+PROD.map((p,i)=>`${i+1}. ${p}\n${areas[i].value.trim()||"(no answer)"}`).join("\n\n");
+}
+async function copy(){
+  const text=buildText(),out=$("#out");
+  out.value=text;
+  try{await navigator.clipboard.writeText(text);$("#copyMsg").textContent="Copied! Paste it into a message to your teacher.";out.hidden=true}
+  catch(e){out.hidden=false;out.focus();out.select();let ok=false;try{ok=document.execCommand("copy")}catch(_){}
+    $("#copyMsg").textContent=ok?"Copied! Paste it into a message to your teacher.":"Select the text below and copy it manually."}
+}
+$("#copy").onclick=copy;
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.say)return say(b.dataset.say,b.dataset.slow);
+  const act=b.dataset.act;if(!act)return;
+  const s=b.closest("section"),ex=EX[s.dataset.i],inputs=s.querySelectorAll("input"),keys=s.querySelectorAll(".key"),score=s.querySelector(".score");
+  if(act==="check"){
+    let n=0;
+    inputs.forEach((inp,j)=>{const ok=isRight(inp.value,ex.q[j][1]);n+=ok;inp.className=(ex.long?"long ":"")+(ok?"ok":"no");inp.setAttribute("aria-invalid",!ok)});
+    score.textContent=`${n} / ${inputs.length}`+(n===inputs.length?" 🎉":"");
+  }else if(act==="show"){
+    const hide=!keys[0].hidden;keys.forEach(k=>k.hidden=hide);b.textContent=hide?"Show answers":"Hide answers";
+  }else{
+    inputs.forEach(i=>{i.value="";i.className=ex.long?"long":"";i.removeAttribute("aria-invalid")});
+    keys.forEach(k=>k.hidden=true);s.querySelector('[data-act=show]').textContent="Show answers";score.textContent="";
+  }
+});
+</script>
+</body>
+</html>
